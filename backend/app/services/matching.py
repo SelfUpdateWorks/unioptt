@@ -1,0 +1,1969 @@
+"""
+Core university matching engine — VL-KDDE Technical Scaffold (5-Stage Architecture).
+
+5-Stage Pipeline:
+  Stage 1: Career Match      = 0.25×Personality + 0.30×Interest + 0.20×Skills
+                               + 0.15×Motivation + 0.10×IndustryDemand
+  Stage 2: Major Syllabus Match  (career interest code → university major workload filter)
+  Stage 3: University Match  = 0.25×AdmissionProb + 0.25×ProgramQuality
+                               + 0.20×FinancialFit + 0.15×CulturalFit + 0.15×LifestyleFit
+  Stage 4: City Match        (Numbeo static table: cost + climate + safety + transit)
+  Stage 5: Country Match     (visa feasibility + Sperrkonto limits + post-study work auth)
+
+Final composite:
+  M = 0.25×S1 + 0.00×S2 + 0.42×S3 + 0.13×S4 + 0.20×S5
+  (S2 weight set to 0 until program_type data is validated — was 0.10)
+
+GPA Normalization (VL-KDDE Scaffold §4.1):
+  US 4.0 GPA → Turkish %:  P_TR ≈ 20 × G_US + 15
+  German Bavarian:          N_DE = 1 + 3 × (100 − N_foreign) / (100 − 60)
+
+Curriculum Routing (VL-KDDE Scaffold §5):
+  ANADOLU_LISESI  → Germany: Studienkolleg (B1 required, direct_entry=False)
+  ANADOLU_LISESI  → UK: INTO Manchester unless elite school
+  MESLEK_LISESI   → Germany: BLOCKED (needs YKS Yerleştirme Belgesi)
+  MESLEK_LISESI   → Canada: block research universities, force applied programs
+"""
+from __future__ import annotations
+import json
+from pathlib import Path
+from app.schemas.student import StudentVectorInput
+from app.schemas.matching import ProgramMatchResult, MatchResponse
+from app.services.numbeo import get_city_living_costs
+
+DATA_DIR = Path(__file__).parent.parent / "data"
+
+# ─── Stage weights ────────────────────────────────────────────────────────────
+# Audit 2026-07-01: S2 disabled (outputs constant 55/80 — program_type now enriched
+# but S2 still adds no signal beyond career match; re-enable when major-syllabus
+# coverage is validated in QA. S3/S5 boosted to redistribute weight.
+W_S1 = 0.25
+W_S2 = 0.00
+W_S3 = 0.42
+W_S4 = 0.13
+W_S5 = 0.20
+
+# Stage 1 sub-weights
+W_PERSONALITY     = 0.25
+W_INTEREST        = 0.30
+W_SKILLS          = 0.20
+W_MOTIVATION      = 0.15
+W_INDUSTRY_DEMAND = 0.10
+
+# Stage 3 sub-weights
+W_ADMISSION_PROB  = 0.25
+W_PROGRAM_QUALITY = 0.25
+W_FINANCIAL_FIT   = 0.20
+W_CULTURAL_FIT    = 0.15
+W_LIFESTYLE_FIT   = 0.15
+
+# ─── Esports rank tiers ───────────────────────────────────────────────────────
+ESPORTS_ELITE_RANKS  = {"Radiant", "Grandmaster", "Immortal", "Grand Champion",
+                         "Supersonic Legend", "Top 500", "Challenger"}
+ESPORTS_JUNIOR_RANKS = {"Champion", "Diamond", "Masters", "Grand Champion", "Immortal"}
+
+# ─── CEFR hierarchy ───────────────────────────────────────────────────────────
+CEFR_RANK = {"A1": 1, "A2": 2, "B1": 3, "B2": 4, "C1": 5, "C2": 6}
+
+# ─── Canonical curriculum sets ────────────────────────────────────────────────
+# H+ = direct admission eligible for German universities
+GERMAN_H_PLUS_CURRICULA = {
+    "ABITUR_GERMAN", "AP_AMERICAN", "GIB_MIXED_IB", "IB_DIPLOMA",
+    # Legacy aliases
+    "ABITUR", "AP5_TRACK", "GIB", "IB", "MATURA", "DSD_TRACK",
+}
+ANADOLU_CURRICULA = {"ANADOLU_LISESI", "STANDARD_YKS"}
+MESLEK_CURRICULA  = {"MESLEK_LISESI", "VOCATIONAL_YKS"}
+
+# UK approved schools → +10 admission probability boost for UK programs
+UK_ELITE_SCHOOLS = {"Robert College", "Koç School", "Hisar School"}
+
+# EU citizenships → domestic tuition eligibility
+EU_CITIZENSHIPS = {"DE", "IT", "FR", "AT", "NL", "BE", "ES", "PT", "DK", "SE", "FI", "PL"}
+
+# Turkish → English country name mapping (for excluded_countries / preferred_countries fields)
+# Students type in Turkish; programs.json stores English names.
+_TR_COUNTRY_MAP: dict[str, str] = {
+    "almanya":        "germany",
+    "italya":         "italy",
+    "i̇talya":         "italy",   # with dotted ı
+    "fransa":         "france",
+    "hollanda":       "netherlands",
+    "ingiltere":      "uk",
+    "i̇ngiltere":      "uk",
+    "birleşik krallık": "uk",
+    "avusturya":      "austria",
+    "isviçre":        "switzerland",
+    "i̇sviçre":        "switzerland",
+    "belçika":        "belgium",
+    "ispanya":        "spain",
+    "i̇spanya":        "spain",
+    "portekiz":       "portugal",
+    "isveç":          "sweden",
+    "i̇sveç":          "sweden",
+    "finlandiya":     "finland",
+    "norveç":         "norway",
+    "danimarka":      "denmark",
+    "polonya":        "poland",
+    "irlanda":        "ireland",
+    "kanada":         "canada",
+    "abd":            "usa",
+    "america":        "usa",
+    "amerika":        "usa",
+    "avustralya":     "australia",
+    "japonya":        "japan",
+    "singapur":       "singapore",
+    "hong kong":      "hong kong",
+    "türkiye":        "turkey",
+    "turkiye":        "turkey",
+}
+
+
+def _normalize_country(name: str) -> str:
+    """Translate Turkish country names to English; fall back to lowercase original."""
+    lower = name.strip().lower()
+    return _TR_COUNTRY_MAP.get(lower, lower)
+
+# RIASEC hexagon order
+RIASEC_ORDER = ["R", "I", "A", "S", "E", "C"]
+
+# Industry demand proxy score by program_type (0–100); used when programs.json lacks field
+INDUSTRY_DEMAND_DEFAULTS: dict[str, float] = {
+    "Computer Science":  92.0,
+    "Engineering":       88.0,
+    "Data Science":      90.0,
+    "Business":          80.0,
+    "Medicine":          85.0,
+    "Law":               70.0,
+    "Architecture":      72.0,
+    "Education":         65.0,
+    "Arts":              55.0,
+    "Social Sciences":   60.0,
+    "Natural Sciences":  75.0,
+    "Mathematics":       82.0,
+}
+
+
+def _load_programs() -> list[dict]:
+    with open(DATA_DIR / "programs.json") as f:
+        return json.load(f)
+
+
+# ─── GPA Normalization helpers ─────────────────────────────────────────────────
+
+def _normalize_gpa_to_turkish_percent(gpa_4: float) -> float:
+    """VL-KDDE Scaffold §4.1 — US 4.0 GPA → approximate Turkish % grade."""
+    return min(100.0, max(0.0, 20.0 * gpa_4 + 15.0))
+
+
+def _normalize_foreign_to_bavarian(n_foreign: float, n_max: float = 100.0, n_min: float = 60.0) -> float:
+    """
+    VL-KDDE Scaffold §4.1 — convert foreign grade (0–100 %) to German Bavarian 1.0–4.0 scale.
+    N_DE = 1 + 3 × (N_max − N_foreign) / (N_max − N_min)
+    """
+    if n_max == n_min:
+        return 2.5
+    n_de = 1.0 + 3.0 * (n_max - n_foreign) / (n_max - n_min)
+    return round(max(1.0, min(4.0, n_de)), 2)
+
+
+def _abitur_gpa_equivalent(diploma_score: float | None) -> float | None:
+    """Convert Abitur/Matura diploma_score (1.0 best–4.0 worst) to 4.0-scale GPA."""
+    if not diploma_score or diploma_score <= 0:
+        return None
+    ds = max(1.0, min(4.0, diploma_score))
+    return round(4.0 - (ds - 1.0) * (2.5 / 3.0), 2)
+
+
+# ─── Stage 1: Career Match ────────────────────────────────────────────────────
+
+def _stage1_career_match(
+    student: StudentVectorInput,
+    prog: dict,
+    riasec_scores: dict[str, float],
+) -> float:
+    """
+    Stage 1: Career Match (0–100)
+    = 0.25×Personality + 0.30×Interest + 0.20×Skills + 0.15×Motivation + 0.10×IndustryDemand
+    """
+    # ── Personality (conscientiousness + emotional_stability OFFPP + openness) ─
+    conscientiousness   = getattr(student, "conscientiousness", 50.0)
+    emotional_stability = getattr(student, "emotional_stability", 50.0)  # OFFPP Big Five
+    openness            = getattr(student, "openness", 50.0)
+    personality         = conscientiousness * 0.50 + emotional_stability * 0.30 + openness * 0.20
+
+    # Boost for I/A programs where openness is especially predictive
+    program_code = prog.get("primary_riasec", "")
+    if program_code and program_code[0] in {"I", "A"}:
+        personality = min(100.0, personality + (openness - 50.0) * 0.10)
+
+    # ── Interest — RIASEC hexagonal distance ───────────────────────────────────
+    positions = {c: i for i, c in enumerate(RIASEC_ORDER)}
+
+    def hex_dist(c1: str, c2: str) -> int:
+        p1, p2 = positions.get(c1, 0), positions.get(c2, 0)
+        return min(abs(p1 - p2), 6 - abs(p1 - p2))
+
+    # Graceful degradation: when RIASEC is not completed, all scores default to 50.0.
+    # With all-50 scores, stable-sort produces top3 = [R, I, A] — the hexagonal distance
+    # to any given program code is then an artifact of alphabetical order, not real data.
+    # Fix: treat placeholder RIASEC as strictly neutral (50.0) to prevent false signal.
+    riasec_sentinel = all(v == 50.0 for v in riasec_scores.values())
+    riasec_done = getattr(student, "riasec_completed", False) and not riasec_sentinel
+
+    if not riasec_done:
+        interest = 50.0  # No completed RIASEC assessment → neutral, never inflated
+    elif program_code:
+        sorted_codes = sorted(RIASEC_ORDER, key=lambda c: riasec_scores.get(c, 0), reverse=True)
+        top3      = sorted_codes[:3]
+        avg_dist  = sum(w * hex_dist(sc, program_code[0]) for w, sc in zip([0.60, 0.30, 0.10], top3))
+        interest  = max(0.0, 100.0 - (avg_dist / 3.0) * 100.0)
+    else:
+        interest = 50.0  # Program has no RIASEC code → neutral
+
+    # ── Skills — GPA + subject alignment ──────────────────────────────────────
+    gpa = student.gpa_unweighted or 0.0
+    if gpa == 0.0 and student.curriculum_type in {"ABITUR_GERMAN", "ABITUR", "MATURA"}:
+        converted = _abitur_gpa_equivalent(student.diploma_score)
+        if converted:
+            gpa = converted
+
+    # Graceful degradation: gpa_unweighted == 0.0 is the default when the student
+    # has not yet entered their GPA.  Treat as missing → neutral (50.0) rather than
+    # minimum (25.0), which would unfairly suppress recommendations for incomplete profiles.
+    if gpa == 0.0:
+        skills_gpa = 50.0
+    elif gpa >= 3.9: skills_gpa = 100.0
+    elif gpa >= 3.7: skills_gpa = 90.0
+    elif gpa >= 3.5: skills_gpa = 80.0
+    elif gpa >= 3.2: skills_gpa = 68.0
+    elif gpa >= 3.0: skills_gpa = 55.0
+    elif gpa >= 2.5: skills_gpa = 40.0
+    else:            skills_gpa = 25.0
+
+    subject_grades = student.subject_grades or {}
+    stem_subjects  = {"Math", "Physics", "Chemistry", "Biology", "Computer Science"}
+    prog_type      = prog.get("program_type", "")
+    is_stem        = prog_type in {"Engineering", "Computer Science", "Natural Sciences",
+                                   "Mathematics", "Data Science", "Medicine"}
+    stem_match     = sum(1 for s in stem_subjects if subject_grades.get(s, 0) >= 85)
+    stem_bonus     = min(10.0, stem_match * 3.0) if is_stem else 0.0
+
+    # Non-STEM subject alignment bonus (Sprint C): expand academic evidence to
+    # humanities/business/arts programs.  A student with strong History/Literature
+    # grades aligns better with Law; strong Economics → Business.  Max +6 pts.
+    _NON_STEM_SUBJECTS: dict[str, set] = {
+        "Business":        {"Mathematics", "Economics"},
+        "Law":             {"History", "Literature"},
+        "Arts":            {"Art", "Literature", "Music"},
+        "Social Sciences": {"History", "Social Studies"},
+        "Architecture":    {"Mathematics", "Art"},
+        "Education":       {"Literature", "History"},
+    }
+    non_stem_relevant = _NON_STEM_SUBJECTS.get(prog_type, set())
+    non_stem_match    = sum(1 for s in non_stem_relevant if subject_grades.get(s, 0) >= 85)
+    non_stem_bonus    = min(6.0, non_stem_match * 3.0) if (not is_stem and non_stem_relevant) else 0.0
+    skills            = min(100.0, skills_gpa + stem_bonus + non_stem_bonus)
+
+    # ── Motivation — combine all career signals vs program tags ───────────────
+    # career_goals: free text (may be Turkish — use for loose substring matching)
+    # values + secondary_interests: English-keyed → direct tag matching
+    # future_vision (Sprint C): long-term aspiration keys expand the tag vocabulary
+    #   without overriding RIASEC or explicit career goals.
+    motivations      = student.motivations or {}
+    career_goals     = [g.lower() for g in motivations.get("career_goals", [])]
+    career_values    = [v.lower() for v in motivations.get("values", [])]
+    sec_interests    = [s.lower() for s in (getattr(student, "secondary_interests", []) or [])]
+
+    future_vision    = student.future_vision or {}
+    _VISION_TAGS: dict[str, list[str]] = {
+        "entrepreneurship":      ["business", "startup", "innovation", "management"],
+        "research":              ["research", "science", "academic"],
+        "public_service":        ["government", "policy", "social", "nonprofit"],
+        "creative_industries":   ["creative", "design", "media", "culture"],
+        "corporate_leadership":  ["management", "consulting", "finance", "leadership"],
+        "technology":            ["technology", "software", "data", "computer"],
+        "global_career":         ["international", "global"],
+        "international_mobility":["international", "global", "exchange"],
+    }
+    vision_tags = [tag for key, tags in _VISION_TAGS.items()
+                   if future_vision.get(key) for tag in tags]
+
+    all_signals      = career_goals + career_values + sec_interests + vision_tags
+    prog_career_tags = [t.lower() for t in prog.get("career_tags", [])]
+
+    if all_signals and prog_career_tags:
+        matched    = sum(1 for g in all_signals if any(g in t or t in g for t in prog_career_tags))
+        motivation = min(100.0, 50.0 + matched * 15.0)
+    else:
+        motivation = 65.0
+
+    # ── Industry Demand ────────────────────────────────────────────────────────
+    industry_demand = float(prog.get("industry_demand_score",
+                        INDUSTRY_DEMAND_DEFAULTS.get(prog_type, 70.0)))
+
+    s1 = (
+        W_PERSONALITY     * personality
+        + W_INTEREST      * interest
+        + W_SKILLS        * skills
+        + W_MOTIVATION    * motivation
+        + W_INDUSTRY_DEMAND * industry_demand
+    )
+    return round(min(100.0, s1), 1)
+
+
+# ─── Stage 2: Major Syllabus Match ───────────────────────────────────────────
+
+def _stage2_major_syllabus_match(
+    student: StudentVectorInput,
+    prog: dict,
+    riasec_scores: dict[str, float],
+) -> float:
+    """
+    Stage 2: Major Syllabus Match (0–100)
+    Top RIASEC code → expected major type alignment + academic_rigor_tolerance gate.
+    """
+    top_code  = max(RIASEC_ORDER, key=lambda c: riasec_scores.get(c, 0))
+    prog_type = prog.get("program_type", "")
+
+    riasec_major_map: dict[str, set[str]] = {
+        "R": {"Engineering", "Architecture", "Natural Sciences"},
+        "I": {"Computer Science", "Data Science", "Mathematics", "Natural Sciences", "Medicine"},
+        "A": {"Arts", "Architecture", "Education"},
+        "S": {"Education", "Social Sciences", "Medicine"},
+        "E": {"Business", "Law"},
+        "C": {"Business", "Computer Science", "Mathematics"},
+    }
+    base_score = 80.0 if prog_type in riasec_major_map.get(top_code, set()) else 55.0
+
+    rigor     = student.academic_rigor_tolerance or "MEDIUM"
+    high_load = prog.get("high_workload", False) or prog_type in {
+        "Medicine", "Engineering", "Computer Science", "Mathematics", "Law"
+    }
+    if high_load:
+        if rigor == "LOW":
+            base_score = max(30.0, base_score - 25.0)
+        elif rigor == "MEDIUM":
+            base_score = max(50.0, base_score - 8.0)
+
+    # Subject grade alignment bonus (Sprint C): real grade evidence reinforces academic fit.
+    # Max +8 pts.  Applied even while W_S2 = 0 so the value is correct when re-enabled.
+    subject_grades_s2 = student.subject_grades or {}
+    if subject_grades_s2:
+        _S2_SUBJECTS: dict[str, set[str]] = {
+            "Engineering":      {"Mathematics", "Physics"},
+            "Computer Science": {"Mathematics", "Computer Science"},
+            "Data Science":     {"Mathematics"},
+            "Mathematics":      {"Mathematics"},
+            "Natural Sciences": {"Physics", "Chemistry", "Biology"},
+            "Medicine":         {"Biology", "Chemistry"},
+            "Architecture":     {"Mathematics", "Art"},
+            "Business":         {"Mathematics", "Economics"},
+            "Law":              {"History", "Literature"},
+            "Arts":             {"Art", "Literature"},
+            "Social Sciences":  {"History"},
+            "Education":        {"Literature"},
+        }
+        relevant_s2 = _S2_SUBJECTS.get(prog_type, set())
+        strong_s2   = sum(1 for s in relevant_s2 if subject_grades_s2.get(s, 0) >= 82)
+        base_score  = min(100.0, base_score + min(8.0, strong_s2 * 4.0))
+
+    return round(base_score, 1)
+
+
+# ─── Stage 3: University Match ────────────────────────────────────────────────
+
+def _stage3_university_match(
+    student: StudentVectorInput,
+    prog: dict,
+    lang_map: dict,
+    is_eu: bool,
+    scholarships: list[str],
+    total_annual: float,
+    remediation: list[str],
+) -> float:
+    """
+    Stage 3: University Match (0–100)
+    = 0.25×AdmissionProb + 0.25×ProgramQuality + 0.20×FinancialFit
+      + 0.15×CulturalFit + 0.15×LifestyleFit
+    """
+    # ── Admission Probability ─────────────────────────────────────────────────
+    gpa = student.gpa_unweighted or 0.0
+    if gpa == 0.0 and student.curriculum_type in {"ABITUR_GERMAN", "ABITUR", "MATURA"}:
+        converted = _abitur_gpa_equivalent(student.diploma_score)
+        if converted:
+            gpa = converted
+
+    # Graceful degradation: gpa == 0.0 means GPA not entered (default value).
+    # Use neutral (50.0) instead of minimum (15.0) to avoid false deflation for
+    # incomplete profiles. Only real GPA values > 0 trigger the admission ladder.
+    if gpa == 0.0:
+        adm_base = 50.0
+    elif gpa >= 3.9: adm_base = 90.0
+    elif gpa >= 3.7: adm_base = 80.0
+    elif gpa >= 3.5: adm_base = 70.0
+    elif gpa >= 3.2: adm_base = 58.0
+    elif gpa >= 3.0: adm_base = 45.0
+    elif gpa >= 2.5: adm_base = 30.0
+    else:
+        adm_base = 15.0
+        remediation.append(
+            "GPA'nız 2.5'in altında. Çoğu programın minimum kabul sınırı 3.0'dır — "
+            "not ortalamana odaklan."
+        )
+
+    # Subject grade admission bonus (Sprint C, max +6 pts).
+    # Strong grades in subjects required for this program type are secondary academic
+    # evidence that reduces admission uncertainty independently of GPA.
+    grade_adm_bonus    = 0.0
+    subject_grades_s3  = student.subject_grades or {}
+    if subject_grades_s3:
+        _ADM_SUBJECTS: dict[str, set[str]] = {
+            "Engineering":      {"Mathematics", "Physics"},
+            "Computer Science": {"Mathematics", "Computer Science"},
+            "Data Science":     {"Mathematics"},
+            "Mathematics":      {"Mathematics"},
+            "Natural Sciences": {"Physics", "Chemistry", "Biology"},
+            "Medicine":         {"Biology", "Chemistry"},
+            "Business":         {"Mathematics", "Economics"},
+            "Law":              {"History", "Literature"},
+        }
+        prog_type_s3  = prog.get("program_type", "")
+        relevant_adm  = _ADM_SUBJECTS.get(prog_type_s3, set())
+        strong_adm    = sum(1 for s in relevant_adm if subject_grades_s3.get(s, 0) >= 85)
+        grade_adm_bonus = min(6.0, strong_adm * 3.0)
+
+    # Standardized test admission boost (Sprint C, max +10 pts).
+    # Objective external scores supplement the GPA-based admission estimate.
+    # Missing tests are strictly neutral — no penalty, no boost.
+    std_tests  = student.standardized_tests or {}
+    test_boost = 0.0
+    if std_tests:
+        _sat = float(std_tests.get("SAT") or 0)
+        if   _sat >= 1500: test_boost = max(test_boost, 10.0)
+        elif _sat >= 1400: test_boost = max(test_boost, 7.0)
+        elif _sat >= 1300: test_boost = max(test_boost, 4.0)
+
+        _act = float(std_tests.get("ACT") or 0)
+        if   _act >= 33:   test_boost = max(test_boost, 10.0)
+        elif _act >= 30:   test_boost = max(test_boost, 7.0)
+        elif _act >= 27:   test_boost = max(test_boost, 4.0)
+
+        _ib  = float(std_tests.get("IB") or 0)
+        if   _ib >= 40:    test_boost = max(test_boost, 10.0)
+        elif _ib >= 36:    test_boost = max(test_boost, 6.0)
+        elif _ib >= 30:    test_boost = max(test_boost, 3.0)
+
+        # A-Level: stored as count of A or A* grades achieved
+        _al = float(std_tests.get("A_Level_A_grades") or 0)
+        if   _al >= 3:     test_boost = max(test_boost, 10.0)
+        elif _al >= 2:     test_boost = max(test_boost, 6.0)
+        elif _al >= 1:     test_boost = max(test_boost, 3.0)
+
+        # AP: number of exams scored 5/5
+        _ap5 = float(std_tests.get("AP_5s") or 0)
+        test_boost = max(test_boost, min(8.0, _ap5 * 2.5))
+
+        # YKS (Turkish national exam, SAY/numerical track, max ~500)
+        _yks = float(student.yks_numerical_score or std_tests.get("YKS_SAY") or 0)
+        if   _yks >= 480:  test_boost = max(test_boost, 8.0)
+        elif _yks >= 450:  test_boost = max(test_boost, 5.0)
+        elif _yks >= 400:  test_boost = max(test_boost, 2.0)
+
+    adm_base = min(100.0, adm_base + grade_adm_bonus + test_boost)
+
+    target_lang   = prog.get("language", "EN")
+    min_cefr      = prog.get("min_language_cefr", "B2")
+    min_cefr_rank = CEFR_RANK.get(min_cefr, 4)
+    lang_penalty  = 0.0
+
+    if target_lang in lang_map:
+        lang = lang_map[target_lang]
+        gap  = CEFR_RANK.get(lang.cefr_level, 0) - min_cefr_rank
+        if gap >= 1:
+            adm_base += 8.0
+        elif gap < 0:
+            lang_penalty = 15.0
+            remediation.append(
+                f"Bu program {min_cefr} seviyesi {target_lang} gerektiriyor; "
+                f"mevcut seviyeniz {lang.cefr_level}."
+            )
+    else:
+        lang_penalty = 20.0
+        remediation.append(
+            f"Bu program {target_lang} dilinde eğitim vermektedir. "
+            f"CEFR {min_cefr} seviyesine ulaşmak bu rotayı açar."
+        )
+
+    if prog.get("country") == "UK":
+        school = student.high_school_name or ""
+        tier   = student.high_school_tier or "STANDARD"
+        if tier == "ELITE" or school in UK_ELITE_SCHOOLS:
+            adm_base += 10.0
+        else:
+            remediation.append(
+                "İngiltere'deki üniversiteler Robert College, Koç ve Hisar gibi "
+                "'onaylı okul' listesindeki mezunlara doğrudan başvuru hakkı tanıyor."
+            )
+
+    admission_prob = max(5.0, min(100.0, adm_base - lang_penalty))
+
+    # ── Program Quality ───────────────────────────────────────────────────────
+    quality_score = float(prog.get("quality_score", 0.0))
+    if not quality_score:
+        tier_map = {
+            "TOP_50": 95.0, "TOP_100": 85.0, "TOP_200": 75.0,
+            "TOP_500": 65.0, "REGIONAL": 55.0,
+        }
+        quality_score = tier_map.get(prog.get("ranking_tier", ""), 65.0)
+
+    # ── Financial Fit ─────────────────────────────────────────────────────────
+    max_budget = student.max_annual_budget_usd or 0.0
+    if max_budget <= 0:
+        financial_fit = 50.0
+    elif total_annual <= max_budget:
+        financial_fit = 100.0
+    else:
+        ratio         = total_annual / max_budget
+        financial_fit = max(10.0, round(100.0 / ratio, 1))
+        remediation.append(
+            f"Tahmini yıllık maliyet (${total_annual:,.0f}) bütçenizi "
+            f"${total_annual - max_budget:,.0f} aşıyor."
+        )
+
+    scholarship_level = getattr(student, "scholarship_need_level", "NOT_NECESSARY")
+    if scholarship_level == "ESSENTIAL" and not scholarships:
+        financial_fit = max(10.0, financial_fit - 35.0)
+        remediation.append(
+            "Bu program için burs imkânı bulunmuyor. Burs 'zorunlu' olarak işaretlediniz."
+        )
+    elif scholarship_level == "PREFERRED" and not scholarships:
+        financial_fit = max(10.0, financial_fit - 15.0)
+
+    # ── Cultural Fit — MPQ-40 average ────────────────────────────────────────
+    # Graceful degradation: when MPQ-40 is not completed all values default to 50.0,
+    # which already averages to 50.0 — technically neutral.  We enforce this explicitly
+    # via the mpq_completed flag so the engine's intent is unambiguous and the rationale
+    # builder can suppress MPQ-based sentences when assessment is not done.
+    mpq_done = getattr(student, "mpq_completed", False)
+    if not mpq_done:
+        cultural_fit = 50.0  # No completed MPQ-40 → explicit neutral, not inferred
+    else:
+        cultural_fit = (
+            student.cultural_empathy + student.social_initiative
+            + student.open_mindedness + student.emotional_stability_mpq
+            + student.transition_safety
+        ) / 5.0
+
+    # ── Lifestyle Fit ─────────────────────────────────────────────────────────
+    # Graceful degradation: empty lifestyle dict → 0 mismatches → old code returned 80.0.
+    # That inflated recommendations for students who haven't stated lifestyle preferences.
+    # Fix: no lifestyle data → strictly neutral (50.0), never elevated.
+    lifestyle = student.lifestyle or {}
+    if not lifestyle:
+        lifestyle_fit = 50.0  # No preferences provided → neutral, never inflated
+    else:
+        mismatches = sum([
+            lifestyle.get("urban") is not None and lifestyle["urban"] != prog.get("city_urban", True),
+            lifestyle.get("warm_climate") is not None and lifestyle["warm_climate"] != prog.get("city_warm_climate", False),
+            lifestyle.get("prefers_small_city") is not None and lifestyle["prefers_small_city"] != prog.get("city_small", False),
+        ])
+        lifestyle_fit = max(30.0, 80.0 - mismatches * 15.0)
+
+    s3 = (
+        W_ADMISSION_PROB  * admission_prob
+        + W_PROGRAM_QUALITY * quality_score
+        + W_FINANCIAL_FIT   * financial_fit
+        + W_CULTURAL_FIT    * cultural_fit
+        + W_LIFESTYLE_FIT   * lifestyle_fit
+    )
+    return round(min(100.0, s3), 1)
+
+
+# ─── Stage 4: City Match ──────────────────────────────────────────────────────
+
+def _stage4_city_match(student: StudentVectorInput, prog: dict, monthly_living: float) -> float:
+    """Stage 4: City Match (0–100) — cost, climate, safety, transit."""
+    max_budget    = student.max_annual_budget_usd or 0.0
+    tuition_est   = prog.get("base_tuition_international", 0.0)
+    monthly_budget = (max_budget - tuition_est) / 12.0 if max_budget > 0 else 0.0
+
+    if monthly_budget <= 0:
+        cost_score = 50.0
+    elif monthly_living <= monthly_budget:
+        cost_score = 100.0
+    else:
+        cost_score = max(10.0, 100.0 / (monthly_living / monthly_budget))
+
+    climate_score = float(prog.get("city_climate_score", 65.0))
+    safety_score  = float(prog.get("city_safety_score", 70.0))
+    transit_score = float(prog.get("city_transit_score", 65.0))
+
+    lifestyle = student.lifestyle or {}
+    if lifestyle.get("warm_climate") is True and prog.get("city_warm_climate"):
+        climate_score = min(100.0, climate_score + 10.0)
+    elif lifestyle.get("warm_climate") is False and prog.get("city_warm_climate"):
+        climate_score = max(30.0, climate_score - 10.0)
+
+    s4 = 0.40 * cost_score + 0.25 * climate_score + 0.20 * safety_score + 0.15 * transit_score
+
+    # Sprint C: future_vision work_life_balance → safe cities score higher.
+    # Safety is the best available proxy for liveability in the city data model.
+    future_vision_s4 = student.future_vision or {}
+    if future_vision_s4.get("work_life_balance") and safety_score >= 70:
+        s4 = min(100.0, s4 + 4.0)
+
+    return round(min(100.0, s4), 1)
+
+
+# ─── Stage 5: Country Match ───────────────────────────────────────────────────
+
+SPERRKONTO_LIMITS: dict[str, float] = {
+    "Germany":     11_208.0,   # §20 AufenthG (936 EUR/month × 12)
+    "Austria":     10_452.0,
+    "Netherlands": 12_000.0,
+}
+
+POST_STUDY_WORK: dict[str, int] = {
+    "Germany":     18,   "Canada":      36,   "USA":         12,
+    "UK":          24,   "Netherlands": 12,   "Italy":       12,
+    "France":      24,   "Australia":   24,
+}
+
+VISA_DIFFICULTY: dict[str, float] = {
+    "Germany": 85.0, "Netherlands": 80.0, "Canada": 70.0, "France": 78.0,
+    "Italy":   82.0, "UK":          65.0, "USA":    55.0, "Australia": 68.0,
+    "Belgium": 78.0, "Denmark":     75.0, "Sweden": 75.0, "Finland": 80.0,
+}
+
+EU_COUNTRIES = {"Germany", "France", "Netherlands", "Italy", "Belgium",
+                "Austria", "Denmark", "Finland", "Sweden", "Spain"}
+
+
+def _stage5_country_match(student: StudentVectorInput, prog: dict, is_eu: bool) -> float:
+    """Stage 5: Country Match (0–100) — visa, Sperrkonto, post-study work."""
+    country    = prog.get("country", "")
+    visa_score = 100.0 if (is_eu and country in EU_COUNTRIES) else VISA_DIFFICULTY.get(country, 65.0)
+
+    sperrkonto_req = SPERRKONTO_LIMITS.get(country, 0.0)
+    budget_eur     = (student.max_annual_budget_usd or 0.0) * 0.92
+    if sperrkonto_req > 0 and budget_eur < sperrkonto_req:
+        sperrkonto_score = max(30.0, 80.0 * (budget_eur / sperrkonto_req))
+    else:
+        sperrkonto_score = 100.0
+
+    months = POST_STUDY_WORK.get(country, 0)
+    if   months >= 36: post_score = 100.0
+    elif months >= 24: post_score = 85.0
+    elif months >= 12: post_score = 65.0
+    else:              post_score = 40.0
+
+    future_vision = student.future_vision or {}
+    # Existing: stay-in-host-country penalty when PSW window is short
+    if future_vision.get("stay_in_host_country") and months < 12:
+        post_score = max(20.0, post_score - 20.0)
+    # Sprint C: global career / international mobility → reward long-PSW countries
+    if future_vision.get("global_career") or future_vision.get("international_mobility"):
+        if months >= 24:
+            post_score = min(100.0, post_score + 8.0)
+        elif months < 12:
+            post_score = max(20.0, post_score - 5.0)
+    # Sprint C: research aspiration → Germany, Netherlands, Nordics are research hubs
+    if future_vision.get("research"):
+        if country in {"Germany", "Netherlands", "Sweden", "Finland", "Denmark"}:
+            post_score = min(100.0, post_score + 5.0)
+    # Sprint C: entrepreneurship → Canada, UK, USA, Netherlands have startup ecosystems
+    if future_vision.get("entrepreneurship"):
+        if country in {"Canada", "UK", "USA", "Netherlands"}:
+            post_score = min(100.0, post_score + 5.0)
+
+    s5 = 0.45 * visa_score + 0.25 * sperrkonto_score + 0.30 * post_score
+    return round(min(100.0, s5), 1)
+
+
+# ─── Scholarship logic ─────────────────────────────────────────────────────────
+
+def _apply_scholarships(
+    student: StudentVectorInput,
+    prog: dict,
+    gross_tuition: float,
+) -> tuple[float, list[str]]:
+    net_tuition  = gross_tuition
+    scholarships: list[str] = []
+
+    has_esports     = any(t.category == "ESPORTS" for t in student.talents)
+    esports_profile = next((t for t in student.talents if t.category == "ESPORTS"), None)
+
+    for scholarship in prog.get("scholarships", []):
+        stype = scholarship["type"]
+        if stype == "DDP_AUTO":
+            discount    = scholarship["amount_usd"]
+            net_tuition = max(0.0, net_tuition - discount)
+            scholarships.append(f"{scholarship['name']} (${discount:,.0f}/yr)")
+        elif stype == "BILATERAL":
+            scholarships.append(
+                f"🏅 Başvuru gerekli: {scholarship['name']} "
+                f"(up to ${scholarship['amount_usd']:,.0f}) — {scholarship.get('notes', '')}"
+            )
+        elif stype == "ESPORTS_MERIT" and has_esports and esports_profile:
+            discount    = scholarship["amount_usd"]
+            net_tuition = max(0.0, net_tuition - discount)
+            scholarships.append(f"{scholarship['name']} (${discount:,.0f}/yr)")
+
+    if prog.get("esports_active") and has_esports and esports_profile:
+        rank             = esports_profile.in_game_rank or ""
+        prog_esports_max = prog.get("esports_scholarship_max", 0)
+        if rank in ESPORTS_ELITE_RANKS:
+            award       = max(10_000.0, prog_esports_max * 0.8)
+            net_tuition = max(0.0, net_tuition - award)
+            scholarships.append(
+                f"Varsity Esports Elite Award — {esports_profile.branch} (${award:,.0f}/yr)"
+            )
+        elif rank in ESPORTS_JUNIOR_RANKS:
+            already = any("esports" in s.lower() for s in scholarships if not s.startswith("🏅"))
+            if not already:
+                award       = max(5_000.0, prog_esports_max * 0.5)
+                net_tuition = max(0.0, net_tuition - award)
+                scholarships.append(f"Junior Varsity Esports Award (${award:,.0f}/yr)")
+
+    return net_tuition, scholarships
+
+
+# ─── Curriculum routing hard gate ─────────────────────────────────────────────
+
+def _curriculum_gate(
+    student: StudentVectorInput,
+    prog: dict,
+    remediation: list[str],
+) -> bool:
+    """
+    Apply VL-KDDE Scaffold §5 curriculum routing.
+    Returns False to hard-skip the program, True to allow (with remediation notes).
+    """
+    country    = prog.get("country", "")
+    curriculum = student.curriculum_type
+
+    if curriculum in MESLEK_CURRICULA:
+        if country == "Germany":
+            has_yks = bool(student.yks_numerical_score or student.yks_equal_weight)
+            if not has_yks:
+                return False
+            remediation.append(
+                "Meslek lisesi diplomasıyla Almanya'da Studienkolleg'e başvurabilmek için "
+                "YKS'den 4 yıllık üniversiteye yerleşim belgeniz olmalıdır (anabin kuralı)."
+            )
+        elif country == "Canada" and prog.get("is_research_university", True):
+            return False   # Applied programs only for MESLEK_LISESI in Canada
+
+    if curriculum in ANADOLU_CURRICULA:
+        if country == "Germany":
+            lang_map_temp = {lang.language_code: lang for lang in student.languages}
+            has_b1_german = (
+                "DE" in lang_map_temp
+                and CEFR_RANK.get(lang_map_temp["DE"].cefr_level, 0) >= CEFR_RANK["B1"]
+            )
+            if not has_b1_german:
+                remediation.append(
+                    "Standart Türk diploması Almanya'da Studienkolleg gerektirir. "
+                    "En az B1 Almanca sertifikasına ihtiyacınız var."
+                )
+        elif country == "UK":
+            school = student.high_school_name or ""
+            tier   = student.high_school_tier or "STANDARD"
+            if tier != "ELITE" and school not in UK_ELITE_SCHOOLS:
+                remediation.append(
+                    "Anadolu Lisesi mezunları için İngiltere'de genellikle INTO Manchester "
+                    "gibi hazırlık programı önerilir. Robert College / Koç / Hisar "
+                    "mezunları doğrudan başvurabilir."
+                )
+
+    return True
+
+
+# ─── Justification narrative builder ─────────────────────────────────────────
+
+def _build_rationale(
+    student: StudentVectorInput,
+    prog: dict,
+    riasec_scores: dict[str, float],
+    S1: float,
+    S3: float,
+    S4: float,
+    S5: float,
+    scholarships: list[str],
+    net_tuition: float,
+    total_annual: float,
+    monthly_living: float,
+    remediation: list[str],
+    lang_map: dict,
+    is_eu: bool,
+) -> str:
+    """
+    Build a justification narrative traceable to assessment, profile, engine, and
+    program metadata.  Answers: Why this university?  Why does it fit this student?
+    Why did it rank above comparable programs?  What trade-offs exist?  What next?
+
+    Sentence order matters — the frontend uses sentence[0] as the compact card
+    one-liner (30–180 chars) and all sentences as expandable why-bullets (20–160 chars).
+
+    Evidence gate: every sentence is emitted only when the underlying data exists.
+    Generic motivational text is never generated.
+    """
+    sentences: list[str] = []
+
+    # ── Evidence extraction ────────────────────────────────────────────────────
+    gpa          = student.gpa_unweighted or 0.0
+    prog_type    = prog.get("program_type", "")
+    ranking_tier = prog.get("ranking_tier", "")
+    prog_riasec  = prog.get("primary_riasec", "")   # e.g. "IR", "SE", "EI"
+    country      = prog.get("country", "")
+    target_lang  = prog.get("language", "EN")
+    min_cefr     = prog.get("min_language_cefr", "B2")
+    city         = prog.get("city", "")
+    budget       = student.max_annual_budget_usd or 0.0
+    psw_months   = POST_STUDY_WORK.get(country, 0)
+    quality_sc   = float(prog.get("quality_score", 0.0))
+
+    # RIASEC — check both the explicit completion flag AND the sentinel value.
+    # riasec_not_done is True when: (a) the explicit flag says not completed, OR
+    # (b) all scores happen to be at the 50.0 sentinel (battery likely not taken).
+    # This prevents placeholder RIASEC from appearing as evidence in rationale sentences.
+    riasec_sentinel  = all(v == 50.0 for v in riasec_scores.values())
+    riasec_not_done  = riasec_sentinel or not getattr(student, "riasec_completed", False)
+    sorted_r         = sorted(RIASEC_ORDER, key=lambda c: riasec_scores.get(c, 0), reverse=True)
+    top1, top2       = sorted_r[0], sorted_r[1]
+
+    # Hexagon distance: student's top code vs program's primary code
+    positions = {c: i for i, c in enumerate(RIASEC_ORDER)}
+
+    def _hex(c1: str, c2: str) -> int:
+        p1, p2 = positions.get(c1, 0), positions.get(c2, 0)
+        return min(abs(p1 - p2), 6 - abs(p1 - p2))
+
+    riasec_gap = _hex(top1, prog_riasec[0]) if (prog_riasec and not riasec_not_done) else 99
+
+    # Career signal × program tag overlap
+    motivations   = student.motivations or {}
+    all_signals   = (
+        [g.lower() for g in motivations.get("career_goals", [])]
+        + [v.lower() for v in motivations.get("values", [])]
+        + [s.lower() for s in (getattr(student, "secondary_interests", []) or [])]
+    )
+    prog_tags     = [t.lower() for t in prog.get("career_tags", [])]
+    matched_tags  = [g for g in all_signals if any(g in t or t in g for t in prog_tags)]
+
+    # Language gap (positive = student below requirement)
+    student_cefr   = ""
+    lang_gap_steps = 0
+    if target_lang in lang_map:
+        student_cefr   = lang_map[target_lang].cefr_level
+        lang_gap_steps = CEFR_RANK.get(min_cefr, 4) - CEFR_RANK.get(student_cefr, 0)
+    has_lang_gap = lang_gap_steps > 0
+
+    # Financial
+    over_budget   = max(0.0, total_annual - budget) if budget > 0 else 0.0
+    within_budget = budget > 0 and total_annual <= budget
+    auto_schol    = [s for s in scholarships if not s.startswith("🏅")]
+
+    # MPQ-40 average (cultural adaptability)
+    # Use neutral 50.0 when MPQ is not completed so placeholder values never
+    # appear as evidence in rationale sentences (< 45 threshold never triggers).
+    mpq_done_rationale = getattr(student, "mpq_completed", False)
+    mpq_avg = (
+        (
+            student.cultural_empathy + student.social_initiative
+            + student.open_mindedness + student.emotional_stability_mpq
+            + student.transition_safety
+        ) / 5.0
+        if mpq_done_rationale else 50.0
+    )
+
+    # Ranking label
+    RANKING_LABELS = {
+        "TOP_50":  "QS top-50",  "TOP_100": "QS top-100",
+        "TOP_200": "QS top-200", "TOP_500": "QS top-500",
+        "REGIONAL": "bölgesel lider",
+    }
+    rank_label = RANKING_LABELS.get(ranking_tier, "")
+
+    # ── Sentence 0: Why this university fits this student ──────────────────────
+    # Evidence priority: RIASEC × GPA × ranking > career tags × ranking > financial
+    if not riasec_not_done and riasec_gap <= 1 and gpa >= 3.0 and rank_label:
+        sentences.append(
+            f"'{top1}' ilgi kodun {prog_riasec[0]}-ağırlıklı {prog_type} programıyla "
+            f"1 hexagon adımı içinde; {gpa:.1f}/4.0 GPA {rank_label} kabul eşiğini karşılıyor."
+        )
+    elif not riasec_not_done and riasec_gap == 0 and rank_label:
+        sentences.append(
+            f"Baskın ilgi kodun '{top1}' bu {prog_type} programının birincil meslek "
+            f"koduyla tam örtüşüyor — {rank_label} üniversitesinde kariyer vektörü hizalı."
+        )
+    elif matched_tags and rank_label:
+        tag = matched_tags[0]
+        sentences.append(
+            f"Belirttiğin '{tag}' hedefi bu programın kariyer çıktı etiketleriyle "
+            f"doğrudan örtüşüyor; {rank_label} mezunları bu alanda tanınıyor."
+        )
+    elif net_tuition == 0 and within_budget:
+        sentences.append(
+            f"Öğrenim ücreti sıfır ({country}); yaşam maliyetiyle yıllık toplam "
+            f"${total_annual:,.0f} — bütçenin içinde kalıyor."
+        )
+    elif auto_schol and within_budget:
+        sentences.append(
+            f"{len(auto_schol)} otomatik burs net öğrenim ücretini ${net_tuition:,.0f}/yıl'a "
+            f"düşürdü; toplam maliyet bütçe içinde."
+        )
+    elif matched_tags:
+        tag = matched_tags[0]
+        sentences.append(
+            f"Kariyer sinyalleri '{tag}' ile bu programın mezun rotası örtüşüyor "
+            f"— envanter eşleşmesi bu uyumu destekliyor."
+        )
+    elif not riasec_not_done and riasec_gap <= 2:
+        sentences.append(
+            f"RIASEC kodun '{top1}{top2}', bu {prog_type} programının beklediği "
+            f"profille hexagon mesafesi {riasec_gap} — ilgi vektörü eşleşmiş."
+        )
+    else:
+        # Fallback: explain in plain language what drove the match,
+        # without exposing internal stage labels or machine-speak comparatives.
+        if S3 >= S1 and S3 >= S5:
+            sentences.append(
+                f"{country}'deki bu {prog_type} programı; kabul eşiği, "
+                f"program kalitesi ve maliyet dengesi açısından mevcut profiline "
+                f"bu listedeki en yakın seçeneklerden biri."
+            )
+        elif S5 >= S1:
+            sentences.append(
+                f"{country} vize koşulları ve mezuniyet sonrası çalışma imkânları "
+                f"bu programın öne çıkmasını sağlayan temel etken."
+            )
+        else:
+            # S1 nominally highest but RIASEC/tags gave no signal — be transparent
+            sentences.append(
+                f"Kariyer envanteri tamamlandığında bu {prog_type} programının "
+                f"uyumu daha net ortaya çıkacak — şu anda üniversite ve ülke "
+                f"profili ({max(S3, S5):.0f}/100) bu öneriyi destekliyor."
+            )
+
+    # ── Sentence 1: Why it ranked above comparable programs ────────────────────
+    # Identify the dominant stage and explain the mechanism, not just the number
+    stage_vals = {"S1": S1, "S3": S3, "S4": S4, "S5": S5}
+    dominant   = max(stage_vals, key=lambda k: stage_vals[k])
+    dom_val    = stage_vals[dominant]
+
+    rank_sent = ""
+    if dominant == "S5" and dom_val >= 75:
+        if is_eu and country in EU_COUNTRIES:
+            rank_sent = (
+                f"AB pasaportu {country}'de yurt içi öğrenci statüsü sağlıyor "
+                f"— bu listedeki programların çoğu bu avantaja sahip değil."
+            )
+        elif psw_months >= 24:
+            rank_sent = (
+                f"{country} {psw_months} aylık mezuniyet sonrası çalışma vizesi sunuyor "
+                f"— bu listedeki ortalamanın üzerinde."
+            )
+        elif dom_val >= 78:
+            rank_sent = (
+                f"{country} vize erişilebilirliği ve çalışma izni kuralları "
+                f"Türk pasaportunla güçlü uyum içinde."
+            )
+    elif dominant == "S5" and dom_val >= 60:
+        # Lower-tier: still explain the country mechanism without opaque score labels
+        if psw_months >= 12:
+            rank_sent = (
+                f"{country} {psw_months} aylık mezuniyet sonrası çalışma imkânı "
+                f"sunuyor — ülke uyumu sıralama pozisyonunu etkileyen etken."
+            )
+        else:
+            rank_sent = (
+                f"{country} için vize ve yerleşim koşulları bu listedeki "
+                f"alternatiflere kıyasla uygun — ülke profili öne çıkaran etken."
+            )
+    elif dominant == "S3" and dom_val >= 75:
+        if net_tuition == 0:
+            rank_sent = (
+                f"Ücretsiz öğrenim ve ${monthly_living:,.0f}/ay yaşam maliyeti "
+                f"bu programın finansal açıdan öne çıkmasını sağlayan iki etken."
+            )
+        elif quality_sc >= 85:
+            rank_sent = (
+                f"Program kalite skoru {quality_sc:.0f}/100 ve {gpa:.1f}/4.0 GPA "
+                f"kabul eşiği benzer alternatifler arasında bu programı öne taşıyor."
+            )
+        else:
+            rank_sent = (
+                f"Kabul eşiği, finansal erişim ve kültürel uyum birlikte "
+                f"bu programı benzer alternatifler arasında öne çıkarıyor."
+            )
+    elif dominant == "S3" and dom_val >= 60:
+        # Lower-tier S3 explanation without score label
+        if net_tuition == 0:
+            rank_sent = (
+                f"Ücretsiz öğrenim bu programın finansal erişim açısından "
+                f"sıralamada bu konumda olmasını sağlayan temel etken."
+            )
+        else:
+            rank_sent = (
+                f"Kabul koşulları, maliyet dengesi ve program kalitesi "
+                f"bu programın sıralamada bu konumda olmasını belirleyen etken."
+            )
+    elif dominant == "S1" and dom_val >= 75 and not riasec_not_done:
+        rank_sent = (
+            f"RIASEC profil, motivasyon sinyalleri ve {prog_type} sektör talebi "
+            f"kariyer uyumunu bu listedeki alternatiflerden yüksek tutuyor."
+        )
+    elif dominant == "S1" and dom_val >= 60 and not riasec_not_done:
+        rank_sent = (
+            f"Kariyer profili bu {prog_type} programının odağıyla uyumlu "
+            f"— bu benzerlik sıralamayı etkileyen etken."
+        )
+    elif dominant == "S4" and dom_val >= 75:
+        rank_sent = (
+            f"{city} yaşam maliyeti, güvenlik ve iklim koşulları "
+            f"bu programın şehir uyumunu bu listedeki alternatiflerden yükseğe taşıyor."
+        )
+    elif dominant == "S4" and dom_val >= 60:
+        rank_sent = (
+            f"{city} yaşam koşulları profil tercihlerinle örtüşüyor "
+            f"— şehir uyumu sıralama pozisyonunu etkileyen etken."
+        )
+
+    if rank_sent:
+        sentences.append(rank_sent)
+
+    # ── Sentence 2: Primary trade-off (single most impactful) ──────────────────
+    if has_lang_gap:
+        sentences.append(
+            f"Dil kısıtı: {min_cefr} {target_lang} gerekiyor, "
+            f"şu anki seviyen {student_cefr} ({lang_gap_steps} CEFR basamak eksik)."
+        )
+    elif over_budget > 500:
+        sentences.append(
+            f"Maliyet kısıtı: yıllık tahmini ${total_annual:,.0f}, "
+            f"bütçeyi ${over_budget:,.0f} aşıyor."
+        )
+    elif mpq_avg < 45:
+        sentences.append(
+            f"MPQ-40 kültürel uyum {mpq_avg:.0f}/100: yurt dışı geçiş adaptasyonu "
+            f"bu profil için ek destek gerektirebilir."
+        )
+
+    # ── Sentence 3: Single concrete next step ──────────────────────────────────
+    if remediation:
+        step = remediation[0]
+        # Cap to bullet length limit
+        step_short = step if len(step) <= 135 else step[:130].rsplit(" ", 1)[0] + "…"
+        sentences.append(f"Öncelikli adım: {step_short}")
+    elif within_budget and not has_lang_gap:
+        sentences.append(
+            "Tüm gereksinimler mevcut profille karşılanmış — başvuruya doğrudan geçilebilir."
+        )
+
+    # ── Sentence 4: Academic evidence — subject grades or standardized tests ───
+    # Evidence-gated: emitted only when the student has entered real scores.
+    subject_grades_r = student.subject_grades or {}
+    std_tests_r      = student.standardized_tests or {}
+    _PROG_SUBJ_R: dict[str, set[str]] = {
+        "Engineering":      {"Mathematics", "Physics"},
+        "Computer Science": {"Mathematics", "Computer Science"},
+        "Data Science":     {"Mathematics"},
+        "Mathematics":      {"Mathematics"},
+        "Natural Sciences": {"Physics", "Chemistry", "Biology"},
+        "Medicine":         {"Biology", "Chemistry"},
+        "Business":         {"Mathematics", "Economics"},
+        "Law":              {"History", "Literature"},
+    }
+    relevant_r   = _PROG_SUBJ_R.get(prog_type, set())
+    strong_subj  = sorted(s for s in relevant_r if subject_grades_r.get(s, 0) >= 85)
+    if strong_subj:
+        subj_str = " ve ".join(strong_subj)
+        sentences.append(
+            f"{subj_str} ders notu {prog_type} programının gerektirdiği akademik güçlü yönü "
+            f"doğruluyor — kabul olasılığı tahmini bu puanlara dayanıyor."
+        )
+    elif std_tests_r:
+        _sat_r = float(std_tests_r.get("SAT") or 0)
+        _act_r = float(std_tests_r.get("ACT") or 0)
+        _ib_r  = float(std_tests_r.get("IB")  or 0)
+        if _sat_r >= 1300:
+            sentences.append(
+                f"SAT {_sat_r:.0f} bu programın beklediği akademik seviyeyle örtüşüyor "
+                f"— kabul olasılığı tahmini bu puana dayanıyor."
+            )
+        elif _act_r >= 27:
+            sentences.append(
+                f"ACT {_act_r:.0f} bu programa başvuru için güçlü akademik kanıt sağlıyor."
+            )
+        elif _ib_r >= 30:
+            sentences.append(
+                f"IB diploma puanın ({_ib_r:.0f}/45) {prog_type} programı için "
+                f"akademik hazırlığı doğruluyor."
+            )
+
+    # ── Sentence 5: Future vision alignment ────────────────────────────────────
+    future_vision_r = student.future_vision or {}
+    _psw_r = POST_STUDY_WORK.get(country, 0)
+    fv_sent = ""
+    if future_vision_r.get("global_career") or future_vision_r.get("international_mobility"):
+        if _psw_r >= 24:
+            fv_sent = (
+                f"Uluslararası kariyer hedefin {country}'nin {_psw_r} aylık mezuniyet sonrası "
+                f"çalışma viziyle örtüşüyor — uzun vadeli küresel mobilite sağlıyor."
+            )
+    elif future_vision_r.get("research"):
+        if country in {"Germany", "Netherlands", "Sweden", "Finland", "Denmark"}:
+            fv_sent = (
+                f"Araştırma hedefin {country}'nin güçlü akademik araştırma ekosistemiyle "
+                f"örtüşüyor."
+            )
+    elif future_vision_r.get("entrepreneurship"):
+        if country in {"Canada", "UK", "USA", "Netherlands"}:
+            fv_sent = (
+                f"Girişimcilik hedefin {country}'nin aktif startup ekosistemiyle örtüşüyor."
+            )
+    elif future_vision_r.get("work_life_balance") and S4 >= 70:
+        fv_sent = (
+            f"İş-yaşam dengesi önceliklendirmen ve S4 şehir skoru ({S4:.0f}/100) "
+            f"bu lokasyonun tercihlerinle örtüştüğünü gösteriyor."
+        )
+    if fv_sent:
+        sentences.append(fv_sent)
+
+    # ── Sentence 6: Secondary interest as match differentiator ─────────────────
+    # Fires only when secondary interests drive the match but primary signals don't —
+    # surfacing "exploration" recommendations the student might otherwise miss.
+    sec_interests_r  = [s.lower() for s in (getattr(student, "secondary_interests", []) or [])]
+    primary_signals_r = (
+        [g.lower() for g in motivations.get("career_goals", [])]
+        + [v.lower() for v in motivations.get("values", [])]
+    )
+    prog_tags_r = [t.lower() for t in prog.get("career_tags", [])]
+    sec_matched = [s for s in sec_interests_r if any(s in t or t in s for t in prog_tags_r)]
+    pri_matched = [g for g in primary_signals_r if any(g in t or t in g for t in prog_tags_r)]
+    if sec_matched and not pri_matched:
+        tag_r = sec_matched[0]
+        sentences.append(
+            f"İkincil ilgi alanın '{tag_r}' bu programın kariyer çıktılarıyla örtüşüyor "
+            f"— keşif amaçlı bir alternatif olarak öne çıkıyor."
+        )
+
+    # Join as sentences (frontend splits on `. ` boundary)
+    return "  ".join(s.rstrip(".") + "." for s in sentences if s.strip())
+
+
+# ─── Main matching engine ─────────────────────────────────────────────────────
+
+def _prior_application_status(student: StudentVectorInput, prog: dict) -> str:
+    """
+    Check if this program's university appears in the student's prior applications.
+    Returns "REJECTED" | "ACCEPTED" | "PENDING" | "NONE".
+    Matching is case-insensitive substring: "TUM" matches "Technical University of Munich (TUM)".
+    """
+    apps = getattr(student, "prior_applications", None) or []
+    uni_name = prog.get("university", "").lower()
+    prog_name = prog.get("program", "").lower()
+
+    for app in apps:
+        app_uni  = (app.get("university_name") or "").lower()
+        app_prog = (app.get("program_name") or "").lower()
+        status   = (app.get("status") or "NONE").upper()
+
+        if not app_uni:
+            continue
+
+        # Match if stored name appears in program name or vice versa
+        uni_match = app_uni in uni_name or uni_name in app_uni
+        # Program match is optional — if not stored we match on university alone
+        prog_match = (not app_prog) or (app_prog in prog_name or prog_name in app_prog)
+
+        if uni_match and prog_match:
+            return status
+
+    return "NONE"
+
+
+def _prior_application_patterns(student: StudentVectorInput) -> list[str]:
+    """
+    Detect strategic patterns in the student's prior application history.
+    Returns advisory notes added to remediation_steps in the explanation layer.
+    NEVER modifies any matching score — guidance only.
+    """
+    apps = getattr(student, "prior_applications", None) or []
+    if not apps:
+        return []
+
+    notes: list[str] = []
+    rejections = [a for a in apps if (a.get("status") or "").upper() == "REJECTED"]
+    pending    = [a for a in apps if (a.get("status") or "").upper() == "PENDING"]
+
+    if len(rejections) >= 2:
+        notes.append(
+            "Başvuru geçmişin yüksek rekabetli programlara yoğunlaştığını gösteriyor. "
+            "Bölgesel lider veya TOP_200 üniversiteleri portföye eklemek başarı olasılığını "
+            "dengeleyebilir."
+        )
+
+    if pending:
+        pend_names = " / ".join(a.get("university_name", "?") for a in pending[:2])
+        notes.append(
+            f"Sonuç bekleyen başvuruların var ({pend_names}). "
+            "Bu üniversitelerden yanıt gelmeden son kararı ertelemen önerilir."
+        )
+
+    return notes
+
+
+def _compute_confidence(student: StudentVectorInput, prog: dict) -> float:
+    """
+    Compute a 0.0–1.0 confidence score for a given student×program match.
+    Higher confidence = more real evidence present to compute the match scores.
+    Missing signals reduce confidence without penalising match ranking.
+    """
+    conf = 0.15  # base: demographics, citizenship, and budget are always present
+
+    # Assessment batteries — each completed battery adds strong signal
+    if getattr(student, "riasec_completed", False): conf += 0.12
+    if getattr(student, "offpp_completed",  False): conf += 0.08
+    if getattr(student, "mpq_completed",    False): conf += 0.08
+
+    # Academic evidence
+    if (student.gpa_unweighted or 0.0) > 0.0: conf += 0.10
+    if student.subject_grades:                 conf += 0.06
+    if student.standardized_tests:             conf += 0.06
+
+    # Profile depth signals
+    if student.languages:                                   conf += 0.06
+    if student.motivations:                                 conf += 0.05
+    if student.future_vision:                               conf += 0.05
+    if student.lifestyle:                                   conf += 0.04
+    if getattr(student, "secondary_interests", None):       conf += 0.04
+    if getattr(student, "prior_applications", None):        conf += 0.03
+
+    # Program-specific: confirmed language sufficiency adds local precision
+    _lmap = {lang.language_code: lang for lang in student.languages}
+    _tlang = prog.get("language", "EN")
+    _mcefr = prog.get("min_language_cefr", "B2")
+    if _tlang in _lmap:
+        _gap = (CEFR_RANK.get(_lmap[_tlang].cefr_level, 0)
+                - CEFR_RANK.get(_mcefr, 4))
+        if _gap >= 0:
+            conf += 0.04  # language confirmed sufficient for this specific program
+
+    return round(min(1.0, conf), 2)
+
+
+# ─── Sprint D: Explanation Layer & Decision Transparency ─────────────────────
+
+
+def _confidence_label(conf: float) -> str:
+    """Map 0.0–1.0 confidence to Turkish display tier (single source)."""
+    if conf >= 0.85: return "Çok Yüksek"
+    if conf >= 0.70: return "Yüksek"
+    if conf >= 0.50: return "Orta"
+    if conf >= 0.30: return "Düşük"
+    return "Çok Düşük"
+
+
+def _confidence_reasons(student: StudentVectorInput, prog: dict) -> list[str]:
+    """
+    Return missing-evidence bullets explaining why confidence is at its current level.
+
+    Single source of truth consumed by:
+      • Recommendation cards
+      • Decision Lab
+      • Comparison tables
+      • Premium PDF report
+      • Opportunity Simulation
+
+    Each bullet identifies the exact missing signal and its scoring impact,
+    so the student knows precisely how to raise confidence.
+    """
+    reasons: list[str] = []
+    if not getattr(student, "riasec_completed", False):
+        reasons.append(
+            "Kariyer ilgi envanteri (RIASEC) tamamlanmadı — "
+            "S1 kariyer uyumu nötr değerde (50/100) kalıyor."
+        )
+    if not getattr(student, "offpp_completed", False):
+        reasons.append(
+            "Kişilik değerlendirmesi (OFFPP) tamamlanmadı — "
+            "S1 kişilik bileşeni varsayılan değerde."
+        )
+    if not getattr(student, "mpq_completed", False):
+        reasons.append(
+            "Kültürel adaptasyon testi (MPQ-40) tamamlanmadı — "
+            "S3 kültürel uyum tahmin edilemiyor."
+        )
+    if (student.gpa_unweighted or 0.0) == 0.0:
+        reasons.append(
+            "GPA girilmedi — S1 beceri ve S3 kabul bileşenleri nötr değerde."
+        )
+    if not student.subject_grades:
+        reasons.append(
+            "Ders notları eklenmedi — akademik kanıt eksik, kabul tahmini daha geniş aralıklı."
+        )
+    if not student.standardized_tests:
+        reasons.append(
+            "Standart sınav sonucu (SAT/IB/A-Level) eklenmedi — S3 kabul tahmini daha az kesin."
+        )
+    _lmap = {lang.language_code: lang for lang in student.languages}
+    _tlang = prog.get("language", "EN")
+    if _tlang not in _lmap:
+        reasons.append(
+            f"Eğitim dili {_tlang} için seviye girilmedi — "
+            f"dil uyum bileşeni olumsuz varsayılan aldı."
+        )
+    if not student.motivations:
+        reasons.append(
+            "Kariyer hedefleri / değerler belirtilmedi — S1 motivasyon bileşeni varsayılan (65/100)."
+        )
+    if not student.future_vision:
+        reasons.append(
+            "Gelecek vizyonu belirtilmedi — S4 ve S5 kişiselleştirilemiyor."
+        )
+    return reasons
+
+
+def _portfolio_action(
+    student: StudentVectorInput,
+    prog: dict,
+    lang_map: dict,
+    has_lang_gap: bool,
+    lang_gap_steps: int,
+    min_cefr: str,
+    target_lang: str,
+    over_budget: float,
+    requires_portfolio: bool,
+) -> dict:
+    """
+    Generate one primary strategic action for this programme.
+
+    Priority waterfall (first matching condition wins):
+      1. Language barrier — always the hardest blocking constraint
+      2. Portfolio required — mandatory deliverable, early preparation needed
+      3. Significant budget overrun — financial access constraint
+      4. No standardised test — admission certainty booster
+      5. No subject grades — easy profile completion with scoring impact
+      6. RIASEC not completed — major confidence and S1 signal
+      7. OFFPP not completed — secondary confidence signal
+      8. No future vision — quick personalisation of S4/S5
+      9. Everything covered — ready to apply
+
+    Returns a dict matching the PortfolioAction TypeScript interface.
+    """
+    prog_type = prog.get("program_type", "")
+
+    # 1. Language barrier
+    if has_lang_gap:
+        difficulty  = "hard"   if lang_gap_steps >= 2 else "medium"
+        duration    = "12-18 ay" if lang_gap_steps >= 2 else "6-12 ay"
+        return {
+            "action": f"Dil seviyeni {target_lang} {min_cefr} düzeyine yükselt",
+            "category": "language",
+            "priority": "high",
+            "difficulty": difficulty,
+            "estimated_duration": duration,
+            "expected_impact": (
+                f"S3 dil bileşeni +15-20 puan; "
+                f"{lang_gap_steps} CEFR basamak engeli kaldırılır"
+            ),
+            "affected_dimensions": ["S3 Kabul Olasılığı", "S3 CEFR Uyumu"],
+        }
+
+    # 2. Portfolio required by programme
+    if requires_portfolio:
+        return {
+            "action": "Portfolyo hazırla ve akademik çalışma örnekleri derle",
+            "category": "application",
+            "priority": "high",
+            "difficulty": "hard",
+            "estimated_duration": "2-4 ay",
+            "expected_impact": "Başvuru için zorunlu koşul — eksikliği doğrudan redde yol açar",
+            "affected_dimensions": ["Başvuru Uygunluğu"],
+        }
+
+    # 3. Significant budget overrun
+    if over_budget > 5000:
+        return {
+            "action": "Burs ve finansal destek seçeneklerini araştır",
+            "category": "financial",
+            "priority": "high",
+            "difficulty": "medium",
+            "estimated_duration": "1-3 ay",
+            "expected_impact": (
+                f"Net ücret ${over_budget:,.0f} azalırsa S3 finansal uyum "
+                f"+5-15 puan; başvuru erişilebilir olur"
+            ),
+            "affected_dimensions": ["S3 Finansal Uyum"],
+        }
+
+    # 4. No standardised test
+    if not student.standardized_tests:
+        _prog_tests: dict[str, str] = {
+            "Engineering":      "SAT / A-Level Matematik",
+            "Computer Science": "SAT / A-Level",
+            "Business":         "SAT / GMAT hazırlığı",
+            "Medicine":         "BMAT / SAT",
+            "Natural Sciences":  "SAT / IB",
+            "Data Science":     "SAT / A-Level Matematik",
+        }
+        test_rec = _prog_tests.get(prog_type, "SAT, IB veya A-Level")
+        return {
+            "action": f"Standart sınav hazırlığı başlat ({test_rec})",
+            "category": "academic",
+            "priority": "medium",
+            "difficulty": "medium",
+            "estimated_duration": "3-6 ay",
+            "expected_impact": (
+                "S3 kabul olasılığı +4-10 puan; "
+                "burs başvurularını güçlendirir"
+            ),
+            "affected_dimensions": ["S3 Kabul Olasılığı"],
+        }
+
+    # 5. No subject grades
+    if not student.subject_grades:
+        return {
+            "action": "Transkriptini profile ekle (ders bazında notlar)",
+            "category": "profile",
+            "priority": "medium",
+            "difficulty": "easy",
+            "estimated_duration": "5 dakika",
+            "expected_impact": (
+                "S1 ve S3 akademik bileşenler gerçek veriye dayanır; "
+                "güven skoru +0.06"
+            ),
+            "affected_dimensions": ["S1 Beceriler", "S3 Kabul Olasılığı", "Güven Skoru"],
+        }
+
+    # 6. RIASEC not completed
+    if not getattr(student, "riasec_completed", False):
+        return {
+            "action": "Kariyer ilgi envanterini (RIASEC, ~15 dk) tamamla",
+            "category": "assessment",
+            "priority": "medium",
+            "difficulty": "easy",
+            "estimated_duration": "15 dakika",
+            "expected_impact": (
+                "S1 kariyer uyumu aktif olur; "
+                "güven skoru +0.12"
+            ),
+            "affected_dimensions": ["S1 Kariyer Uyumu", "Güven Skoru"],
+        }
+
+    # 7. OFFPP not completed
+    if not getattr(student, "offpp_completed", False):
+        return {
+            "action": "Kişilik değerlendirmesini (OFFPP, ~20 dk) tamamla",
+            "category": "assessment",
+            "priority": "low",
+            "difficulty": "easy",
+            "estimated_duration": "20 dakika",
+            "expected_impact": (
+                "S1 kişilik bileşeni aktif olur; "
+                "güven skoru +0.08"
+            ),
+            "affected_dimensions": ["S1 Kişilik Uyumu", "Güven Skoru"],
+        }
+
+    # 8. No future vision declared
+    if not student.future_vision:
+        return {
+            "action": "Gelecek vizyonu formunu doldur",
+            "category": "profile",
+            "priority": "low",
+            "difficulty": "easy",
+            "estimated_duration": "5 dakika",
+            "expected_impact": (
+                "S4 ve S5 kişiselleşir; "
+                "ülke ve şehir önerileri uzun vadeli hedeflere göre ayarlanır"
+            ),
+            "affected_dimensions": ["S4 Şehir Uyumu", "S5 Ülke Uyumu"],
+        }
+
+    # 9. Everything covered — ready to apply
+    return {
+        "action": "Başvuruya hazırsın — doğrudan başvur",
+        "category": "application",
+        "priority": "high",
+        "difficulty": "easy",
+        "estimated_duration": "2-4 hafta",
+        "expected_impact": "Kabul alındığında program aktif olur",
+        "affected_dimensions": [],
+    }
+
+
+def _comparison_vs_top(
+    my_stages: dict[str, float],
+    top_stages: dict[str, float],
+    my_prog: dict,
+    top_prog: dict,
+    student: StudentVectorInput,
+    my_net_tuition: float,
+    top_net_tuition: float,
+) -> str:
+    """
+    Generate a deterministic, dimension-referenced explanation of why this result
+    ranks below #1.  The sentence references real S1–S5 values and programme metadata.
+
+    Returns empty string when:
+      • This IS #1 (total weighted gap ≤ 0.05)
+      • Stage scores are tied
+
+    Logic:
+      1. Compute weighted gap per stage: delta * weight
+      2. Identify dominant gap dimension
+      3. Emit one targeted sentence that names the specific sub-factor responsible
+         (language requirement, quality delta, PSW months, budget gap, RIASEC gap, etc.)
+    """
+    gap_s1 = (top_stages.get("S1", 0) - my_stages.get("S1", 0)) * W_S1
+    gap_s3 = (top_stages.get("S3", 0) - my_stages.get("S3", 0)) * W_S3
+    gap_s4 = (top_stages.get("S4", 0) - my_stages.get("S4", 0)) * W_S4
+    gap_s5 = (top_stages.get("S5", 0) - my_stages.get("S5", 0)) * W_S5
+
+    total_gap = gap_s1 + gap_s3 + gap_s4 + gap_s5
+    if total_gap <= 0.05:
+        return ""
+
+    gaps = {"S1": gap_s1, "S3": gap_s3, "S4": gap_s4, "S5": gap_s5}
+    dominant = max(gaps, key=lambda k: gaps[k])
+
+    my_country   = my_prog.get("country", "")
+    top_country  = top_prog.get("country", "")
+    my_lang      = my_prog.get("language", "EN")
+    my_min_cefr  = my_prog.get("min_language_cefr", "B2")
+    my_prog_type = my_prog.get("program_type", "")
+    my_city      = my_prog.get("city", "")
+    my_qual      = float(my_prog.get("quality_score", 0.0))
+    top_qual     = float(top_prog.get("quality_score", 0.0))
+    my_psw       = POST_STUDY_WORK.get(my_country, 0)
+    top_psw      = POST_STUDY_WORK.get(top_country, 0)
+
+    lang_map  = {l.language_code: l for l in student.languages}
+    has_lang_gap = False
+    if my_lang in lang_map:
+        s_rank   = CEFR_RANK.get(lang_map[my_lang].cefr_level, 0)
+        min_rank = CEFR_RANK.get(my_min_cefr, 4)
+        has_lang_gap = s_rank < min_rank
+
+    my_s1  = my_stages.get("S1", 0)
+    my_s3  = my_stages.get("S3", 0)
+    my_s4  = my_stages.get("S4", 0)
+    my_s5  = my_stages.get("S5", 0)
+    top_s1 = top_stages.get("S1", 0)
+    top_s3 = top_stages.get("S3", 0)
+    top_s5 = top_stages.get("S5", 0)
+    top_s4 = top_stages.get("S4", 0)
+
+    if dominant == "S3":
+        if has_lang_gap:
+            return (
+                f"Dil gereksinimi ({my_lang} {my_min_cefr}) kabul olasılığını aşağı çekiyor "
+                f"— 1. sıradan {top_s3 - my_s3:.0f} puanlık üniversite uyumu farkının kaynağı bu."
+            )
+        elif my_net_tuition > top_net_tuition + 3000:
+            diff = my_net_tuition - top_net_tuition
+            return (
+                f"Net öğrenim ücreti 1. sıradan ${diff:,.0f} daha yüksek "
+                f"— finansal erişim farkı sıralamayı belirliyor."
+            )
+        elif top_qual > my_qual + 5:
+            return (
+                f"1. sıranın program kalite skoru ({top_qual:.0f}) bu programdan "
+                f"({my_qual:.0f}) yüksek — bu fark üniversite uyumunu {top_s3 - my_s3:.0f} puan geri taşıyor."
+            )
+        else:
+            return (
+                f"Akademik uyum, finansal erişim ve kültürel uyum birlikte "
+                f"bu programı 1. sıradan {top_s3 - my_s3:.0f} puan geride tutuyor."
+            )
+
+    elif dominant == "S5":
+        if top_psw > my_psw:
+            return (
+                f"1. sıranın ülkesi {top_country} {top_psw} ay mezuniyet sonrası çalışma "
+                f"imkânı sunuyor; {my_country} {my_psw} ay — bu fark ülke uyumunu etkiliyor."
+            )
+        else:
+            return (
+                f"{my_country} vize erişilebilirliği veya yerleşim koşulları 1. sıranın "
+                f"gerisinde — ülke uyumu farkı {top_s5 - my_s5:.0f} puan."
+            )
+
+    elif dominant == "S1":
+        riasec_vals = {
+            "R": student.realistic, "I": student.investigative, "A": student.artistic,
+            "S": student.social,    "E": student.enterprising,  "C": student.conventional,
+        }
+        riasec_sentinel = all(v == 50.0 for v in riasec_vals.values())
+        if riasec_sentinel or not getattr(student, "riasec_completed", False):
+            return (
+                f"Kariyer ilgi envanteri tamamlanmadığından kariyer uyumu varsayılan değerde "
+                f"— envanter tamamlanırsa 1. sıra ile {top_s1 - my_s1:.0f} puanlık fark kapanabilir."
+            )
+        else:
+            return (
+                f"Bu {my_prog_type} programıyla kariyer vektörü 1. sıradan daha az hizalı "
+                f"— fark {top_s1 - my_s1:.0f} puan."
+            )
+
+    else:  # S4
+        return (
+            f"Şehir uyum skoru (S4: {my_s4:.0f}/100) 1. sıranın "
+            f"{top_s4 - my_s4:.0f} puan gerisinde — {my_city}'nin yaşam "
+            f"maliyeti, güvenlik veya iklim koşulları fark yaratıyor."
+        )
+
+
+def _no_matches_rationale(
+    student: StudentVectorInput,
+    lang_map: dict,
+    ineligible_count: int,
+    blocked_by_lang: int,
+    blocked_by_curriculum: int,
+    blocked_by_rejection: int,
+) -> dict:
+    """
+    Produce a deterministic diagnostic when zero eligible programmes exist.
+
+    Every factor and improvement is traced to actual profile fields or
+    curriculum routing rules.  Generic motivational text is never produced.
+
+    Parameters track counts gathered during the eligibility gate loop.
+    """
+    factors: list[str] = []
+    improvements: list[dict] = []
+
+    # 1. Rejection gate (prior applications)
+    if blocked_by_rejection > 0:
+        factors.append(
+            f"Daha önce başvurulan ve reddedilen {blocked_by_rejection} program "
+            f"otomatik olarak dışlandı."
+        )
+
+    # 2. Language gate
+    if blocked_by_lang > 0:
+        factors.append(
+            f"Eğitim dili için yeterli CEFR seviyesi olmadığından "
+            f"{blocked_by_lang} program elendi."
+        )
+        improvements.append({
+            "action": "Eğitim dili yeterliliğini profilde güncelle veya dil kursuna başla",
+            "expected_score_increase": 0.0,
+            "expected_new_matches": blocked_by_lang,
+            "difficulty": "medium",
+            "duration": "6-12 ay",
+        })
+
+    # 3. Curriculum gate
+    if blocked_by_curriculum > 0:
+        curriculum = student.curriculum_type
+        if curriculum in MESLEK_CURRICULA:
+            factors.append(
+                "Meslek lisesi müfredatı (MESLEK_LİSESİ) bazı ülkelerde "
+                "doğrudan üniversite girişini engelliyor."
+            )
+            improvements.append({
+                "action": (
+                    "YKS Yerleştirme Belgesi hazırla veya ön yükseköğretim / "
+                    "temel yıl programlarını araştır"
+                ),
+                "expected_score_increase": 0.0,
+                "expected_new_matches": blocked_by_curriculum,
+                "difficulty": "hard",
+                "duration": "6-12 ay",
+            })
+        else:
+            factors.append(
+                f"Müfredat yönlendirme kuralları {blocked_by_curriculum} programı "
+                f"kapsam dışına çıkardı."
+            )
+
+    # 4. Profile incompleteness (no language data at all)
+    if not student.languages:
+        factors.append("Hiç dil yeterlilik bilgisi girilmedi — dil eşleşmesi yapılamıyor.")
+        improvements.append({
+            "action": "Dil yeterlilik bilgilerini profile ekle (CEFR seviyesi)",
+            "expected_score_increase": 15.0,
+            "expected_new_matches": 10,
+            "difficulty": "easy",
+            "duration": "5 dakika",
+        })
+
+    # 5. GPA constraint
+    gpa = student.gpa_unweighted or 0.0
+    if 0.0 < gpa < 2.5:
+        factors.append(
+            f"GPA {gpa:.1f}/4.0 birçok programın minimum giriş eşiğinin altında."
+        )
+        improvements.append({
+            "action": "Hazırlık veya temel yıl programlarını değerlendir",
+            "expected_score_increase": 8.0,
+            "expected_new_matches": 6,
+            "difficulty": "hard",
+            "duration": "6-12 ay",
+        })
+
+    # Fallback when no specific factor was identified
+    if not factors:
+        factors.append(
+            "Mevcut profil ve başvuru geçmişine göre uygun program bulunamadı."
+        )
+        improvements.append({
+            "action": "Profili tamamla: dil, GPA ve müfredat bilgilerini gir",
+            "expected_score_increase": 20.0,
+            "expected_new_matches": 15,
+            "difficulty": "easy",
+            "duration": "10 dakika",
+        })
+
+    return {
+        "message": (
+            "Mevcut profille eşleşen program bulunamadı. "
+            "Aşağıdaki adımlar tavsiye kümesini genişletebilir."
+        ),
+        "primary_factors": factors,
+        "top_improvements": improvements[:3],
+    }
+
+
+async def run_matching(student: StudentVectorInput) -> MatchResponse:
+    programs = _load_programs()
+
+    lang_map = {lang.language_code: lang for lang in student.languages}
+    riasec_scores = {
+        "R": student.realistic,    "I": student.investigative,
+        "A": student.artistic,     "S": student.social,
+        "E": student.enterprising, "C": student.conventional,
+    }
+    is_eu = (
+        student.primary_citizenship in EU_CITIZENSHIPS
+        or (student.dual_citizenship or "") in EU_CITIZENSHIPS
+    )
+
+    results:      list[ProgramMatchResult] = []
+    result_progs: list[dict] = []  # parallel list: prog dict for each result (Sprint D)
+    ineligible    = 0
+
+    # Sprint D: gate counters for no_matches_rationale diagnostic
+    _blocked_by_rejection  = 0
+    _blocked_by_lang       = 0
+    _blocked_by_curriculum = 0
+
+    # Prior application strategic patterns — computed once per student, injected
+    # into each eligible program's remediation_steps as advisory guidance.
+    prior_patterns = _prior_application_patterns(student)
+
+    # ── Pre-compute hard exclusion / preference sets from lifestyle ───────────
+    _lifestyle     = student.lifestyle or {}
+    _excluded_raw  = _lifestyle.get("excluded_countries") or []
+    _preferred_raw = _lifestyle.get("preferred_countries") or []
+    # Normalise + translate Turkish → English ("Italya" → "italy", "Italy" → "italy")
+    excluded_countries  = {_normalize_country(c) for c in _excluded_raw if c.strip()}
+    preferred_countries = {_normalize_country(c) for c in _preferred_raw if c.strip()}
+
+    for prog in programs:
+        remediation: list[str] = []
+        target_lang = prog.get("language", "EN")
+        country     = prog.get("country", "")
+
+        # ── Hard gate: excluded countries ─────────────────────────────────────
+        if excluded_countries and _normalize_country(country) in excluded_countries:
+            ineligible += 1
+            continue
+
+        # ── Hard gate: prior application — skip rejected programs ─────────────
+        app_status = _prior_application_status(student, prog)
+        if app_status == "REJECTED":
+            ineligible += 1
+            _blocked_by_rejection += 1
+            continue
+
+        # Strategic advice from prior application history (non-score, guidance only)
+        if prior_patterns and app_status == "NONE":
+            remediation.extend(prior_patterns)
+
+        # ── Hard gate: curriculum routing ─────────────────────────────────────
+        if not _curriculum_gate(student, prog, remediation):
+            ineligible += 1
+            _blocked_by_curriculum += 1
+            continue
+
+        # ── Hard gate: German language for non-H+ curricula ───────────────────
+        if target_lang == "DE" and target_lang not in lang_map:
+            if student.curriculum_type not in GERMAN_H_PLUS_CURRICULA:
+                ineligible += 1
+                _blocked_by_lang += 1
+                continue
+
+        # ── Tuition: EU citizenship backdoor ──────────────────────────────────
+        if country in ("Germany", "Austria") and is_eu:
+            gross_tuition = prog.get("base_tuition_domestic", 0.0)
+        elif country in ("Italy", "Netherlands") and is_eu:
+            gross_tuition = prog.get("base_tuition_domestic", prog["base_tuition_international"])
+        else:
+            gross_tuition = prog["base_tuition_international"]
+
+        # ── Scholarships ──────────────────────────────────────────────────────
+        net_tuition, scholarships = _apply_scholarships(student, prog, gross_tuition)
+
+        # ── Numbeo cost of living ─────────────────────────────────────────────
+        monthly_living = await get_city_living_costs(prog["city"], prog["country"])
+        total_annual   = net_tuition + (monthly_living * 12)
+
+        # ── 5-Stage scoring ───────────────────────────────────────────────────
+        S1 = _stage1_career_match(student, prog, riasec_scores)
+        S2 = _stage2_major_syllabus_match(student, prog, riasec_scores)
+        S3 = _stage3_university_match(
+            student, prog, lang_map, is_eu, scholarships, total_annual, remediation
+        )
+        S4 = _stage4_city_match(student, prog, monthly_living)
+        S5 = _stage5_country_match(student, prog, is_eu)
+
+        # Preferred country bonus: student explicitly listed this country → +8 S5
+        if preferred_countries and _normalize_country(country) in preferred_countries:
+            S5 = min(100.0, S5 + 8.0)
+
+        M = round(W_S1 * S1 + W_S2 * S2 + W_S3 * S3 + W_S4 * S4 + W_S5 * S5, 1)
+
+        # ── Confidence (Sprint C — single computation) ────────────────────────
+        confidence = _compute_confidence(student, prog)
+
+        # ── Rationale ─────────────────────────────────────────────────────────
+        rationale = _build_rationale(
+            student=student,
+            prog=prog,
+            riasec_scores=riasec_scores,
+            S1=S1,
+            S3=S3,
+            S4=S4,
+            S5=S5,
+            scholarships=scholarships,
+            net_tuition=net_tuition,
+            total_annual=total_annual,
+            monthly_living=monthly_living,
+            remediation=remediation,
+            lang_map=lang_map,
+            is_eu=is_eu,
+        )
+
+        # ── Pathway label ─────────────────────────────────────────────────────
+        pathway = "Çift Diploma" if prog.get("is_dual_degree") else "Doğrudan Kayıt"
+        if student.curriculum_type in ANADOLU_CURRICULA and country == "Germany":
+            pathway = "Studienkolleg → Üniversite"
+        elif student.curriculum_type in MESLEK_CURRICULA and country == "Germany":
+            pathway = "YKS Yerleştirme + Studienkolleg"
+
+        # ── Prior application badge ────────────────────────────────────────────
+        if app_status == "ACCEPTED":
+            rationale = "✅ Bu üniversiteden kabul aldın. " + rationale
+        elif app_status == "PENDING":
+            rationale = "⏳ Başvurun sonuç bekliyor. " + rationale
+
+        # ── Sprint D: language gap for portfolio_action ───────────────────────
+        budget          = student.max_annual_budget_usd or 0.0
+        over_budget     = max(0.0, total_annual - budget) if budget > 0 else 0.0
+        has_lang_gap_d  = False
+        lang_gap_steps_d = 0
+        min_cefr_d      = prog.get("min_language_cefr", "B2")
+        if target_lang in lang_map:
+            s_rank       = CEFR_RANK.get(lang_map[target_lang].cefr_level, 0)
+            min_rank     = CEFR_RANK.get(min_cefr_d, 4)
+            lang_gap_steps_d = max(0, min_rank - s_rank)
+            has_lang_gap_d   = lang_gap_steps_d > 0
+        requires_portfolio_d = "portfolio_required" in prog.get("career_tags", [])
+
+        pa = _portfolio_action(
+            student=student,
+            prog=prog,
+            lang_map=lang_map,
+            has_lang_gap=has_lang_gap_d,
+            lang_gap_steps=lang_gap_steps_d,
+            min_cefr=min_cefr_d,
+            target_lang=target_lang,
+            over_budget=over_budget,
+            requires_portfolio=requires_portfolio_d,
+        )
+
+        results.append(
+            ProgramMatchResult(
+                university_name=prog["university"],
+                program_name=prog["program"],
+                country=country,
+                city=prog["city"],
+                match_score=M,
+                language_of_instruction=target_lang,
+                gross_tuition_usd=gross_tuition,
+                net_tuition_usd=net_tuition,
+                monthly_living_cost_usd=monthly_living,
+                total_annual_cost_usd=total_annual,
+                is_dual_degree=prog.get("is_dual_degree", False),
+                pathway_type=pathway,
+                scholarships_awarded=scholarships,
+                match_rationale=rationale,
+                remediation_steps=remediation,
+                application_status=app_status,
+                requires_portfolio=requires_portfolio_d,
+                confidence=confidence,
+                # Sprint D fields
+                stage_scores={"S1": S1, "S3": S3, "S4": S4, "S5": S5},
+                comparison_vs_top="",   # filled in second pass below
+                portfolio_action=pa,
+                confidence_label=_confidence_label(confidence),
+                confidence_reasons=_confidence_reasons(student, prog),
+            )
+        )
+        result_progs.append(prog)
+
+    # ── Sort by composite score ────────────────────────────────────────────────
+    paired = sorted(zip(results, result_progs), key=lambda x: x[0].match_score, reverse=True)
+    if paired:
+        results, result_progs = map(list, zip(*paired))  # type: ignore[assignment]
+    else:
+        results, result_progs = [], []
+
+    # ── Sprint D: second pass — comparison_vs_top ─────────────────────────────
+    # Requires sorted order; #1 is index 0. comparison_vs_top is empty for #1.
+    if len(results) >= 2:
+        top_stages  = results[0].stage_scores
+        top_prog    = result_progs[0]
+        top_tuition = results[0].net_tuition_usd
+        updated: list[ProgramMatchResult] = [results[0]]   # #1 keeps empty string
+        for res, prog_dict in zip(results[1:], result_progs[1:]):
+            comp = _comparison_vs_top(
+                my_stages=res.stage_scores,
+                top_stages=top_stages,
+                my_prog=prog_dict,
+                top_prog=top_prog,
+                student=student,
+                my_net_tuition=res.net_tuition_usd,
+                top_net_tuition=top_tuition,
+            )
+            updated.append(res.model_copy(update={"comparison_vs_top": comp}))
+        results = updated
+
+    # ── Sprint D: no_matches_rationale ────────────────────────────────────────
+    no_matches: dict | None = None
+    if not results:
+        no_matches = _no_matches_rationale(
+            student=student,
+            lang_map=lang_map,
+            ineligible_count=ineligible,
+            blocked_by_lang=_blocked_by_lang,
+            blocked_by_curriculum=_blocked_by_curriculum,
+            blocked_by_rejection=_blocked_by_rejection,
+        )
+
+    from app.schemas.matching import NoMatchesRationale as _NMR  # local to avoid circular
+    return MatchResponse(
+        student_id=student.student_id,
+        results=results,
+        total_programs_evaluated=len(programs),
+        eligible_count=len(results),
+        ineligible_count=ineligible,
+        hitl_review_available=True,
+        no_matches_rationale=_NMR(**no_matches) if no_matches else None,
+    )

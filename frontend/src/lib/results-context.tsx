@@ -1,0 +1,114 @@
+"use client";
+/**
+ * results-context.tsx
+ * Owns the one data fetch (profile vector + match results) for all workspace routes.
+ * Caches the match result in localStorage for 30 minutes to avoid re-fetching on
+ * in-session navigation between Explore / Choose / Prepare.
+ */
+import {
+  createContext, useContext, useState, useEffect, useCallback,
+  type ReactNode,
+} from "react";
+import { profileApi, matchApi } from "./api";
+import type { MatchResponse, StudentVectorInput } from "./types";
+
+const CACHE_KEY_RESULTS   = "kdde_match_results";
+const CACHE_KEY_TIMESTAMP = "kdde_match_ts";
+const CACHE_TTL_MS        = 30 * 60 * 1000; // 30 minutes
+
+interface ResultsContextValue {
+  vector:        StudentVectorInput | null;
+  results:       MatchResponse | null;
+  loadingVector: boolean;
+  loadingMatch:  boolean;
+  error:         string;
+  profileComplete: boolean;
+  runMatch:      () => Promise<void>;
+}
+
+const ResultsContext = createContext<ResultsContextValue | null>(null);
+
+export function useResultsContext(): ResultsContextValue {
+  const ctx = useContext(ResultsContext);
+  if (!ctx) throw new Error("useResultsContext must be used inside <ResultsProvider>");
+  return ctx;
+}
+
+function readCachedResults(): MatchResponse | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const ts  = Number(localStorage.getItem(CACHE_KEY_TIMESTAMP) ?? "0");
+    if (Date.now() - ts > CACHE_TTL_MS) return null;
+    const raw = localStorage.getItem(CACHE_KEY_RESULTS);
+    return raw ? (JSON.parse(raw) as MatchResponse) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedResults(r: MatchResponse): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(CACHE_KEY_RESULTS, JSON.stringify(r));
+    localStorage.setItem(CACHE_KEY_TIMESTAMP, String(Date.now()));
+  } catch { /* quota exceeded — ignore */ }
+}
+
+function isProfileComplete(v: StudentVectorInput): boolean {
+  return v.max_annual_budget_usd > 0 && v.gpa_unweighted > 0 && v.languages.length > 0;
+}
+
+export function ResultsProvider({ children }: { children: ReactNode }) {
+  const [vector,        setVector]        = useState<StudentVectorInput | null>(null);
+  const [results,       setResults]       = useState<MatchResponse | null>(() => readCachedResults());
+  const [loadingVector, setLoadingVector] = useState(false);
+  const [loadingMatch,  setLoadingMatch]  = useState(false);
+  const [error,         setError]         = useState("");
+
+  // Load profile vector once on mount — read studentId inside effect so it's
+  // always fresh even if localStorage was written just before this component mounted.
+  useEffect(() => {
+    const studentId = typeof window !== "undefined"
+      ? (localStorage.getItem("kdde_student_id") ?? "")
+      : "";
+    if (!studentId) return;
+    setLoadingVector(true);
+    profileApi.getMatchVector(studentId)
+      .then(v => setVector(v))
+      .catch(e => setError(e instanceof Error ? e.message : "Profil yüklenemedi."))
+      .finally(() => setLoadingVector(false));
+  }, []);
+
+  const runMatch = useCallback(async () => {
+    const studentId = typeof window !== "undefined"
+      ? (localStorage.getItem("kdde_student_id") ?? "")
+      : "";
+    if (!studentId) return;
+    setLoadingMatch(true);
+    setError("");
+    try {
+      const freshVector = await profileApi.getMatchVector(studentId);
+      setVector(freshVector);
+      const res = await matchApi.run(freshVector);
+      setResults(res);
+      writeCachedResults(res);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Eşleştirme hatası.");
+    } finally {
+      setLoadingMatch(false);
+    }
+  }, []);
+
+  const profileComplete = vector ? isProfileComplete(vector) : false;
+
+  return (
+    <ResultsContext.Provider
+      value={{
+        vector, results, loadingVector, loadingMatch,
+        error, profileComplete, runMatch,
+      }}
+    >
+      {children}
+    </ResultsContext.Provider>
+  );
+}

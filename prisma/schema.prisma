@@ -1,0 +1,234 @@
+// PRISMA SCHEMA — KDDE Global University Matching Platform
+// KVKK & GDPR Compliant — PII isolated from psychometric data via UUID linking.
+//
+// ALIGNMENT NOTE (Sprint A):
+// All camelCase Prisma field names use @map() to align with the SQLAlchemy
+// snake_case column names that FastAPI/SQLAlchemy creates via create_all().
+// SQLAlchemy is the authoritative ORM for database creation and CRUD.
+// Prisma is used for Prisma Client (TypeScript) type generation only.
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SECURE USER ENTITIES (Encrypted PII — Isolated for KVKK compliance)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id           String @id @default(uuid())
+  email        String @unique
+  passwordHash String @map("password_hash")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt      @map("updated_at")
+
+  // Parental Verification Safeguards (mandatory for minors under 18)
+  isMinor           Boolean   @default(true)  @map("is_minor")
+  parentEmail       String?                   @map("parent_email")
+  parentPhone       String?                   @map("parent_phone")
+  consentVerified   Boolean   @default(false) @map("consent_verified")
+  consentVerifiedAt DateTime?                 @map("consent_verified_at")
+
+  // Relations
+  parentConsentLog ParentConsentLog?
+  studentProfile   StudentProfile?
+
+  @@map("users")
+}
+
+model ParentConsentLog {
+  id     String @id @default(uuid())
+  userId String @unique @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  verifiedIp         String   @map("verified_ip")
+  verificationMethod String   @map("verification_method") // "SMS_OTP" | "DIGITAL_SIGNATURE" | "EMAIL_LINK"
+  consentBlob        String   @map("consent_blob")        // Encrypted snapshot of the visual disclosure text
+  timestamp          DateTime @default(now())
+
+  @@map("parent_consent_logs")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ANONYMIZED CORE (all processing uses UUID — no PII ever enters this tier)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model StudentProfile {
+  id     String @id @default(uuid())
+  userId String @unique @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // ── Demographics (non-identifiable) ─────────────────────────────────────
+  birthYear       Int     @map("birth_year")
+  gender          String?
+  cityOfResidence String  @map("city_of_residence") // Used for Numbeo COA index
+
+  // ── Citizenship vectors (drives tuition eligibility) ──────────────────
+  primaryCitizenship String  @map("primary_citizenship") // ISO-3166-1 alpha-2 (e.g. "TR")
+  dualCitizenship    String? @map("dual_citizenship")    // ISO-3166-1 alpha-2 (e.g. "DE")
+  hasBlueCard        Boolean @default(false) @map("has_blue_card") // TR Blue Card → domestic backdoor
+
+  // ── UK approved-school tier ──────────────────────────────────────────
+  highSchoolName String? @map("high_school_name")
+  highSchoolTier String  @default("STANDARD") @map("high_school_tier") // "ELITE" | "STANDARD"
+
+  // ── Academic credentials matrix ──────────────────────────────────────
+  // curriculumType canonical names: ANADOLU_LISESI | MESLEK_LISESI | ABITUR_GERMAN |
+  //   AP_AMERICAN | GIB_MIXED_IB | FRENCH_AEFE | IB_DIPLOMA
+  // Legacy names (map on read): STANDARD_YKS→ANADOLU_LISESI, VOCATIONAL_YKS→MESLEK_LISESI,
+  //   ABITUR→ABITUR_GERMAN, AP5_TRACK→AP_AMERICAN, GIB→GIB_MIXED_IB,
+  //   FRENCH_BAC_AEFE→FRENCH_AEFE, IB→IB_DIPLOMA
+  curriculumType    String @default("ANADOLU_LISESI") @map("curriculum_type")
+  gpaUnweighted     Float  @default(0) @map("gpa_unweighted")     // Normalized to 4.0 scale
+  diplomaScore      Float? @map("diploma_score")                    // Raw specialized score (Abitur 1.3, Matura pts…)
+  yksNumericalScore Float? @map("yks_numerical_score")
+  yksEqualWeight    Float? @map("yks_equal_weight")
+
+  // ── Extended academic data ────────────────────────────────────────────
+  subjectGrades          Json?   @map("subject_grades")           // {"Math": 92, "Physics": 88, ...}
+  standardizedTests      Json?   @map("standardized_tests")       // {"SAT": 1400, "ACT": 31}
+  academicRigorTolerance String  @default("MEDIUM") @map("academic_rigor_tolerance") // "LOW" | "MEDIUM" | "HIGH"
+
+  // ── Motivations & lifestyle ──────────────────────────────────────────
+  motivations  Json? // {"career_goals": ["researcher", "engineer"], "values": ["impact", "autonomy"]}
+  lifestyle    Json? // {"urban": true, "warm_climate": false, "prefers_small_city": false}
+  futureVision Json? @map("future_vision") // {"stay_in_host_country": true, "return_to_turkey": false}
+
+  // ── Financial ceiling ─────────────────────────────────────────────────
+  maxAnnualBudgetUsd   Float  @default(0)              @map("max_annual_budget_usd")
+  scholarshipNeedLevel String @default("NOT_NECESSARY") @map("scholarship_need_level")
+  // "ESSENTIAL" (hard gate — blocks unscholarshipped programs) | "PREFERRED" | "NOT_NECESSARY"
+
+  // ── Prior applications (drives exclusions + badges in results) ────────
+  priorApplications Json? @map("prior_applications")
+  // [{university_name: string, program_name: string, status: "REJECTED"|"ACCEPTED"|"PENDING"}]
+
+  // ── Secondary interests (intellectual curiosity beyond declared major) ─
+  secondaryInterests Json? @map("secondary_interests")
+  // ["design", "psychology", "sustainability", ...] — up to 3 picks
+
+  // Relations
+  languages     StudentLanguage[]
+  talents       StudentTalent[]
+  psychometrics PsychometricResult?
+  adaptability  AdaptabilityResult?
+  sessions      CounselingSession[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt      @map("updated_at")
+
+  @@map("student_profiles")
+}
+
+model StudentLanguage {
+  id               String         @id @default(uuid())
+  studentProfileId String         @map("student_profile_id")
+  student          StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  languageCode String  @map("language_code") // "EN" | "DE" | "IT" | "FR" | "TR" | …
+  cefrLevel    String  @map("cefr_level")    // "A1" | "A2" | "B1" | "B2" | "C1" | "C2"
+  testName     String? @map("test_name")     // "TOEFL" | "IELTS" | "TestDaF" | "DSD_II" | "CELI" | "CILS"
+  testScore    Float?  @map("test_score")
+
+  @@map("student_languages")
+}
+
+model StudentTalent {
+  id               String         @id @default(uuid())
+  studentProfileId String         @map("student_profile_id")
+  student          StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  category         String  // "SPORT" | "ART" | "SCIENCE_RESEARCH" | "ESPORTS" | "REWARD"
+  title            String  // e.g. "Valorant Team Captain"
+  description      String? @db.Text
+  branchOrModality String  @map("branch_or_modality") // e.g. "Valorant" | "Classical Violin" | "Swimming"
+  competencyLevel  String  @map("competency_level")   // "NATIONAL_TEAM" | "VARSITY_RECRUIT" | "LICENSED_CLUB" | "HIGH_SCHOOL_VARSITY" | "HOBBYIST"
+  portfolioUrl     String? @map("portfolio_url")      // Highlight video, Twitch, GitHub, art gallery
+
+  // Esports-specific fields
+  inGameRank  String? @map("in_game_rank") // "Radiant" | "Grandmaster" | "Grand Champion" (null if not esports)
+  primaryRole String? @map("primary_role") // "IGL" | "Duelist" | "Support" | "Content Creator"
+
+  @@map("student_talents")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SCORING ENGINE OUTPUT (KDDE / BDI branding — all scores 0–100)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model PsychometricResult {
+  id               String         @id @default(uuid())
+  studentProfileId String         @unique @map("student_profile_id")
+  student          StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  // ── RIASEC Holland interest codes (0–100) ────────────────────────────
+  realistic       Float
+  investigative   Float
+  artistic        Float
+  social          Float
+  enterprising    Float
+  conventional    Float
+  threeLetterCode String @map("three_letter_code") // e.g. "ISA" | "RIC"
+
+  // ── OFFPP-37 / Big Five equivalents (0–100) ───────────────────────────
+  openness           Float
+  conscientiousness  Float
+  extraversion       Float
+  agreeableness      Float
+  emotionalStability Float @map("emotional_stability") // C-scale (4 items C1–C4): emotional calm and stability
+
+  // ── UCAF — Unified Cognitive Aptitude Framework (0–100) ──────────────
+  // No assessment questions exist yet; values stay at 50.0 until battery is authored.
+  verbalLogicScore           Float @default(50) @map("verbal_logic_score")
+  quantitativeReasoningScore Float @default(50) @map("quantitative_reasoning_score")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("psychometric_results")
+}
+
+model AdaptabilityResult {
+  id               String         @id @default(uuid())
+  studentProfileId String         @unique @map("student_profile_id")
+  student          StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  // ── MPQ-40 short-form dimensions (0–100) ─────────────────────────────
+  culturalEmpathy    Float @map("cultural_empathy")
+  socialInitiative   Float @map("social_initiative")
+  openMindedness     Float @map("open_mindedness")
+  emotionalStability Float @map("emotional_stability_mpq") // MPQ-40 ES — distinct from OFFPP emotional_stability
+  flexibility        Float                                  // FL — no @map needed (column name matches)
+  transitionSafety   Float @map("transition_safety")       // Composite transition risk indicator (higher = safer)
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("adaptability_results")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HISTORICAL COUNSELING ARCHIVE
+// ─────────────────────────────────────────────────────────────────────────────
+
+model CounselingSession {
+  id               String         @id @default(uuid())
+  studentProfileId String         @map("student_profile_id")
+  student          StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  // Full snapshot of match results + rationale + rejection logic
+  matchReport Json @map("match_report")
+
+  // HITL (Human-in-the-Loop) review — GDPR Art. 22 compliance
+  hitlRequested  Boolean   @default(false) @map("hitl_requested")
+  hitlResolvedAt DateTime?               @map("hitl_resolved_at")
+  counselorNotes String?   @db.Text      @map("counselor_notes")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("counseling_sessions")
+}

@@ -1,0 +1,61 @@
+[
+  { "id": "A1",  "scale": "Warmth",            "keyed": "+", "text": "Kolayca arkadaş edinirim." },
+  { "id": "A2",  "scale": "Warmth",            "keyed": "-", "text": "Tanınması zor biriyim." },
+  { "id": "A3",  "scale": "Warmth",            "keyed": "+", "text": "İnsanlara gerçekten ilgi duyarım." },
+  { "id": "A4",  "scale": "Warmth",            "keyed": "-", "text": "Başkalarını uzak tutmayı tercih ederim." },
+  { "id": "A5",  "scale": "Warmth",            "keyed": "+", "text": "İnsanların arasında kendimi rahat hissederim." },
+
+  { "id": "B1",  "scale": "Reasoning",         "keyed": "+", "text": "Büyük miktarda bilgiyle başa çıkabilirim.",        "deprecated": true },
+  { "id": "B2",  "scale": "Reasoning",         "keyed": "+", "text": "Yeni yollar ve çözümler bulmayı severim.",        "deprecated": true },
+  { "id": "B3",  "scale": "Reasoning",         "keyed": "-", "text": "Soyut fikirleri anlamakta zorlanırım.",           "deprecated": true },
+
+  { "id": "C1",  "scale": "EmotionalStability","keyed": "+", "text": "Çoğu zaman rahat ve sakinim." },
+  { "id": "C2",  "scale": "EmotionalStability","keyed": "-", "text": "Kolayca üzülürüm." },
+  { "id": "C3",  "scale": "EmotionalStability","keyed": "+", "text": "Olaylar beni pek etkilemez." },
+  { "id": "C4",  "scale": "EmotionalStability","keyed": "-", "text": "Çok çabuk strese girerim." },
+
+  { "id": "E1",  "scale": "Dominance",         "keyed": "+", "text": "Durumlarda kontrolü ele alırım.",                 "deprecated": true },
+  { "id": "E2",  "scale": "Dominance",         "keyed": "-", "text": "Başkalarının liderlik etmesini beklerim.",        "deprecated": true },
+  { "id": "E3",  "scale": "Dominance",         "keyed": "+", "text": "İnsanları ikna etme konusunda iyiyim.",           "deprecated": true },
+
+  { "id": "F1",  "scale": "Liveliness",        "keyed": "+", "text": "İnsanları rahat hissettiririm.",                  "deprecated": true },
+  { "id": "F2",  "scale": "Liveliness",        "keyed": "-", "text": "Nadiren şaka yaparım.",                           "deprecated": true },
+  { "id": "F3",  "scale": "Liveliness",        "keyed": "+", "text": "Bulunduğum ortamı canlandırırım.",                "deprecated": true },
+
+  { "id": "G1",  "scale": "RuleConsciousness", "keyed": "+", "text": "Kurallara uyarım." },
+  { "id": "G2",  "scale": "RuleConsciousness", "keyed": "-", "text": "Kuralları esnetirim veya çiğnerim." },
+  { "id": "G3",  "scale": "RuleConsciousness", "keyed": "+", "text": "İşleri bir plana göre yaparım." },
+  { "id": "G4",  "scale": "RuleConsciousness", "keyed": "+", "text": "İşlerimi son dakikaya bırakmak yerine önceden tamamlamayı tercih ederim." },
+  { "id": "G5",  "scale": "RuleConsciousness", "keyed": "+", "text": "Başladığım işi yarım bırakmak beni rahatsız eder." },
+
+  { "id": "H1",  "scale": "SocialBoldness",    "keyed": "+", "text": "Fikirlerimi rahatça dile getiririm." },
+  { "id": "H2",  "scale": "SocialBoldness",    "keyed": "-", "text": "Dikkat çekmekten hoşlanmam." },
+  { "id": "H3",  "scale": "SocialBoldness",    "keyed": "+", "text": "Grupla çalışmak bana enerji verir." },
+  { "id": "H4",  "scale": "SocialBoldness",    "keyed": "+", "text": "Topluluk önünde konuşmak beni heyecanlandırır." },
+  { "id": "H5",  "scale": "SocialBoldness",    "keyed": "+", "text": "Yeni insanlarla tanışmaya ilk adımı ben atarım." },
+
+  { "id": "I1",  "scale": "Sensitivity",       "keyed": "+", "text": "Başkalarının acıları beni derinden etkiler.",     "deprecated": true },
+  { "id": "I2",  "scale": "Sensitivity",       "keyed": "-", "text": "Duygusal olmak yerine pratik olmayı tercih ederim.", "deprecated": true },
+
+  { "id": "L1",  "scale": "Vigilance",         "keyed": "+", "text": "Başkalarının gizli niyetleri olabileceğini düşünürüm.", "deprecated": true },
+  { "id": "L2",  "scale": "Vigilance",         "keyed": "-", "text": "Kolayca güvenirim.",                              "deprecated": true },
+
+  { "id": "M1",  "scale": "Abstractedness",    "keyed": "+", "text": "Düşüncelerime dalıp giderim.",                   "deprecated": true },
+  { "id": "M2",  "scale": "Abstractedness",    "keyed": "-", "text": "Hayalperestten çok pratik biriyim.",              "deprecated": true },
+
+  { "id": "N1",  "scale": "Privateness",       "keyed": "+", "text": "Özel hayatımı kendime saklarım.",                "deprecated": true },
+  { "id": "N2",  "scale": "Privateness",       "keyed": "-", "text": "Duygularımı kolayca paylaşırım.",                 "deprecated": true },
+
+  { "id": "O1",  "scale": "Apprehension",      "keyed": "+", "text": "Pek çok konuda endişe duyarım.",                 "deprecated": true },
+  { "id": "O2",  "scale": "Apprehension",      "keyed": "-", "text": "Kendime güvenirim.",                              "deprecated": true },
+
+  { "id": "Q1",  "scale": "OpennessToChange",  "keyed": "+", "text": "Rutinden çok çeşitliliği tercih ederim." },
+  { "id": "Q1b", "scale": "OpennessToChange",  "keyed": "+", "text": "Alışılmışın dışında çözümler aramaktan keyif alırım." },
+  { "id": "Q1c", "scale": "OpennessToChange",  "keyed": "+", "text": "Farklı alanlardan fikirleri bir araya getirmeyi severim." },
+  { "id": "Q1d", "scale": "OpennessToChange",  "keyed": "+", "text": "Belirsiz ve açık uçlu problemler beni motive eder." },
+  { "id": "Q1e", "scale": "OpennessToChange",  "keyed": "+", "text": "Sanatsal, edebi veya müzikal çalışmalar ilgimi çeker." },
+
+  { "id": "Q2",  "scale": "SelfReliance",      "keyed": "+", "text": "Yalnız çalışmayı tercih ederim.",                "deprecated": true },
+  { "id": "Q3",  "scale": "Perfectionism",     "keyed": "+", "text": "Ayrıntılara dikkat ederim.",                     "deprecated": true },
+  { "id": "Q4",  "scale": "Tension",           "keyed": "+", "text": "Her zaman meşgulüm ve aktifim." }
+]
