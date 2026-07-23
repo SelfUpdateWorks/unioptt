@@ -509,7 +509,7 @@ export default function ReportPage() {
             </div>
             <div className="flex flex-wrap gap-2 text-xs">
               <span className="px-2.5 py-1 bg-slate-100 rounded-full text-slate-600 font-medium">{vector.curriculum_type}</span>
-              <span className="px-2.5 py-1 bg-slate-100 rounded-full text-slate-600 font-medium">GPA {vector.gpa.toFixed(1)}</span>
+              <span className="px-2.5 py-1 bg-slate-100 rounded-full text-slate-600 font-medium">GPA {(vector.gpa_unweighted ?? 0).toFixed(1)}</span>
               <span className="px-2.5 py-1 bg-slate-100 rounded-full text-slate-600 font-medium">
                 Bütçe ${(vector.max_annual_budget_usd ?? 0).toLocaleString()}/yıl
               </span>
