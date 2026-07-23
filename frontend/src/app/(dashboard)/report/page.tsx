@@ -435,7 +435,7 @@ export default function ReportPage() {
 
   const top3 = results.results.slice(0, 3);
   const riasecSorted = (["R","I","A","S","E","C"] as const)
-    .map(c => ({ code: c, val: (vector as Record<string, number>)[c.toLowerCase() === "r" ? "realistic" : c.toLowerCase() === "i" ? "investigative" : c.toLowerCase() === "a" ? "artistic" : c.toLowerCase() === "s" ? "social" : c.toLowerCase() === "e" ? "enterprising" : "conventional"] }))
+    .map(c => ({ code: c, val: (vector as unknown as Record<string, number>)[c.toLowerCase() === "r" ? "realistic" : c.toLowerCase() === "i" ? "investigative" : c.toLowerCase() === "a" ? "artistic" : c.toLowerCase() === "s" ? "social" : c.toLowerCase() === "e" ? "enterprising" : "conventional"] }))
     .sort((a, b) => b.val - a.val);
   const topCode = riasecSorted.slice(0, 3).map(x => x.code).join("");
 
@@ -562,7 +562,7 @@ export default function ReportPage() {
               <ScoreBar
                 key={key}
                 label={tr}
-                value={(vector as Record<string, number>)[key] ?? 50}
+                value={(vector as unknown as Record<string, number>)[key] ?? 50}
                 color={color}
                 desc={desc}
               />
@@ -579,7 +579,7 @@ export default function ReportPage() {
               <ScoreBar
                 key={key}
                 label={tr}
-                value={(vector as Record<string, number>)[key] ?? 50}
+                value={(vector as unknown as Record<string, number>)[key] ?? 50}
                 color="#6366f1"
                 desc={desc}
               />
