@@ -460,7 +460,7 @@ function isMPQAssessed(v: StudentVectorInput): boolean {
 
 function topRIASEC(v: StudentVectorInput, n = 2): string[] {
   return (["R","I","A","S","E","C"] as const)
-    .map(c => ({ c, val: (v as Record<string, number>)[
+    .map(c => ({ c, val: (v as unknown as Record<string, number>)[
       { R:"realistic", I:"investigative", A:"artistic", S:"social", E:"enterprising", C:"conventional" }[c]
     ] }))
     .sort((a, b) => b.val - a.val)
