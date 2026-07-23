@@ -114,6 +114,8 @@ export interface StudentVectorInput {
   offpp_completed?: boolean;
   mpq_completed?: boolean;
   ucaf_completed?: boolean;  // Always false — UCAF battery not yet authored
+  verbal_logic_score?: number;
+  quantitative_reasoning_score?: number;
 }
 
 // ─── Matching ─────────────────────────────────────────────────────────────────
