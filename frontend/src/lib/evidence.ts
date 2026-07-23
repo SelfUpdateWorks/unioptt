@@ -791,6 +791,7 @@ function buildDimensions(
   const schol     = autoScholarships(r);
   const instrLang = r.language_of_instruction?.toUpperCase() ?? "";
   const isEN      = /^EN(GLISH)?$/.test(instrLang);
+  const isDE      = /^DE(UTSCH)?$/.test(instrLang);
 
   // ── career ────────────────────────────────────────────────────────────────
   let careerScore = base;
