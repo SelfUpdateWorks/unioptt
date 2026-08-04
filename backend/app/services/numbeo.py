@@ -1,13 +1,15 @@
 """
-Living cost estimator for the KDDE Total Cost of Attendance (TCOA) calculator.
+Living cost estimator for the Unioptt Total Cost of Attendance (TCOA) calculator.
 
 Numbeo API integration is OPTIONAL (paid plans start at $260/month).
-By default the engine uses the curated static table below which covers all
-40 programs in programs.json.  To enable live Numbeo data, set NUMBEO_API_KEY
-in .env — the code will fall back to the static table on any error.
+By default the engine uses the curated static table below, which covers every
+city in programs.json (94 programs / 69 cities).  To enable live Numbeo data,
+set NUMBEO_API_KEY in .env — the code falls back to the static table on any error.
 
 Static values represent realistic monthly student budgets in USD
 (rent + food + transport + misc) sourced from Numbeo public pages, 2024-Q4.
+Any city not in the table falls back to a conservative $950/mo default; the
+table is kept complete so that default is never silently used for a live program.
 """
 import httpx
 from app.config import get_settings
@@ -23,9 +25,22 @@ COST_FALLBACKS: dict[str, float] = {
     "Hamburg":  1050.0,
     "Munich":   1100.0,
     "Bielefeld": 820.0,
+    "Bonn":      950.0,
+    "Cologne":   980.0,
+    "Dresden":   850.0,
+    "Frankfurt":1080.0,
+    "Heidelberg":1000.0,
+    "Karlsruhe": 950.0,
+    "Mannheim":  950.0,
+    "Stuttgart":1050.0,
+    "Weimar":    820.0,
     # Netherlands
     "Delft":    1150.0,
     "Amsterdam":1300.0,
+    "Eindhoven":1150.0,
+    "Groningen":1050.0,
+    "Leiden":   1200.0,
+    "Maastricht":1100.0,
     # Denmark
     "Kongens Lyngby": 1100.0,
     "Copenhagen":     1100.0,
@@ -33,6 +48,17 @@ COST_FALLBACKS: dict[str, float] = {
     "Cambridge":  1600.0,
     "London":     1800.0,
     "Manchester": 1250.0,
+    "Bath":       1350.0,
+    "Birmingham": 1200.0,
+    "Bristol":    1350.0,
+    "Coventry":   1150.0,
+    "Edinburgh":  1400.0,
+    "Glasgow":    1200.0,
+    "Leeds":      1150.0,
+    "Nottingham": 1150.0,
+    # Ireland
+    "Dublin": 1650.0,
+    "Cork":   1300.0,
     # France
     "Lyon":      1050.0,
     "Palaiseau": 1200.0,   # École Polytechnique campus
@@ -41,10 +67,18 @@ COST_FALLBACKS: dict[str, float] = {
     "Milan":  1150.0,
     "Turin":  1000.0,
     "Rome":   1050.0,
+    "Bologna":1050.0,
+    "Trento":  950.0,
     # Canada
     "Burnaby": 1400.0,   # Burnaby/Vancouver metro
     "Oshawa":  1050.0,
     "Windsor":  980.0,
+    "Kingston":1050.0,
+    "Montreal":1200.0,
+    "Ottawa":  1250.0,
+    "Toronto": 1600.0,
+    "Vancouver":1550.0,
+    "Waterloo":1150.0,
     # USA
     "Albany":              950.0,
     "Cortland":            900.0,
@@ -56,9 +90,13 @@ COST_FALLBACKS: dict[str, float] = {
     "St. Louis":           980.0,
     "Stevenson, MD":       950.0,
     "Waukesha, WI":        880.0,
+    "Bloomington":        1150.0,   # Indiana University
+    "Tempe":              1300.0,   # Arizona State University
+    "West Lafayette":     1050.0,   # Purdue University
     # Australia
     "Melbourne": 1450.0,
     "Sydney":    1600.0,
+    "Canberra":  1400.0,
     # Japan
     "Tokyo": 1350.0,
     # Singapore / Hong Kong

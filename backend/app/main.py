@@ -10,8 +10,12 @@ import app.models.user      # noqa: F401
 import app.models.student   # noqa: F401
 import app.models.feedback  # noqa: F401
 import app.models.analytics # noqa: F401
+import app.models.shortlist # noqa: F401
 
-from app.routers import auth, profile, assessment, match, report, feedback, analytics, admin
+from app.routers import (
+    auth, profile, assessment, match, report,
+    feedback, analytics, admin, shortlist,
+)
 
 settings = get_settings()
 
@@ -48,6 +52,7 @@ app.include_router(profile.router, prefix="/profile", tags=["Student Profile"])
 app.include_router(assessment.router, prefix="/assessment", tags=["Psychometric Assessment"])
 app.include_router(match.router, prefix="/match", tags=["University Matching"])
 app.include_router(report.router, prefix="/report", tags=["Reports"])
+app.include_router(shortlist.router,  prefix="/shortlist",  tags=["Shortlist"])
 app.include_router(feedback.router,   prefix="/feedback",   tags=["Alpha Feedback"])
 app.include_router(analytics.router,  prefix="/analytics",  tags=["Analytics Ingest"])
 app.include_router(admin.router,      prefix="/admin",      tags=["Founder Mode"])

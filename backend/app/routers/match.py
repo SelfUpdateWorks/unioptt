@@ -3,25 +3,38 @@ University matching router.
 POST /match        — runs the full matching algorithm against the program database.
 POST /match/culture-map — returns a personalised cultural clash report for one country.
 """
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import get_db
 from app.schemas.student import StudentVectorInput
 from app.schemas.matching import MatchResponse
 from app.services.matching import run_matching
 from app.services.culture_map import generate_culture_clash_report
+from app.services.prediction_log import log_prediction
 
 router = APIRouter()
 
 
 @router.post("/", response_model=MatchResponse)
-async def calculate_matches(student: StudentVectorInput) -> MatchResponse:
+async def calculate_matches(
+    student: StudentVectorInput,
+    db: AsyncSession = Depends(get_db),
+) -> MatchResponse:
     """
     Accepts a fully-scored student vector and returns ranked university matches.
 
     The response always includes `hitl_review_available: true` per GDPR Art. 22 —
     the student/family may request human review of any automated recommendation.
+
+    Every run is written to the prediction log so that later outcomes (applied,
+    admitted, enrolled) can be joined back to what was actually recommended.
+    Logging is best-effort and never blocks the response.
     """
-    return await run_matching(student)
+    response = await run_matching(student)
+    await log_prediction(db, student, response)
+    return response
 
 
 class CultureMapRequest(BaseModel):

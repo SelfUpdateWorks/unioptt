@@ -190,12 +190,28 @@ def _stage1_career_match(
     conscientiousness   = getattr(student, "conscientiousness", 50.0)
     emotional_stability = getattr(student, "emotional_stability", 50.0)  # OFFPP Big Five
     openness            = getattr(student, "openness", 50.0)
+    extraversion        = getattr(student, "extraversion", 50.0)
+    agreeableness       = getattr(student, "agreeableness", 50.0)
     personality         = conscientiousness * 0.50 + emotional_stability * 0.30 + openness * 0.20
 
-    # Boost for I/A programs where openness is especially predictive
+    # RIASEC-congruent trait adjustments (mirrors the openness→I/A boost pattern).
+    # Grounded in Big Five × Holland vocational-fit research:
+    #   • Openness       → Investigative / Artistic fields
+    #   • Extraversion   → Enterprising / Social fields (people-facing, leadership)
+    #   • Agreeableness  → Social fields (helping / caring professions)
+    # Each term is a deviation from the neutral 50.0 midpoint, so an incomplete
+    # OFFPP (all dimensions defaulting to 50.0) leaves personality unchanged —
+    # graceful degradation is preserved and no dimension is collected-but-unused.
     program_code = prog.get("primary_riasec", "")
-    if program_code and program_code[0] in {"I", "A"}:
-        personality = min(100.0, personality + (openness - 50.0) * 0.10)
+    if program_code:
+        pc = program_code[0]
+        if pc in {"I", "A"}:
+            personality += (openness - 50.0) * 0.10
+        if pc in {"E", "S"}:
+            personality += (extraversion - 50.0) * 0.10
+        if pc == "S":
+            personality += (agreeableness - 50.0) * 0.08
+    personality = min(100.0, max(0.0, personality))
 
     # ── Interest — RIASEC hexagonal distance ───────────────────────────────────
     positions = {c: i for i, c in enumerate(RIASEC_ORDER)}

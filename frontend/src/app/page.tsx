@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { brand } from "@/lib/brand";
 import { track } from "@/lib/analytics";
+import { warmUpApi } from "@/lib/api";
 
 // ─── Translations ─────────────────────────────────────────────────────────────
 
@@ -157,7 +158,12 @@ export default function LandingPage() {
   const [lang, setLang] = useState<Lang>("tr");
   const t = T[lang];
 
-  useEffect(() => { track("landing_viewed"); }, []);
+  useEffect(() => {
+    track("landing_viewed");
+    // Wake the API while the visitor reads the page, so the first real
+    // request (register/login) does not pay the cold-boot cost.
+    warmUpApi();
+  }, []);
 
   return (
     <main className="min-h-screen flex flex-col">

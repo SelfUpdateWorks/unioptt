@@ -15,6 +15,42 @@ import type {
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+/**
+ * Cold-start tolerance.
+ *
+ * The API is hosted on a tier that suspends the service after a period of
+ * inactivity. The first request after suspension must wait for the container
+ * to boot, which routinely takes 30–60s — far longer than a normal request.
+ *
+ * A single short timeout therefore guarantees a failure for the first visitor
+ * of any quiet period, which is exactly the worst person to fail. Instead:
+ *   • normal requests use a short timeout (fast feedback on real problems)
+ *   • a request that times out is retried once with a long timeout, on the
+ *     assumption that it triggered a cold boot and the server is now waking
+ */
+const TIMEOUT_NORMAL_MS = 20_000;
+const TIMEOUT_COLD_MS   = 75_000;
+
+/** Wakes the API without blocking the UI. Safe to call repeatedly. */
+export function warmUpApi(): void {
+  if (typeof window === "undefined") return;
+  fetch(`${BASE_URL}/health`, { method: "GET" }).catch(() => {});
+}
+
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit,
+  timeoutMs: number
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId  = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {}
@@ -22,29 +58,34 @@ async function request<T>(
   const token =
     typeof window !== "undefined" ? localStorage.getItem("kdde_token") : null;
 
-  // 15-second timeout — prevents indefinite hangs on slow networks
-  const controller = new AbortController();
-  const timeoutId  = setTimeout(() => controller.abort(), 15_000);
+  const init: RequestInit = {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
+  };
 
   let res: Response;
   try {
-    res = await fetch(`${BASE_URL}${path}`, {
-      ...options,
-      signal: controller.signal,
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...options.headers,
-      },
-    });
+    res = await fetchWithTimeout(`${BASE_URL}${path}`, init, TIMEOUT_NORMAL_MS);
   } catch (err) {
-    clearTimeout(timeoutId);
-    if (err instanceof Error && err.name === "AbortError") {
-      throw new Error("İstek zaman aşımına uğradı. Bağlantını kontrol et.");
+    const aborted = err instanceof Error && err.name === "AbortError";
+    if (!aborted) throw err;
+
+    // Likely a cold boot — retry once with a long window before giving up.
+    try {
+      res = await fetchWithTimeout(`${BASE_URL}${path}`, init, TIMEOUT_COLD_MS);
+    } catch (retryErr) {
+      if (retryErr instanceof Error && retryErr.name === "AbortError") {
+        throw new Error(
+          "Sunucu yanıt vermedi. Birkaç saniye sonra tekrar dener misin?"
+        );
+      }
+      throw retryErr;
     }
-    throw err;
   }
-  clearTimeout(timeoutId);
 
   // 401 → token expired or invalid — clear session and redirect to login
   if (res.status === 401) {
@@ -217,6 +258,41 @@ export const feedbackApi = {
 };
 
 // ─── Profile ──────────────────────────────────────────────────────────────────
+
+// ─── Shortlist (server-side source of truth) ─────────────────────────────────
+
+export interface ShortlistItemDTO {
+  program_slug:        string;
+  university_name:     string;
+  program_name:        string;
+  country?:            string | null;
+  status:              string;
+  match_score_at_add?: number | null;
+  added_at?:           string | null;
+}
+
+export const shortlistApi = {
+  list: (studentId: string) =>
+    request<ShortlistItemDTO[]>(`/shortlist/${studentId}`),
+
+  upsert: (studentId: string, slug: string, body: ShortlistItemDTO) =>
+    request<ShortlistItemDTO>(`/shortlist/${studentId}/${encodeURIComponent(slug)}`, {
+      method: "PUT",
+      body: JSON.stringify(body),
+    }),
+
+  remove: (studentId: string, slug: string) =>
+    request<{ status: string }>(`/shortlist/${studentId}/${encodeURIComponent(slug)}`, {
+      method: "DELETE",
+    }),
+
+  /** One-shot migration of a browser-held list. Server entries win. */
+  sync: (studentId: string, items: ShortlistItemDTO[]) =>
+    request<ShortlistItemDTO[]>(`/shortlist/${studentId}/sync`, {
+      method: "POST",
+      body: JSON.stringify(items),
+    }),
+};
 
 export const profileApi = {
   get: (studentId: string) =>
