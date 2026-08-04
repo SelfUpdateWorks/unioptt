@@ -10,7 +10,8 @@ import app.models.user      # noqa: F401
 import app.models.student   # noqa: F401
 import app.models.feedback  # noqa: F401
 import app.models.analytics # noqa: F401
-import app.models.shortlist # noqa: F401
+import app.models.shortlist   # noqa: F401
+import app.models.consent_otp # noqa: F401
 
 from app.routers import (
     auth, profile, assessment, match, report,

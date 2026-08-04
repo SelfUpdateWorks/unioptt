@@ -12,6 +12,7 @@ export default function RegisterPage() {
   const [userId, setUserId] = useState("");
   const [studentProfileId, setStudentProfileId] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
   const currentYear = new Date().getFullYear();
@@ -43,12 +44,28 @@ export default function RegisterPage() {
     }
   }
 
+  // Issues the code and emails it to the parent. Also used by "resend".
+  async function sendConsentCode() {
+    setError("");
+    setNotice("");
+    setLoading(true);
+    try {
+      await authApi.requestConsent(userId, parentContact.email, parentContact.phone);
+      setStep("otp");
+      setNotice(`Onay kodu ${parentContact.email} adresine gönderildi.`);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Kod gönderilemedi.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handleConsentVerify(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setLoading(true);
     try {
-      const res = await authApi.verifyConsent(otp, parentContact.email, parentContact.phone);
+      const res = await authApi.verifyConsent(userId, otp, parentContact.email, parentContact.phone);
       if (res.access_token) localStorage.setItem("kdde_token", res.access_token);
       // Use student_profile_id from consent response if available, fall back to registration value
       const profileId = res.student_profile_id ?? studentProfileId;
@@ -146,7 +163,7 @@ export default function RegisterPage() {
               </p>
             </div>
             <form
-              onSubmit={(e) => { e.preventDefault(); setStep("otp"); }}
+              onSubmit={(e) => { e.preventDefault(); sendConsentCode(); }}
               className="space-y-4"
             >
               <div>
@@ -158,6 +175,9 @@ export default function RegisterPage() {
                   value={parentContact.email}
                   onChange={(e) => setParentContact({ ...parentContact, email: e.target.value })}
                 />
+                <p className="text-xs text-slate-400 mt-1.5">
+                  Onay kodu bu adrese gönderilecek.
+                </p>
               </div>
               <div>
                 <label className="label">Velinin Telefonu</label>
@@ -170,8 +190,15 @@ export default function RegisterPage() {
                   onChange={(e) => setParentContact({ ...parentContact, phone: e.target.value })}
                 />
               </div>
-              <button type="submit" className="btn-primary w-full">
-                Doğrulama Kodu Gönder
+
+              {error && (
+                <div className="px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+                  {error}
+                </div>
+              )}
+
+              <button type="submit" className="btn-primary w-full" disabled={loading}>
+                {loading ? "Gönderiliyor…" : "Doğrulama Kodu Gönder"}
               </button>
             </form>
           </>
@@ -183,7 +210,8 @@ export default function RegisterPage() {
               Onay Kodunu Girin
             </h2>
             <p className="text-sm text-slate-500 mb-5">
-              {parentContact.phone} numarasına gönderilen 6 haneli kodu giriniz.
+              <span className="font-medium text-slate-700">{parentContact.email}</span>{" "}
+              adresine gönderilen 6 haneli kodu giriniz. Kod 24 saat geçerlidir.
             </p>
             <form onSubmit={handleConsentVerify} className="space-y-4">
               <input
@@ -196,6 +224,11 @@ export default function RegisterPage() {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
               />
+              {notice && (
+                <div className="px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+                  {notice}
+                </div>
+              )}
               {error && (
                 <div className="px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
                   {error}
@@ -205,6 +238,14 @@ export default function RegisterPage() {
                 {loading ? "Doğrulanıyor…" : "Onayla ve Devam Et"}
               </button>
             </form>
+            <button
+              type="button"
+              onClick={sendConsentCode}
+              disabled={loading}
+              className="w-full mt-3 text-xs text-slate-500 hover:text-brand-600 transition-colors disabled:opacity-50"
+            >
+              Kod gelmedi mi? Yeniden gönder
+            </button>
           </>
         )}
 

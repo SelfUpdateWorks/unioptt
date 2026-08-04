@@ -120,10 +120,25 @@ export const authApi = {
       body: JSON.stringify({ email, password }),
     }),
 
-  verifyConsent: (token: string, parentEmail: string, parentPhone: string) =>
+  /** Issues a consent code and emails it to the parent. Also used to resend. */
+  requestConsent: (userId: string, parentEmail: string, parentPhone: string) =>
+    request<{ status: string; delivery: string; parent_email?: string }>(
+      "/auth/consent/request",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          user_id: userId,
+          parent_email: parentEmail,
+          parent_phone: parentPhone,
+        }),
+      }
+    ),
+
+  verifyConsent: (userId: string, token: string, parentEmail: string, parentPhone: string) =>
     request<TokenResponse>("/auth/consent/verify", {
       method: "POST",
       body: JSON.stringify({
+        user_id: userId,
         token,
         parent_email: parentEmail,
         parent_phone: parentPhone,

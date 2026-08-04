@@ -11,10 +11,17 @@ class RegisterRequest(BaseModel):
 
 
 class ParentConsentRequest(BaseModel):
-    """Sent by the parent to complete the minor's registration."""
-    token: str          # OTP token from SMS/email
+    """
+    Sent by the parent to complete the minor's registration.
+
+    `user_id` identifies whose code this is. Without it the server had to scan
+    every pending code for a match, which meant two students holding the same
+    six digits could verify each other's accounts.
+    """
+    user_id: str
+    token: str          # the emailed OTP
     parent_email: EmailStr
-    parent_phone: str
+    parent_phone: str = ""
     consent_given: bool
 
 

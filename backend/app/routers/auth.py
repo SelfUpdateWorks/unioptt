@@ -3,8 +3,6 @@ Authentication router — fully wired to PostgreSQL.
 """
 from __future__ import annotations
 import uuid
-import random
-import string
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, HTTPException, Request, status, Depends
 from jose import jwt
@@ -12,17 +10,18 @@ from passlib.context import CryptContext
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
+from pydantic import BaseModel, EmailStr
+
 from app.config import get_settings
 from app.database import get_db
 from app.models.user import User, ParentConsentLog
 from app.models.student import StudentProfile
 from app.schemas.auth import RegisterRequest, LoginRequest, TokenResponse, ParentConsentRequest
+from app.services.consent_otp import issue_otp, verify_otp
 
 router = APIRouter()
 settings = get_settings()
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-_otp_store: dict[str, str] = {}
 
 
 def _make_token(user_id: str, is_minor: bool, consent_verified: bool) -> str:
@@ -34,8 +33,13 @@ def _make_token(user_id: str, is_minor: bool, consent_verified: bool) -> str:
     )
 
 
-def _gen_otp(length: int = 6) -> str:
-    return "".join(random.choices(string.digits, k=length))
+# Maps the verifier's machine-readable reason onto a message for the student.
+_OTP_ERRORS = {
+    "not_found":         "Bekleyen bir onay kodu bulunamadı. Yeni kod isteyin.",
+    "expired":           "Kodun süresi doldu. Yeni bir kod isteyin.",
+    "too_many_attempts": "Çok fazla hatalı deneme yapıldı. Yeni bir kod isteyin.",
+    "mismatch":          "Kod hatalı. Lütfen tekrar kontrol edin.",
+}
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
@@ -73,15 +77,14 @@ async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db)):
     await db.commit()
 
     if is_minor:
-        otp = _gen_otp()
-        _otp_store[user.id] = otp
-        print(f"[DEV] Parental OTP for user {user.id}: {otp}")
+        # The code is issued only once the parent's email is known, which
+        # happens at the consent step — see /auth/consent/request.
         return {
             "status": "pending_consent",
             "user_id": user.id,
             "student_profile_id": profile.id,
             "is_minor": True,
-            "message": "Veli dogrulama kodu sunucu loglarinda goruntuleyin (gelistirme modu).",
+            "message": "Veli onayı gerekiyor.",
         }
 
     return {
@@ -93,24 +96,71 @@ async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db)):
     }
 
 
+class ConsentRequestBody(BaseModel):
+    user_id: str
+    parent_email: EmailStr
+    parent_phone: str = ""
+
+
+@router.post("/consent/request")
+async def request_parental_consent(
+    body: ConsentRequestBody,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Issue a consent code and email it to the parent.
+
+    Also used to resend: any previous unconsumed code for this user is
+    superseded, so the most recently delivered code is always the valid one.
+    """
+    result = await db.execute(select(User).where(User.id == body.user_id))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="Kullanıcı bulunamadı.")
+    if user.consent_verified:
+        return {"status": "already_verified", "delivery": "none"}
+
+    delivered, channel = await issue_otp(
+        db,
+        user_id=user.id,
+        student_email=user.email,
+        parent_email=body.parent_email,
+    )
+
+    if not delivered:
+        # Honest failure: the parent will never receive a code, so saying
+        # "check your inbox" would strand the student permanently.
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Onay e-postası şu anda gönderilemiyor. "
+                "Lütfen kısa süre sonra tekrar deneyin veya destek ile iletişime geçin."
+            ),
+        )
+
+    return {"status": "sent", "delivery": channel, "parent_email": body.parent_email}
+
+
 @router.post("/consent/verify", response_model=TokenResponse)
 async def verify_parental_consent(
     body: ParentConsentRequest,
     request: Request,
     db: AsyncSession = Depends(get_db),
 ):
-    user_id = None
-    for uid, stored_otp in _otp_store.items():
-        if stored_otp == body.token:
-            user_id = uid
-            break
-
-    if not user_id:
-        raise HTTPException(status_code=400, detail="Gecersiz veya suresi dolmus dogrulama kodu.")
-
     if not body.consent_given:
         raise HTTPException(status_code=400, detail="Veli onay vermedi.")
 
+    if not body.user_id:
+        raise HTTPException(status_code=400, detail="Kullanıcı bilgisi eksik.")
+
+    ok, reason = await verify_otp(db, user_id=body.user_id, code=body.token)
+    if not ok:
+        raise HTTPException(
+            status_code=400,
+            detail=_OTP_ERRORS.get(reason, "Doğrulama başarısız."),
+        )
+
+    user_id = body.user_id
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if not user:
@@ -130,7 +180,6 @@ async def verify_parental_consent(
     )
     db.add(log)
     await db.commit()
-    _otp_store.pop(user_id, None)
 
     profile_result = await db.execute(
         select(StudentProfile).where(StudentProfile.user_id == user_id)
