@@ -245,7 +245,14 @@ export const prepareApi = {
    * Returns PrepareResponse or throws — caller handles fallback to mock.
    */
   get: (programSlug: string) =>
-    request<PrepareResponse>(`/match/prepare/${encodeURIComponent(programSlug)}`),
+    request<PrepareResponse>(
+      `/match/prepare/${encodeURIComponent(programSlug)}` +
+      `?student_id=${encodeURIComponent(
+        typeof window !== "undefined"
+          ? localStorage.getItem("kdde_student_id") ?? ""
+          : ""
+      )}`
+    ),
 };
 
 // ─── Alpha Feedback ───────────────────────────────────────────────────────────

@@ -3,16 +3,19 @@ University matching router.
 POST /match        — runs the full matching algorithm against the program database.
 POST /match/culture-map — returns a personalised cultural clash report for one country.
 """
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
+from app.routers.profile import get_match_vector
 from app.schemas.student import StudentVectorInput
 from app.schemas.matching import MatchResponse
+from app.schemas.prepare import PrepareResponse
 from app.services.matching import run_matching
 from app.services.culture_map import generate_culture_clash_report
 from app.services.prediction_log import log_prediction
+from app.services.prepare_builder import build_prepare_response, to_slug
 
 router = APIRouter()
 
@@ -35,6 +38,44 @@ async def calculate_matches(
     response = await run_matching(student)
     await log_prediction(db, student, response)
     return response
+
+
+@router.get("/prepare/{program_slug}", response_model=PrepareResponse)
+async def get_prepare_plan(
+    program_slug: str,
+    student_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> PrepareResponse:
+    """
+    Preparation plan for one shortlisted programme.
+
+    The plan is derived from the student's own profile and the matched
+    programme — language gaps, budget shortfall, portfolio needs and so on —
+    rather than from a fixture. Programme-level requirements are not yet
+    collected, so the generators fall back to country-level inference and
+    every section is marked Inferred or Unknown accordingly.
+
+    Matching is re-run rather than cached: the student may have edited their
+    profile since the recommendation was produced, and a preparation plan built
+    on stale inputs would quietly mislead.
+    """
+    vector_data = await get_match_vector(student_id, db)
+    student = StudentVectorInput(**vector_data)
+
+    response = await run_matching(student)
+
+    target = next(
+        (r for r in response.results
+         if to_slug(r.university_name, r.program_name) == program_slug),
+        None,
+    )
+    if target is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Bu program mevcut eşleşme sonuçlarında bulunamadı.",
+        )
+
+    return build_prepare_response(student, target, program_slug)
 
 
 class CultureMapRequest(BaseModel):
