@@ -642,25 +642,36 @@ export default function ProfilePage() {
           {/* Academic Scores */}
           <div className="space-y-4 p-5 bg-white border border-slate-100 rounded-2xl shadow-sm">
             <h3 className="font-semibold text-slate-700 text-sm">Notlar & Puanlar</h3>
+            {/* Younger students were reading the exam fields as a prerequisite and
+                stopping. They are optional, and an incomplete score never lowers a
+                recommendation — it only widens the estimate, which the confidence
+                indicator already communicates. Saying so here prevents the drop-off. */}
+            <p className="text-xs text-slate-500 -mt-1 leading-relaxed">
+              Henüz sınava girmediysen ilgili alanları boş bırak — sonuç alman için
+              gerekli değil. Eksik bilgi puanını düşürmez, yalnızca tahmini aralığı
+              genişletir. Erken aşamadaysan bu bir dezavantaj değil: eksikleri
+              kapatmak için hâlâ zamanın var ve sistem sana ne yapman gerektiğini
+              söyler.
+            </p>
             <div>
               <Label>GPA (4.0 üzerinden)</Label>
               <Input type="number" step="0.01" min="0" max="4" value={gpa} onChange={(e) => setGpa(e.target.value)} placeholder="3.75" />
             </div>
             {showDiploma && (
               <div>
-                <Label>Diplom Notu / Matura Puanı</Label>
+                <Label>Diplom Notu / Matura Puanı (varsa)</Label>
                 <Input type="number" step="0.01" value={diplomaScore} onChange={(e) => setDiplomaScore(e.target.value)} placeholder="Abitur: 1.0–4.0 | IB: 1–45" />
               </div>
             )}
             {showYKS && (
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>YKS Sayısal Puanı</Label>
-                  <Input type="number" value={yksNum} onChange={(e) => setYksNum(e.target.value)} placeholder="450" />
+                  <Label>YKS Sayısal Puanı (varsa)</Label>
+                  <Input type="number" value={yksNum} onChange={(e) => setYksNum(e.target.value)} placeholder="Girmediysen boş bırak" />
                 </div>
                 <div>
-                  <Label>YKS Eşit Ağırlık</Label>
-                  <Input type="number" value={yksEW} onChange={(e) => setYksEW(e.target.value)} placeholder="480" />
+                  <Label>YKS Eşit Ağırlık (varsa)</Label>
+                  <Input type="number" value={yksEW} onChange={(e) => setYksEW(e.target.value)} placeholder="Girmediysen boş bırak" />
                 </div>
               </div>
             )}
