@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { authApi } from "@/lib/api";
 import { track } from "@/lib/analytics";
@@ -16,6 +16,19 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   const currentYear = new Date().getFullYear();
+
+  // Resume an unfinished registration. A minor who left before their parent
+  // approved — or who mistyped the parent's address — is sent here from the
+  // login page with their user id, so they land straight on the consent step
+  // instead of being told their account is pending with no way to act on it.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const resume = new URLSearchParams(window.location.search).get("resume");
+    if (resume) {
+      setUserId(resume);
+      setStep("minor_gate");
+    }
+  }, []);
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
@@ -238,14 +251,23 @@ export default function RegisterPage() {
                 {loading ? "Doğrulanıyor…" : "Onayla ve Devam Et"}
               </button>
             </form>
-            <button
-              type="button"
-              onClick={sendConsentCode}
-              disabled={loading}
-              className="w-full mt-3 text-xs text-slate-500 hover:text-brand-600 transition-colors disabled:opacity-50"
-            >
-              Kod gelmedi mi? Yeniden gönder
-            </button>
+            <div className="mt-4 pt-3 border-t border-slate-100 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={sendConsentCode}
+                disabled={loading}
+                className="text-xs text-slate-500 hover:text-brand-600 transition-colors disabled:opacity-50"
+              >
+                Kod gelmedi mi? Yeniden gönder
+              </button>
+              <button
+                type="button"
+                onClick={() => { setOtp(""); setError(""); setNotice(""); setStep("minor_gate"); }}
+                className="text-xs text-slate-500 hover:text-brand-600 transition-colors"
+              >
+                Veli e-postasını yanlış mı girdin? Değiştir
+              </button>
+            </div>
           </>
         )}
 

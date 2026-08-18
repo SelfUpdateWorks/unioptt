@@ -203,7 +203,18 @@ async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=401, detail="E-posta veya sifre hatali.")
 
     if user.is_minor and not user.consent_verified:
-        raise HTTPException(status_code=403, detail="Veli onayi bekleniyor.")
+        # Structured so the client can offer to resume — and, critically, to
+        # correct a mistyped parent email. Returning only a message left the
+        # student at a dead end: the account exists, cannot be activated, and
+        # their address is already taken, so they cannot start over either.
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "consent_pending",
+                "user_id": user.id,
+                "message": "Veli onayı bekleniyor.",
+            },
+        )
 
     # Fetch the student profile id so the frontend can persist it
     profile_result = await db.execute(

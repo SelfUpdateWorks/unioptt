@@ -16,6 +16,25 @@ const BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 /**
+ * An API failure that preserves the server's structured detail.
+ *
+ * Callers can branch on `payload.code` — e.g. a minor whose parental consent
+ * is still pending needs to be routed back into the consent flow, not shown a
+ * dead-end error.
+ */
+export class ApiError extends Error {
+  status: number;
+  payload?: Record<string, unknown>;
+
+  constructor(message: string, status: number, payload?: Record<string, unknown>) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.payload = payload;
+  }
+}
+
+/**
  * Cold-start tolerance.
  *
  * The API is hosted on a tier that suspends the service after a period of
@@ -98,8 +117,20 @@ async function request<T>(
   }
 
   if (!res.ok) {
-    const error = await res.json().catch(() => ({ detail: "Unknown error" }));
-    throw new Error(error.detail ?? `HTTP ${res.status}`);
+    const body = await res.json().catch(() => ({ detail: "Unknown error" }));
+    const detail = body?.detail;
+
+    // Some endpoints return a structured detail so the caller can react to the
+    // *kind* of failure rather than parse a message. Plain `new Error(object)`
+    // would stringify to "[object Object]" and lose it.
+    if (detail && typeof detail === "object") {
+      throw new ApiError(
+        detail.message ?? `HTTP ${res.status}`,
+        res.status,
+        detail as Record<string, unknown>
+      );
+    }
+    throw new ApiError(detail ?? `HTTP ${res.status}`, res.status);
   }
 
   return res.json() as Promise<T>;

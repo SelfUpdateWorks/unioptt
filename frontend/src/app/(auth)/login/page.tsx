@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { authApi } from "@/lib/api";
+import { authApi, ApiError } from "@/lib/api";
 import { track, getSessionsCount } from "@/lib/analytics";
 
 export default function LoginPage() {
@@ -23,6 +23,15 @@ export default function LoginPage() {
       track("returned_user", { sessions_count: getSessionsCount() });
       window.location.href = "/profile";
     } catch (err: unknown) {
+      // A minor whose consent is still pending is not a failed login — the
+      // account is valid and simply unfinished. Send them back into the
+      // consent step (where the parent email can also be corrected) rather
+      // than showing an error they have no way to act on.
+      if (err instanceof ApiError && err.payload?.code === "consent_pending") {
+        const uid = String(err.payload.user_id ?? "");
+        window.location.href = `/register?resume=${encodeURIComponent(uid)}`;
+        return;
+      }
       setError(err instanceof Error ? err.message : "Giriş başarısız.");
     } finally {
       setLoading(false);
