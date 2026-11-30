@@ -80,7 +80,11 @@ async def get_prepare_plan(
 
 class CultureMapRequest(BaseModel):
     country: str
-    emotional_stability_mpq: float = 50.0   # MPQ-40 ES (cross-cultural adaptability)
+    # Deprecated — the culture map no longer varies by student (see
+    # culture_map.generate_culture_clash_report). These fields are retained only
+    # so that requests from the current frontend still validate; they are ignored.
+    # Remove them together with the frontend fields in the cleanup pass.
+    emotional_stability_mpq: float = 50.0
     social_initiative: float = 50.0
     conscientiousness: float = 50.0
     cultural_empathy: float = 50.0
@@ -89,18 +93,13 @@ class CultureMapRequest(BaseModel):
 @router.post("/culture-map")
 def get_culture_map(body: CultureMapRequest) -> dict:
     """
-    Returns a personalised CultureClashReport for a student × destination pair.
-    Called by the report page for each unique matched country.
-    All text is in Turkish.
-    emotional_stability_mpq = MPQ-40 cross-cultural ES dimension (not OFFPP Big Five).
+    Returns a CultureClashReport for one destination country.
+    Called by the report page for each unique matched country. All text is Turkish.
+
+    Note: the report describes the destination, not the student. It is identical
+    for every student viewing the same country.
     """
-    report = generate_culture_clash_report(
-        country=body.country,
-        emotional_stability=body.emotional_stability_mpq,
-        social_initiative=body.social_initiative,
-        conscientiousness=body.conscientiousness,
-        cultural_empathy=body.cultural_empathy,
-    )
+    report = generate_culture_clash_report(country=body.country)
     return {
         "country": report.country,
         "communication_title": report.communication_title,

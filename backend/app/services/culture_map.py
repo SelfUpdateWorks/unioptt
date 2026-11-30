@@ -227,21 +227,22 @@ class CultureClashReport:
     overall_risk_tr: str             # Turkish label
 
 
-def generate_culture_clash_report(
-    country: str,
-    emotional_stability: float,
-    social_initiative: float,
-    conscientiousness: float,
-    cultural_empathy: float,
-) -> CultureClashReport:
+def generate_culture_clash_report(country: str) -> CultureClashReport:
     """
-    Generate a personalised cultural clash report for a student × destination.
+    Describe how one destination's academic conventions differ from the Turkish
+    norms students arrive with.
 
-    Parameters map directly to StudentVectorInput fields:
-      emotional_stability   → MPQ-40 ES
-      social_initiative     → MPQ-40 SI
-      conscientiousness     → OFFPP-37
-      cultural_empathy      → MPQ-40 CE
+    This function used to take four psychometric scores and tailor its advice to
+    them, printing the raw score back to the student ("Duygusal Denge skorunuz
+    43/100 ile düşük seviyededir"). Those scores have no norms, so the label
+    carried no defensible meaning, and the advice it gated was sound for every
+    student in any case. The scores were removed; the destination content, which
+    was always the valuable part, is unchanged.
+
+    The report is therefore the same for every student looking at the same
+    country. That is intentional: it is a statement about the destination.
+
+    See docs/psychometric-findings-log.md, F6 and F9.
     """
     profile = COUNTRY_PROFILES.get(country, _DEFAULT_PROFILE)
 
@@ -253,26 +254,17 @@ def generate_culture_clash_report(
             "mantıksız ve veriler yetersiz' gibi cümleler kurabilir — bu bir kişisel "
             "saldırı değil, akademik standart korumadır."
         )
-        if emotional_stability < 50:
-            comm_risk = (
-                f"Duygusal Denge skorunuz {emotional_stability:.0f}/100 ile düşük "
-                "seviyededir. Bu tür doğrudan eleştiriler altında kaygı ve içe kapanma "
-                "yaşama riskiniz orta–yüksek seviyededir."
-            )
-            comm_rx = (
-                f"Profesörün sert geri bildirimi size yönelik bir düşmanlık değil, "
-                f"bilimsel standartları koruma sorumluluğudur. Eleştiriyi not alın, "
-                "teşekkür edin, ve 24 saat sonra soğukkanlılıkla değerlendirin."
-            )
-        else:
-            comm_risk = (
-                f"Duygusal Denge skorunuz {emotional_stability:.0f}/100 ile iyi "
-                "seviyededir — doğrudan eleştiriye genel olarak dayanıklısınız."
-            )
-            comm_rx = (
-                "Doğrudan eleştirileri kişisel algılamama alışkanlığınızı sürdürün. "
-                "Her geri bildirimi gelişim verisi olarak değerlendirin."
-            )
+        comm_risk = (
+            "Türk akademik kültüründe eleştiri genellikle yumuşatılarak verilir. "
+            "Bu yüzden ilk doğrudan geri bildirim çoğu öğrenciye sert gelir — "
+            "bu tepki olağandır ve genellikle birkaç hafta içinde azalır."
+        )
+        comm_rx = (
+            "Profesörün sert geri bildirimi size yönelik bir düşmanlık değil, "
+            "bilimsel standartları koruma sorumluluğudur. Pratik bir yöntem: "
+            "eleştiriyi not alın, teşekkür edin, ve 24 saat sonra soğukkanlılıkla "
+            "değerlendirin."
+        )
     elif profile.communication_style == "sandwich":
         comm_reality = (
             f"{country} üniversitelerinde geri bildirim 'sandviç' yöntemiyle verilir: "
@@ -334,26 +326,18 @@ def generate_culture_clash_report(
             "Profesörlerinizi isimleriyle çağırmak standarttır, sınıfta profesörün "
             "teorisini çürütmek ise doğrudan katılım puanı getirir."
         )
-        if social_initiative < 50:
-            dis_risk = (
-                f"Sosyal İnisiyatif skorunuz {social_initiative:.0f}/100 ile düşük "
-                "seviyededir. Türk eğitim kültüründeki saygı anlayışıyla sessiz kalmak, "
-                f"{country}'da ilgisizlik olarak yorumlanır ve GPA'nızı doğrudan etkiler."
-            )
-            dis_rx = (
-                "Her derste en az bir kez söz alın — yanlış cevap vermek susup kalmaktan "
-                "iyidir. 'Devil's advocate' rolü üstlenerek ('Ben burada farklı bir açıdan '...) "
-                "fikir önermeye başlayabilirsiniz."
-            )
-        else:
-            dis_risk = (
-                f"Sosyal İnisiyatif skorunuz {social_initiative:.0f}/100 ile iyi "
-                "seviyededir. Sınıf ortamına uyum sağlamanız görece kolay olacaktır."
-            )
-            dis_rx = (
-                "Aktif katılım alışkanlığınızı sürdürün. İlk haftadan itibaren profesörünüzle "
-                "ofis saatlerinde tanışın — bu küçük adım akademik ilişkinizi güçlendirir."
-            )
+        dis_risk = (
+            "Türk eğitim kültüründe saygının bir gereği olan sessizlik, "
+            f"{country}'da ilgisizlik olarak yorumlanabilir ve katılım notunu etkiler. "
+            "Bu, en sık yaşanan yanlış anlaşılmalardan biridir."
+        )
+        dis_rx = (
+            "Her derste en az bir kez söz almayı hedefleyin — yanlış cevap vermek "
+            "susup kalmaktan iyidir. Başlangıç için 'devil's advocate' rolü işe yarar: "
+            "'Ben burada farklı bir açıdan bakmak istiyorum…' gibi bir açılış, "
+            "fikir öne sürmeyi kolaylaştırır. İlk haftadan itibaren profesörünüzle "
+            "ofis saatlerinde tanışmak da akademik ilişkinizi güçlendirir."
+        )
     else:
         dis_reality = (
             f"{country} kültüründe hiyerarşi ve toplumsal uyum ön plandadır. "
@@ -378,18 +362,12 @@ def generate_culture_clash_report(
             "(Ausländerbehörde / ICA / etc.) 2 dakika geç gitmek veya eksik evrak "
             "taşımak başvurunuzun reddedilmesi anlamına gelebilir."
         )
-        if conscientiousness < 50:
-            sched_rx = (
-                "Öz-disiplin skorunuz orta altında. Tüm resmi randevularınız için "
-                "15 dakika erkenden gidin, belge listenizi 3 gün önceden kontrol edin "
-                "ve takvim hatırlatıcıları kurun."
-            )
-        else:
-            sched_rx = (
-                "Zaman yönetimi gücünüzü bu kültürde kullanın. "
-                "Tüm resmi süreçler için dijital takip listesi tutun ve "
-                "son başvuru tarihlerini 1 hafta erkene alın."
-            )
+        sched_rx = (
+            "Tüm resmi randevularınız için 15 dakika erken gidin, belge listenizi "
+            "3 gün önceden kontrol edin ve takvim hatırlatıcıları kurun. "
+            "Resmî süreçler için dijital bir takip listesi tutmak ve son başvuru "
+            "tarihlerini 1 hafta erkene almak, bu kültürde en çok işe yarayan alışkanlıktır."
+        )
     else:
         sched_reality = (
             f"{country}'da zaman algısı görece esnektir — ancak akademik son teslim "
@@ -402,20 +380,42 @@ def generate_culture_clash_report(
             "fazlasını hesap edin."
         )
 
-    # ── Overall risk level ────────────────────────────────────────────────────
-    risk_score = 0
-    if emotional_stability < 40:  risk_score += 2
-    elif emotional_stability < 55: risk_score += 1
-    if social_initiative < 40:    risk_score += 2
-    elif social_initiative < 55:  risk_score += 1
-    if cultural_empathy < 40:     risk_score += 1
+    # ── Cultural distance of the destination ──────────────────────────────────
+    # This used to be a RISK RATING OF THE STUDENT, computed from MPQ scores:
+    # a student scoring below an arbitrary threshold was labelled "Yüksek Uyum
+    # Riski" and shown that label, with their raw score, in their own report and
+    # their parent's. Those scores have no norms (see docs/psychometric-findings-log.md,
+    # F6), so "low" meant only "below the midpoint of the response scale" — not
+    # below any population. Classifying a minor as an adaptation risk on that
+    # basis was not defensible, and it has been removed.
+    #
+    # What remains describes the DESTINATION, not the student: how far its
+    # academic conventions sit from the Turkish norms students arrive with. It
+    # is the same for every student looking at the same country, and it makes no
+    # claim about anyone's ability to cope.
+    #
+    # Status: Inferred. The reference point below — that Turkish academic culture
+    # tends toward indirect communication, hierarchical relations and flexible
+    # scheduling — is a reasonable reading of the Culture Map framework, but we
+    # have not sourced it to a measurement. Treat the three bands as a transparent
+    # heuristic for ordering destinations by contrast, not as a validated index.
+    distance = 0
+    distance += {"direct": 2, "sandwich": 1}.get(profile.communication_style, 0)
+    distance += 1 if profile.hierarchy_style == "egalitarian" else 0
+    distance += 1 if profile.scheduling_style == "linear" else 0
 
-    if risk_score >= 4:
-        risk_level, risk_tr = "HIGH",   "Yüksek Uyum Riski"
-    elif risk_score >= 2:
-        risk_level, risk_tr = "MEDIUM", "Orta Uyum Riski"
+    # The label names the three dimensions explicitly. An earlier wording —
+    # "Türkiye'ye görece yakın" — implied overall cultural proximity, which this
+    # does not measure: Japan and Singapore score LOW here because they share
+    # Turkey's indirect communication and hierarchical relations, while differing
+    # enormously in ways these three dimensions never look at. A student reading
+    # "close to Turkey" about Japan would be badly misled.
+    if distance >= 4:
+        risk_level, risk_tr = "HIGH",   "İletişim ve zaman kültürü Türkiye'den belirgin biçimde farklı"
+    elif distance >= 2:
+        risk_level, risk_tr = "MEDIUM", "İletişim ve zaman kültürü Türkiye'den kısmen farklı"
     else:
-        risk_level, risk_tr = "LOW",    "Düşük Uyum Riski"
+        risk_level, risk_tr = "LOW",    "İletişim ve zaman kültürü Türkiye'ye görece yakın"
 
     return CultureClashReport(
         country=country,

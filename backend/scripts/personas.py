@@ -105,7 +105,7 @@ PERSONAS: list[dict] = [
         "riasec": {"R": 70, "I": 90, "A": 35, "S": 30, "E": 45, "C": 55},
         "offpp":  {"OpennessToChange": 75, "RuleConsciousness": 80,
                    "EmotionalStability": 65, "SocialBoldness": 45, "Warmth": 55},
-        "mpq":    {"CE": 60, "SI": 45, "OM": 70, "ES": 60, "FL": 55},
+        "mpq":    None,   # MPQ-40 emekliye ayrildi (bkz. docs/psychometric-findings-log.md, F9b)
     },
     {
         "id": "P2",
@@ -127,7 +127,7 @@ PERSONAS: list[dict] = [
         "riasec": {"R": 85, "I": 60, "A": 30, "S": 35, "E": 50, "C": 60},
         "offpp":  {"OpennessToChange": 55, "RuleConsciousness": 60,
                    "EmotionalStability": 55, "SocialBoldness": 50, "Warmth": 60},
-        "mpq":    {"CE": 50, "SI": 55, "OM": 50, "ES": 50, "FL": 60},
+        "mpq":    None,   # MPQ-40 emekliye ayrildi (bkz. docs/psychometric-findings-log.md, F9b)
     },
     {
         "id": "P3",
@@ -154,7 +154,7 @@ PERSONAS: list[dict] = [
         "riasec": {"R": 35, "I": 60, "A": 45, "S": 55, "E": 85, "C": 70},
         "offpp":  {"OpennessToChange": 70, "RuleConsciousness": 75,
                    "EmotionalStability": 70, "SocialBoldness": 80, "Warmth": 65},
-        "mpq":    {"CE": 75, "SI": 80, "OM": 75, "ES": 70, "FL": 70},
+        "mpq":    None,   # MPQ-40 emekliye ayrildi (bkz. docs/psychometric-findings-log.md, F9b)
     },
     {
         "id": "P4",
@@ -182,7 +182,7 @@ PERSONAS: list[dict] = [
         "riasec": {"R": 30, "I": 65, "A": 40, "S": 50, "E": 92, "C": 75},
         "offpp":  {"OpennessToChange": 72, "RuleConsciousness": 82,
                    "EmotionalStability": 75, "SocialBoldness": 88, "Warmth": 70},
-        "mpq":    {"CE": 70, "SI": 85, "OM": 72, "ES": 78, "FL": 75},
+        "mpq":    None,   # MPQ-40 emekliye ayrildi (bkz. docs/psychometric-findings-log.md, F9b)
     },
     {
         "id": "P5",
@@ -214,7 +214,7 @@ PERSONAS: list[dict] = [
         "riasec": {"R": 40, "I": 50, "A": 92, "S": 60, "E": 45, "C": 30},
         "offpp":  {"OpennessToChange": 88, "RuleConsciousness": 50,
                    "EmotionalStability": 55, "SocialBoldness": 60, "Warmth": 72},
-        "mpq":    {"CE": 80, "SI": 65, "OM": 85, "ES": 55, "FL": 70},
+        "mpq":    None,   # MPQ-40 emekliye ayrildi (bkz. docs/psychometric-findings-log.md, F9b)
     },
     {
         "id": "P6",

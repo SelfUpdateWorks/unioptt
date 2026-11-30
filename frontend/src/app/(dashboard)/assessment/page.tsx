@@ -4,10 +4,19 @@ import { assessmentApi, feedbackApi } from "@/lib/api";
 import type { AssessmentItem, BatteryType } from "@/lib/types";
 import { track, usePageTime } from "@/lib/analytics";
 
+// The MPQ-40 cross-cultural battery was retired on 30 Nov 2026. Every student
+// using Unioptt has already decided to study abroad, so items asking whether
+// they are open to other cultures produce almost no variance — the scale could
+// not tell anyone apart. It also had no effect on matching, and its scores were
+// being shown back to students as labelled "low" against no norm at all.
+// See docs/psychometric-findings-log.md, F2, F6, F9b and F10.
+//
+// Nothing here counts batteries, so removing the entry is enough: the completion
+// check below reads BATTERIES.length, and mpq_completed simply never becomes
+// true, which the engine already treats as "not taken" and scores as neutral.
 const BATTERIES: { id: BatteryType; label: string; desc: string; mins: number }[] = [
   { id: "riasec", label: "Kariyer İlgi Envanteri (RIASEC)", desc: "Hangi tür işler seni heyecanlandırıyor?", mins: 5 },
   { id: "offpp",  label: "Kişilik Profili (OFFPP-37)",       desc: "Kişilik örüntüsü ve akademik uyum analizi", mins: 8 },
-  { id: "mpq40",  label: "Kültürlerarası Uyum (MPQ-40)",     desc: "Yurt dışında ne kadar uyum sağlarsın?",    mins: 8 },
 ];
 
 const LIKERT_LABELS = [

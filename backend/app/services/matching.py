@@ -923,18 +923,10 @@ def _build_rationale(
     within_budget = budget > 0 and total_annual <= budget
     auto_schol    = [s for s in scholarships if not s.startswith("🏅")]
 
-    # MPQ-40 average (cultural adaptability)
-    # Use neutral 50.0 when MPQ is not completed so placeholder values never
-    # appear as evidence in rationale sentences (< 45 threshold never triggers).
-    mpq_done_rationale = getattr(student, "mpq_completed", False)
-    mpq_avg = (
-        (
-            student.cultural_empathy + student.social_initiative
-            + student.open_mindedness + student.emotional_stability_mpq
-            + student.transition_safety
-        ) / 5.0
-        if mpq_done_rationale else 50.0
-    )
+    # The MPQ-40 average was computed here to gate a rationale sentence that
+    # showed the student their raw score ("MPQ-40 kültürel uyum 38/100") and
+    # read it as a deficit. Both the average and the sentence were removed with
+    # the battery. See docs/psychometric-findings-log.md, F6 and F9b.
 
     # Ranking label
     RANKING_LABELS = {
@@ -1102,11 +1094,6 @@ def _build_rationale(
         sentences.append(
             f"Maliyet kısıtı: yıllık tahmini ${total_annual:,.0f}, "
             f"bütçeyi ${over_budget:,.0f} aşıyor."
-        )
-    elif mpq_avg < 45:
-        sentences.append(
-            f"MPQ-40 kültürel uyum {mpq_avg:.0f}/100: yurt dışı geçiş adaptasyonu "
-            f"bu profil için ek destek gerektirebilir."
         )
 
     # ── Sentence 3: Single concrete next step ──────────────────────────────────
@@ -1282,10 +1269,15 @@ def _compute_confidence(student: StudentVectorInput, prog: dict) -> float:
     """
     conf = 0.15  # base: demographics, citizenship, and budget are always present
 
-    # Assessment batteries — each completed battery adds strong signal
-    if getattr(student, "riasec_completed", False): conf += 0.12
-    if getattr(student, "offpp_completed",  False): conf += 0.08
-    if getattr(student, "mpq_completed",    False): conf += 0.08
+    # Assessment batteries — each completed battery adds strong signal.
+    # The MPQ-40 used to contribute 0.08 here. It was retired (see
+    # docs/psychometric-findings-log.md, F9b), and its share was redistributed
+    # across the two remaining batteries rather than dropped: otherwise every
+    # student's confidence would have fallen by 0.08 overnight for no reason
+    # connected to their own data. RIASEC keeps the larger share because it
+    # carries more of the matching work.
+    if getattr(student, "riasec_completed", False): conf += 0.16
+    if getattr(student, "offpp_completed",  False): conf += 0.12
 
     # Academic evidence
     if (student.gpa_unweighted or 0.0) > 0.0: conf += 0.10
@@ -1350,11 +1342,10 @@ def _confidence_reasons(student: StudentVectorInput, prog: dict) -> list[str]:
             "Kişilik değerlendirmesi (OFFPP) tamamlanmadı — "
             "S1 kişilik bileşeni varsayılan değerde."
         )
-    if not getattr(student, "mpq_completed", False):
-        reasons.append(
-            "Kültürel adaptasyon testi (MPQ-40) tamamlanmadı — "
-            "S3 kültürel uyum tahmin edilemiyor."
-        )
+    # The MPQ-40 caveat was removed with the battery itself. Left in place it
+    # would have fired for every single student — nobody can complete a battery
+    # that is no longer offered — telling each of them that a test they were
+    # never shown was missing. See docs/psychometric-findings-log.md, F9b.
     if (student.gpa_unweighted or 0.0) == 0.0:
         reasons.append(
             "GPA girilmedi — S1 beceri ve S3 kabul bileşenleri nötr değerde."

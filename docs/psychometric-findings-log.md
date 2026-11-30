@@ -1,0 +1,641 @@
+# Psychometric & Methodological Findings Log
+
+**Project:** Unioptt — university/programme matching for Turkish students going abroad
+**Purpose:** a running record of what we tested in the matching engine and the assessment
+layer, what we found, what we changed, and what we are not yet entitled to claim.
+**Audience:** IHK certification defence, Ironhack capstone, and future contributors.
+**Scope note:** this file is deliberately *outside* the Capstone Round 1 deliverables. Those
+documents answer a rubric; this one is the engineering and measurement record they draw on.
+
+**Maintained by:** Elif Yurdakul
+**Opened:** 30 November 2026
+
+---
+
+## How to use this file
+
+Each finding is numbered (`F1`, `F2`, …) and carries a **status**, using the same four-state
+convention as `backend/app/data/country_rules.json`:
+
+| Status | Meaning |
+|---|---|
+| **Verified** | Established by a reproducible test in this repository, or by a cited source |
+| **Inferred** | Follows logically from code or data we have read, but not directly measured |
+| **Needs review** | Suspected; a specific check is named and not yet done |
+| **Unknown** | We do not know and have not yet decided how to find out |
+
+A finding is only promoted to **Verified** when the script that proves it is named and runs.
+
+---
+
+## Part 1 — What the system actually is
+
+Stated plainly, because an accurate description is the foundation of a defensible one.
+
+Unioptt's matching engine is a **deterministic, weighted, rule-based scoring system**. It is
+not machine learning: there is no trained model, no learned weights, and no inference from
+historical outcomes. Every weight in it was set by hand.
+
+Five stages produce a 0–100 score per programme:
+
+| Stage | What it scores | Weight |
+|---|---|---|
+| S1 | Career/interest and personality fit to the programme | 0.25 |
+| S2 | Curriculum syllabus match | 0.00 (inactive) |
+| S3 | University match — admission probability, quality, finance, culture, lifestyle | 0.42 |
+| S4 | City match — cost, climate, safety, transit | 0.13 |
+| S5 | Country match — visa feasibility, blocked account, post-study work | 0.20 |
+
+Three psychometric batteries feed Stage 1 and Stage 3:
+
+| Battery | Items | Scales | Provenance | Status |
+|---|---|---|---|---|
+| RIASEC interests | 30 | 6 | Written for this project, Holland's model | Verified |
+| "OFFPP" personality | 46 | 16 | **IPIP items, 16PF primary factor names** | Verified (F7) |
+| "MPQ-40" adaptability | 40 | 5 | **Open question** — see F7 | Needs review |
+
+Being able to say this clearly — including the parts that are weak — is the single most
+valuable thing in a defence. An examiner who finds an overstatement will discount everything
+else; one who finds the limitations already documented will trust the rest.
+
+---
+
+## Part 2 — Findings log
+
+### F1 · Interest matching discarded most of the data on both sides
+**Status: Verified → fixed 30 Nov 2026**
+
+The interest term in Stage 1 read only:
+
+- the **order** of the student's six RIASEC scores, not their magnitudes, and
+- the **first letter** of the programme's three-letter Holland code.
+
+Consequences, measured on the 94-programme catalogue:
+
+| | Distinct interest values | Largest tied group | Range |
+|---|---|---|---|
+| Before | 5 | **39 programmes** | 16.7 – 83.3 |
+| After | 15 | 34 programmes | 11.0 – 98.8 |
+
+A student scoring `I=95, R=50` was treated identically to one scoring `I=52, R=50`. Thirty-nine
+programmes received an identical interest score, so their relative order was decided purely by
+academic and financial factors.
+
+**Fix applied.** Both sides are now compared as full six-element profiles. The programme's
+three-letter code is expanded with decaying weights (1.00 / 0.60 / 0.30) so that `IRC`, `ISC`
+and `IRS` are three different vectors rather than one "I" bucket. Both vectors are centred on
+their own mean before comparison, and congruence is the cosine between them.
+
+Two design properties worth defending:
+
+1. **Centring removes profile elevation.** A respondent who marks everything high is showing
+   response style, not six strong interests. Centring leaves only differentiation — the part
+   that carries interest information. This also neutralises the acquiescence inflation that F8
+   identifies in the RIASEC items.
+2. **Low differentiation is attenuated toward neutral.** Cosine ignores how pronounced a
+   profile is, so a nearly flat profile of the right shape would otherwise score as high as a
+   strongly differentiated one. A flat test profile (SD 1.3) now returns 48.8–53.0 across every
+   programme code — the engine declines to assert a match it cannot support.
+
+**Caveat (see F6):** the attenuation constant `DIFFERENTIATION_REF = 15.0` was chosen by
+judgement, not from data. It is an assumption awaiting empirical calibration.
+
+**Remaining ceiling.** Thirty-four programmes share the code `IRC`. No congruence formula can
+separate them, because the programme-side information ends there. Breaking that tie requires
+either richer programme attributes (Programme DNA) or the other two batteries doing their
+proper jobs (F2).
+
+---
+
+### F2 · The MPQ battery cannot change any ranking
+**Status: Verified → not yet fixed**
+
+In Stage 3, `cultural_fit` is computed as the mean of the five MPQ scales. The expression does
+not reference the programme at all. A constant added to every programme's score shifts all
+scores together and changes no ordering whatsoever.
+
+`W_CULTURAL_FIT = 0.15` within Stage 3, and `W_S3 = 0.42`, so the MPQ nominally controls
+**6.3 % of the total score and actually controls none of it.** Students answer 40 items that
+cannot affect which programmes they are shown.
+
+**Diagnosis.** This is a category error rather than a coding slip. Cultural adaptability does
+not describe a programme; it describes a *destination*. Asking it to match "Aerospace
+Engineering" has no referent. Asking it to match "living in Milan, studying in Italian" does.
+
+**Planned fix.** Move the MPQ to Stage 4 (city) and Stage 5 (country), where the programme
+record already carries real anchors: `country` (12 distinct), `city_urban`, `city_small`,
+`city_warm_climate`, `city_safety_score`, `language`, `min_language_cefr`.
+
+**Calibration discipline agreed:** the fix should keep the MPQ's *total* influence comparable
+to the 6.3 % it nominally had (roughly 0.13 × 0.25 + 0.20 × 0.20 ≈ 7.3 %). Fixing a broken
+mechanism and recalibrating the weights are two different decisions and must not be made in one
+undocumented step.
+
+---
+
+### F3 · More than half the items answered cannot move a ranking
+**Status: Verified**
+
+| Battery | Items | Scales | Fields reaching the engine | Moves a ranking? |
+|---|---|---|---|---|
+| RIASEC | 30 | 6 | 6 | Yes (since F1) |
+| OFFPP | 46 | 16 | **5** | Partly — 3 carry real weight |
+| MPQ-40 | 40 | 5 | 5 | **No** (F2) |
+
+Eleven of the sixteen OFFPP scales have no corresponding field in `StudentVectorInput`:
+Reasoning, Dominance, Liveliness, Sensitivity, Vigilance, Abstractedness, Privateness,
+Apprehension, SelfReliance, Perfectionism, Tension. `scoring.py` computes them and the database
+stores them; the engine never sees them. That is 22 items.
+
+**22 orphaned OFFPP items + 40 MPQ items = 62 of 116 items with no effect on any ranking.**
+
+To the project's credit, `scoring.py`'s docstring already documents these as deprecated and
+explains that the data is preserved deliberately for future use. The problem is not concealment;
+it is that students are asked to complete them now.
+
+**Implication for respondent burden.** A 116-item battery taking 20–25 minutes, of which more
+than half cannot influence the output, is difficult to justify to a 17-year-old. Either the
+items are wired up or the battery is shortened. Both are defensible; the current state is not.
+
+---
+
+### F4 · The explanation layer never mentions personality
+**Status: Verified**
+
+The rationale builder in `matching.py` (roughly lines 850–1250) contains no reference to
+`conscientiousness`, `openness`, `extraversion` or `agreeableness`. Its only personality
+reference recomputes the same inert `cultural_fit` average from F2.
+
+This is independent of F1–F3. Even with the scoring entirely correct, the text the student reads
+would not change. **Scoring and explanation fail separately and must be fixed separately.**
+
+---
+
+### F5 · The parent report fires only on low scores, so healthy profiles get one generic paragraph
+**Status: Verified**
+
+`report.py::_dialogue_guide` emits a suggestion only when a score falls **below** a threshold:
+`flexibility < 45`, `social_initiative < 45`, `cultural_empathy < 50`,
+`emotional_stability < 45`, `transition_safety < 50`. If none fires, the function falls through
+to a single fixed paragraph beginning *"…profili yurt dışı eğitime güçlü bir hazırlık potansiyeli
+göstermektedir."*
+
+So every student without a low score receives identical text. There is no branch for a high
+score: a student with cultural empathy at the top of the range is told nothing about it. The
+function's docstring describes a "strengths-based" framework; the triggering logic is purely
+deficit-based.
+
+**This is the directly observed symptom** that prompted the investigation — the reason feedback
+looked the same for everyone.
+
+**Important reframe:** F5 is not an independent design flaw. It is a *symptom of F6*. The
+thresholds are not poorly reasoned; they are un-normed. `flexibility < 45` means "averaged below
+2.8 on a 1–5 scale", and we have no idea how unusual that is. If real responses cluster above it,
+the branches almost never fire — which is exactly what is observed.
+
+**A checked suspicion that proved wrong:** the dict is keyed `emotional_stability` and sourced
+from `ps.emotional_stability` (the OFFPP Big Five scale), while the MPQ has its own
+`emotional_stability_mpq`. This looked like a key mismatch. It is not — the dict is built
+correctly and the code comments explain the choice. Recorded here because a defence should show
+which suspicions were tested and dropped, not only those that were confirmed.
+
+---
+
+### F6 · There are no norms. Scores are raw, not norm-referenced
+**Status: Verified**
+
+This is the most consequential finding in this file.
+
+`scoring.py::normalize()` rescales a raw Likert sum to the scale's own possible range:
+
+```python
+min_possible = n_items * likert_min
+max_possible = n_items * likert_max
+return ((raw_sum - min_possible) / (max_possible - min_possible)) * 100
+```
+
+So `50` means "answered 3 on average" — the Likert midpoint. `100` means "answered 5 to
+everything". There is **no reference group anywhere**: no percentiles, no standard scores, no
+comparison sample. We computed scores and never established how to interpret them.
+
+Four consequences, all following directly:
+
+1. **"50 = average" is unfounded.** 50 is the midpoint of the response scale, not a population
+   mean. On positively worded personality items respondents typically score above the midpoint,
+   so a genuinely average student may appear above average.
+2. **Graceful degradation is not neutral.** Missing data defaults to 50, and the code describes
+   this as "never penalised". If the typical respondent actually scores near 70, then 50 is
+   *materially below typical*, and the stated principle is violated — not by intent, but by the
+   absence of norms. (F1's centring protects the RIASEC term specifically, because elevation
+   cancels; the OFFPP personality term uses absolute levels and remains exposed.)
+3. **The thresholds in F5 are arbitrary**, and probably rarely crossed. See F5.
+4. **Some scales cannot be assessed for reliability at all.** SelfReliance, Perfectionism and
+   Tension have **one item each**; Sensitivity, Vigilance, Abstractedness, Privateness and
+   Apprehension have two. Internal consistency is not estimable for a one-item scale. These are
+   marked deprecated, but they are still scored and stored as though they were measurements.
+
+**No reliability or validity evidence exists for any of the three batteries as used here:** no
+alpha, no test–retest, no factor analysis, no criterion study.
+
+**Why this matters beyond methodology.** The system gives consequential guidance to **minors**
+on the basis of unvalidated instruments with no norms. For the EU AI Act documentation and the
+GDPR assessment this is the largest single exposure, and it should be stated in those documents
+rather than discovered by a reader.
+
+**What can be done without a norming study** — in order of cost:
+
+| Level | Action | Cost |
+|---|---|---|
+| **Now** | **Ipsative interpretation only.** Rank the student's scales against each other. "Your three most pronounced orientations are X, Y, Z" is defensible with no norms. "Your cultural empathy is high" is not — high relative to whom? | Zero |
+| **From the pilot** | Provisional within-sample norms: compute means and SDs from pilot responses, express scores as percentiles *within that sample*, and label them explicitly as provisional and sample-specific. Thresholds become empirical rather than invented. | Already happening |
+| **Later** | A norming sample with demographics; α/ω per scale; then a criterion study — does predicted fit relate to satisfaction or persistence? | Separate study |
+
+**The instrument for level two is already in place.** `prediction_log.py` records the
+`riasec` / `offpp` / `mpq` dictionaries on every match run. The norming dataset begins
+accumulating the moment the pilot starts. This needs to be owned as a deliberate measurement
+activity rather than left as a by-product.
+
+**A convergence worth noting:** moving to ipsative interpretation is simultaneously the honest
+response to F6 *and* the fix for F5. Threshold logic produces a generic paragraph when no
+threshold is crossed; within-person ranking always yields a specific result, because every
+student has a most-pronounced scale. One change addresses both, and it requires no new data.
+
+---
+
+### F7 · Item provenance — one battery resolved, one open
+**Status: OFFPP Verified · MPQ Needs review**
+
+**OFFPP = IPIP.** `offpp_items.json` and `ipip_items.json` contain the same items (identical
+id, scale, keying and text). The sixteen scale names are the complete list of 16PF primary
+factors. Items such as *"Kolayca arkadaş edinirim"* and *"Tanınması zor biriyim"* are Turkish
+renderings of known IPIP items.
+
+This is good news on two counts: the **IPIP is in the public domain**, so there is no licensing
+exposure, and IPIP scale documentation provides published reliability figures we may cite as
+benchmarks. Note one inconsistency to tidy: the schema docstring says "OFFPP-37 (37 items)"
+while `offpp_items.json` holds 46 and `ipip_items.json` holds 37.
+
+**MPQ — unresolved and needs an answer.** The structure matches the published MPQ Short Form
+exactly: five scales (Cultural Empathy, Social Initiative, Open-mindedness, Emotional Stability,
+Flexibility) × 8 items = 40. The content is clearly in the MPQ tradition.
+
+The Multicultural Personality Questionnaire is **copyrighted and commercially distributed**. Two
+questions follow, and only Elif can answer them:
+
+1. Were these items translated or adapted from the published MPQ/MPQ-SF, or written from
+   scratch?
+2. If derived from the published instrument, is there a licence covering this use?
+
+The answer determines both the legal position for a commercial product and which published
+evidence may legitimately be cited. **Do not cite MPQ validation literature as support until
+this is settled.**
+
+---
+
+### F8 · Item keying is unbalanced, and differently so per battery
+**Status: Verified**
+
+| Battery | Reverse-keyed | Note |
+|---|---|---|
+| RIASEC | **0 %** — 0 of 30 | Every item positively worded |
+| OFFPP | 30 %, uneven | `OpennessToChange` is 5/0; `EmotionalStability` is 2/2 |
+| MPQ-40 | **40 %, balanced** | e.g. CE 5/3, ES 4/4 — the best constructed of the three |
+
+Three implications:
+
+1. **RIASEC's lack of reverse items is conventional, not a defect.** Established interest
+   inventories use unidirectional like/dislike formats, and the standard remedy for the
+   resulting elevation is to ipsatise the profile — which is what F1 now does. The absolute
+   RIASEC scores displayed anywhere in the product, however, remain inflated and must never be
+   interpreted as "high" or "low".
+2. **The best-constructed battery is the inert one.** The MPQ is the most carefully balanced of
+   the three and currently has zero effect (F2). Fixing F2 is therefore where the most
+   measurement quality is recovered.
+3. **Stage 1's personality weights do not mean what they appear to.**
+   `personality = conscientiousness × 0.50 + emotional_stability × 0.30 + openness × 0.20`
+   sums three scales with different keying balance (4/1, 2/2, 5/0). A single-direction scale is
+   inflated relative to a balanced one, so openness contributes more than its nominal 0.20.
+   **Nominal weights ≠ effective weights.** Any recalibration must account for this.
+
+---
+
+### F9 · Candidate replacement for the MPQ: the Intercultural Sensitivity Scale
+**Status: Verified (evidence reviewed) · decision pending**
+
+Proposed in response to F7's licensing problem: replace the MPQ with the **Intercultural
+Sensitivity Scale** (Chen & Starosta, 2000) — 24 items, 5-point Likert, freely usable in
+academic work with citation.
+
+**Evidence in favour**
+
+- Total-scale reliability α = **.86 to .88** (Chen & Starosta, 2000; N = 414 college students)
+- Five factors from exploratory analysis, explaining 37.3 % of variance
+- German cross-cultural confirmation (Fritz et al., 2002): χ²/df = 1.96, GFI = .92, AGFI = .90,
+  RMSEA = .05
+- No licensing barrier — resolves F7 cleanly
+
+**Evidence against using the five subscales**
+
+The five-factor structure does **not** replicate dependably:
+
+| Study | Outcome |
+|---|---|
+| Fritz et al. (2002), Germany | Basic structure confirmed, **but** Attentiveness reliability low and discriminant validity of Enjoyment vs Attentiveness questioned |
+| Fritz et al. (2005) | Structure reportedly not replicated |
+| Taiwan | Five-factor model did not fit; a **four-factor, 13-item** revision proposed, with Engagement and Attentiveness merging (α = .80) |
+| Taman (2010), Malaysia · Tsereteli (2011), Georgia | Inadequate model fit |
+
+The two weakest subscales — Attentiveness (3 items) and Enjoyment (3 items) — are precisely the
+ones a mapping onto MPQ Cultural Empathy and Social Initiative would depend on.
+
+**Recommendation: adopt the ISS, use the total score only.** The reliability evidence lives in
+the total; the subscale structure does not travel across cultures. One well-measured score is
+worth more than five poorly measured dimensions, and it is sufficient for the destination-fit
+design in F2 — a single adaptation-capacity score matched against a destination's adjustment
+demand.
+
+**Do not claim equivalence with MPQ dimensions.** Conceptual correspondence is not empirical
+equivalence; establishing it would require a correlation study. Note also that the ISS has no
+counterpart for MPQ Flexibility, and none for our `transition_safety` field. Both should be
+retired rather than retained without validation.
+
+#### A correction worth recording: EİKDÖ is not a Turkish ISS
+
+The Turkish adolescent instrument (Kılınç, E., 2024, *Bayburt Eğitim Fakültesi Dergisi*, 19(41),
+1508–1526, DOI 10.35675/befdergi.1320503) was initially taken to be a Turkish validation of the
+ISS. It is not — it is a **separately developed scale**.
+
+| | ISS (Chen & Starosta) | EİKDÖ (Kılınç, 2024) |
+|---|---|---|
+| Items | 24 | **14** |
+| Subscales | 5 (contested) | **2** — Kültüre Açıklık (9 items, 9–45), Saygı (5 items, 5–25) |
+| Sample | 414 college students | 1094 **middle-school** students (675 EFA / 445 CFA / 73 retest) |
+| α | .86–.88 total | .77 total · .78 and .75 subscales |
+| Test–retest | — | **.84** total over 28 days (.90 / .87 subscales) |
+| CFA fit | χ²/df 1.96, RMSEA .05 | χ²/df 2.17, RMSEA .05, GFI .95, AGFI .93, CFI .96, SRMR .04 |
+| Means (SD) | — | Açıklık **32.13 (7.20)** · Saygı **16.84 (5.26)** |
+| Reverse-keyed | 10 of 24 | items 2, 4, 6, 8, 9 |
+
+Two consequences:
+
+1. **EİKDÖ cannot serve as the Turkish validation of the ISS**, and its norms are from
+   middle-school students (roughly ages 10–14). Unioptt's users are 16–18. Intercultural
+   sensitivity is a developing construct, so these means do not transfer.
+2. **It independently confirms F6.** The author — after a 1094-participant validation — states
+   explicitly that the scale has **no cut score**: *"Ölçek puanları için bir kesme puan olmayıp,
+   ölçekte alınan puanlar arttıkça bireyin kültürlerarası duyarlılık düzeyinin arttığı… kabul
+   edilmektedir"* (p. 472). If a properly validated Turkish instrument declines to publish
+   thresholds, the invented thresholds in `report.py` cannot be defended. This is strong external
+   support for moving to ipsative interpretation (D6).
+
+**Costs to weigh before deciding**
+
+- The ISS items are in English. A Turkish translation requires its own validation. The pilot can
+  deliver a preliminary step: with roughly 50–100 respondents, **Cronbach's α is computable on our
+  own sample.** Not a full validation, but it answers "is our translation internally consistent?"
+  and is a defensible thing to show.
+- Switching mid-pilot orphans the MPQ-40 responses already collected. A decision is needed on
+  whether to migrate, discard, or run both briefly in parallel.
+- Item burden falls from 40 to 24, which helps F3.
+
+#### F9a · Decision: proceed with EİKDÖ, not the ISS
+
+**Status: decided 30 Nov 2026 · one risk to test in the pilot**
+
+Rationale — and note that it is *not* "because it gives us norms", which it does not for our age
+group:
+
+- Developed in Turkish, so no translation-validity problem to solve
+- 14 items rather than 40, which materially reduces the burden identified in F3
+- Published test–retest reliability (.84 over 28 days); the ISS has none
+- A validated structure against which our own data can be tested
+- Freely usable with citation
+
+The published means (Açıklık 32.13, Saygı 16.84) are from middle-school students and **must not
+be used as our reference point**. The pilot can produce norms for our own age group, which is
+preferable to borrowing anyone's.
+
+**Item review for a 16–18 outbound population.** Of the fourteen items, only **item 24**
+("Farklı kültüre özgü *çocuk oyunlarını* öğrenmek isterim") reads as written for a younger
+respondent. Decision: retain it unchanged and note the limitation. Altering an item means the
+instrument is no longer the validated one; removing it must be reported as a deviation.
+
+**The material risk: a floor effect on the Saygı subscale.**
+
+All five Saygı items are negatively worded and blunt — e.g. *"Farklı kültürden insanların
+varlığından rahatsız olurum."* Our respondents have **already chosen to study abroad**. A
+self-selected outbound sample is close to the worst possible population for these items:
+near-universal strong disagreement is expected, which means little or no variance.
+
+A scale with no variance cannot differentiate anyone. This would reproduce F2's failure mode
+(a constant that cannot change any ranking) by a different route.
+
+**Test:** compute the SD per subscale on the first ~50 pilot responses, alongside α. If Saygı's
+SD is small, remove it from the matching computation.
+
+**But do not discard it — change its role.** A zero-variance scale is useless for *ranking* and
+valuable as an *exception detector*. If one student in two hundred endorses these items, that is
+something worth raising with that student and their parent directly. It belongs in a safeguarding
+or advisory channel, not in a score.
+
+#### F9b · The broader question this raises
+**Status: Open — requires Elif's judgement**
+
+The floor-effect problem is not specific to EİKDÖ. The ISS contains comparable items (*"I don't
+like to be with people from different cultures"*) and would suffer the same truncation.
+
+This suggests that **intercultural sensitivity may be the wrong construct for a self-selected
+outbound population.** The variance we need is not in *willingness to encounter other cultures* —
+near-universal among students who have already decided to go — but in *degree of preparedness*
+and in *specific adjustment capacities*: managing bureaucracy and money alone, tolerating
+homesickness, functioning in a second language, building a network from nothing.
+
+Self-selection is arguably the central measurement problem for the whole assessment layer, and it
+has not yet been addressed anywhere in the design. It deserves its own analysis before further
+instruments are adopted.
+
+**Sources for F9**
+
+- [Chen & Starosta (2000) / Fritz, Möllenberg & Chen — full scale in Appendix A (ERIC)](https://files.eric.ed.gov/fulltext/ED456491.pdf)
+- [The Development and Validation of the Intercultural Sensitivity Scale (URI DigitalCommons)](https://digitalcommons.uri.edu/cgi/viewcontent.cgi?article=1019&context=com_facpubs)
+- [Examining Chen and Starosta's Model of Intercultural Sensitivity in the Taiwanese Cultural Context](https://www.mecs-press.org/ijmecs/ijmecs-v7-n6/IJMECS-V7-N6-1.pdf)
+- [Kılınç, E. (2024). Ergenler için kültürlerarası duyarlılık ölçeği geliştirme (DergiPark)](https://dergipark.org.tr/tr/download/article-file/3235053)
+
+---
+
+### F10 · The Culture Map engine classified minors as adaptation risks on un-normed scores
+**Status: Verified → fixed 30 Nov 2026**
+
+Found while scoping the MPQ removal. `culture_map.py` is a user-visible feature: an Erin
+Meyer–based card shown in the report for each destination country. It took four psychometric
+scores and did two things with them.
+
+**1 · It printed raw scores back to the student with normative labels.**
+
+```python
+f"Duygusal Denge skorunuz {emotional_stability:.0f}/100 ile düşük seviyededir. "
+"Bu tür doğrudan eleştiriler altında kaygı ve içe kapanma yaşama riskiniz "
+"orta–yüksek seviyededir."
+```
+
+Given F6, "düşük" meant only *below the midpoint of the response scale* — not below any
+population. A 17-year-old was shown a number out of 100, told it was low, and told their risk of
+anxiety and withdrawal was medium-to-high. The same text appeared in the parent report.
+
+**2 · It produced an overall risk classification.** Three scores were summed into a
+`risk_score` and the student was placed in `"Yüksek Uyum Riski"`, `"Orta"` or `"Düşük"`, rendered
+as a colour-coded badge.
+
+This is the most serious single finding in this log. A **risk classification of a minor**,
+derived from **unvalidated instruments with no norms**, displayed to the minor and their parent.
+It should be named explicitly in the EU AI Act and GDPR documentation.
+
+**Fix applied.** The scores were removed from the function entirely. What remains describes the
+*destination*: how far a country's academic conventions sit from the Turkish norms students
+arrive with. It is identical for every student viewing the same country and makes no claim about
+anyone's ability to cope.
+
+Two points worth keeping for the defence:
+
+- **The feature did not need the personalisation.** Two of the three advice branches never used
+  a score and were already good. The country content was always the valuable part; the scores
+  only gated which paragraph appeared. Removing them made the feature more honest without making
+  it less useful.
+- **The same pattern exists elsewhere, with a battery we are keeping.** `conscientiousness`
+  (OFFPP) gated the scheduling advice by the same `< 50` rule. The problem is the pattern —
+  display a raw score, attach a normative label — not the MPQ specifically. It must be removed
+  everywhere, which is the work in D6.
+
+**A self-caught overclaim, recorded as a worked example.** The replacement label initially read
+`"Türkiye'ye görece yakın"` for the lowest band. Testing showed Japan and Singapore landing
+there: correct on the three dimensions measured (both share Turkey's indirect communication and
+hierarchical relations) but badly misleading as a statement about overall cultural distance, which
+these three dimensions do not measure. The label now names the dimensions explicitly:
+*"İletişim ve zaman kültürü Türkiye'ye görece yakın"*. The heuristic's reference point — that
+Turkish academic culture tends toward indirect communication, hierarchical relations and flexible
+scheduling — is marked **Inferred** in the code, not Verified.
+
+---
+
+## Part 3 — What the literature does and does not license us to claim
+
+Published research can be used here, but only for specific purposes. The distinction matters
+because it is easy to imply more support than exists.
+
+### What published work can legitimately provide
+
+- **Construct definitions** — what "cultural empathy" or "openness to change" means
+- **Expected factor structure** — a target for confirmatory analysis of our own data
+- **Reliability benchmarks** — what α counts as adequate; and the fact that one- and two-item
+  scales cannot be assessed at all
+- **Effect-size expectations** — how strongly these constructs relate to outcomes *at best*,
+  which sets an honest ceiling on what the product may promise
+- **Sanity checks** — if our sample's mean diverges sharply from published means, that tells us
+  something about our items or our sample
+
+### What it cannot provide
+
+**Norms for our instruments.** Norms belong to a specific instrument with specific items and a
+specific scoring procedure, obtained from a specific population. Our RIASEC inventory is our
+own; our OFFPP is IPIP items in Turkish translation; our MPQ's provenance is unresolved (F7).
+Borrowing another instrument's norms would be a measurement error, not a shortcut. A Turkish
+translation additionally requires its own validation before any cross-language comparison.
+
+### The effect-size ceiling, and why it validates the two-list design
+
+Meta-analyses of Holland interest congruence and academic satisfaction report mean correlations
+of roughly **r = .10 to .21**, and an updated replication across 27 studies found the
+relationship **not statistically significant**. Congruence with grades and persistence may be
+somewhat stronger, but we do not yet have a dependable figure from a dedicated meta-analysis.
+
+Two conclusions follow, and both should appear in the defence:
+
+1. **The product must not promise satisfaction.** At r ≈ .15, "you will be happier here" is not
+   supportable. "This matches the interests you reported" is a descriptive claim and is
+   supportable. The copy must stay on the descriptive side.
+2. **The evidence justifies the architecture.** With an effect this small, allowing the
+   assessment to move a programme dozens of places up the primary ranking would be
+   disproportionate. Presenting it as a separate, clearly labelled secondary list is
+   proportionate to the strength of the evidence. The "Academic / Fit" split is therefore not
+   merely a UX preference — it is the design the evidence supports.
+
+### Sources consulted
+
+- [Person–Environment Congruence and Holland's Theory: A Review and Reconsideration](https://www.researchgate.net/publication/247335094_Person-Environment_Congruence_and_Holland%27s_Theory_A_Review_and_Reconsideration)
+- [Updated Meta-Analysis on the Relationship Between Congruence and Satisfaction](https://www.researchgate.net/publication/247728938_Updated_Meta-Analysis_on_the_Relationship_Between_Congruence_and_Satisfaction)
+- [Impact of Interest Congruence on Study Outcomes](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8931396/)
+- [Influence of Person-Vocation Fit on Satisfaction and Persistence in Vocational Training Programs](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8882963/)
+- [The Development, Evolution, and Status of Holland's Theory of Vocational Personalities (Nauta, 2010)](https://openbooks.library.baylor.edu/app/uploads/sites/23/2020/09/Nauta-2010.pdf)
+- [Multicultural Personality Questionnaire: development of a short form](https://research.vu.nl/en/publications/multicultural-personality-questionnaire-development-of-a-short-fo/)
+- [Validation of the Multicultural Personality Questionnaire](https://research.vu.nl/en/publications/validation-of-the-multicultural-personality-questionnaire-in-the-/)
+- [Cross-cultural generalizability and validity of the MPQ](https://research.vu.nl/en/publications/the-cross-cultural-generalizability-and-validity-of-the-multicult/)
+
+**Caution on the figures above:** these were obtained through search summaries, not from the
+primary articles. Before quoting any number in the defence, verify it against the original
+paper. An examiner may well ask for the source, and a second-hand figure is a weak position.
+
+---
+
+## Part 4 — Decision log
+
+| # | Decision | Reasoning | Date |
+|---|---|---|---|
+| D1 | Build the two-section report (10 academic + 5 fit) | Divergence test showed the lists genuinely differ (mean top-10 overlap 6.0/10) | 30 Nov |
+| D2 | Fix the mechanism rather than rename the section | Renaming to match a weak mechanism settles a measurement problem with vocabulary | 30 Nov |
+| D3 | Treat "Fit" as three matches against three objects, not one score | RIASEC → field, OFFPP → study environment, MPQ → destination. Only RIASEC can legitimately match a programme | 30 Nov |
+| D4 | Defer naming the fit section until the mechanism works | A name fixes a claim; the claim should not precede the evidence | 30 Nov |
+| D5 | Keep total weight influence constant when fixing F2 | Repairing a mechanism and recalibrating weights are separate decisions | 30 Nov |
+| D6 | Prioritise ipsative interpretation over further scoring work | It fixes F5 and F6 together, costs nothing, and is what test users can actually see | 30 Nov |
+
+---
+
+## Part 5 — Open questions
+
+Questions only Elif can answer, or that require a decision before work can proceed.
+
+1. **MPQ provenance (F7).** Translated from the published MPQ-SF, or written from scratch? Is
+   there a licence? Blocks any citation of MPQ validation literature.
+2. **Respondent burden (F3).** Wire up the orphaned items, or shorten the battery? A 25-minute
+   instrument of which half is inert is hard to defend to a 17-year-old.
+3. **`DIFFERENTIATION_REF = 15.0` (F1).** Calibrate from pilot data once n is sufficient. What n
+   is sufficient?
+4. **Does `city_of_residence` earn its place?** Raised as possibly redundant given that the
+   school is already asked. Not yet tested — `sensitivity.py` can answer it.
+5. **Talent data (SPORT / ART / SCIENCE).** Collected for scholarship matching. Is that path
+   built, and does it affect anything today?
+
+---
+
+## Part 6 — Verification scripts
+
+Each script answers one question. A finding above should name the script that proves it.
+
+| Script | Question it answers |
+|---|---|
+| `backend/scripts/personas.py` | Six synthetic students with item-level answers, for manual and automated testing |
+| `backend/scripts/sensitivity.py` | Does each collected input change the output? Varies one input at a time and reports score delta, ranking change, rationale change, eligibility change |
+| `backend/scripts/two_lists.py` | Do the academic and fit lists diverge? Runs each persona twice — once with assessments neutralised — and measures top-10 overlap, score band and climb |
+| `backend/scripts/check_country_rules.py` | Is `country_rules.json` complete, free of unearned "Verified" claims, and consistent with the engine's hardcoded rules? |
+
+**Methodological note on `two_lists.py`.** The first reading of its output appeared to show a
+constant score gain per persona, which would have suggested the assessment was still categorical.
+That inference was wrong: the script reports the *top five climbers*, which are by construction
+clustered at the maximum possible gain. Ceiling clustering and categorical scoring look identical
+in that output. Distinguishing them required a separate measurement — counting distinct interest
+values across the whole catalogue (F1). Worth recording as a reminder that a diagnostic can be
+misread, and that the fix is usually a second, differently shaped measurement.
+
+---
+
+## Part 7 — Before this is used in the defence
+
+- **Rewrite this document in your own words.** It was drafted collaboratively and the bootcamp
+  requires your own writing. The findings, numbers and scripts are yours — the prose is a draft.
+- **Verify every literature figure** against the primary source (see the caution in Part 3).
+- **Resolve F7** before citing any MPQ research.
+- **Carry F6 into the EU AI Act and GDPR documents.** It belongs there explicitly, not only here.
+- **Keep the order of the narrative.** It is stronger than the findings alone: a feature was
+  proposed → a test was designed to see whether it was worth building → divergence was confirmed
+  → the mechanism was examined and found weaker than the claim → the mechanism was fixed first,
+  and the naming deferred. The expected story from a bootcamp project is "I built it and it
+  works". This is a different and better one.
