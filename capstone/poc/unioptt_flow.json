@@ -1,0 +1,382 @@
+{
+  "name": "Unioptt Programme Research — wrapper",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Unioptt — Programme Due Diligence Report",
+        "formDescription": "Pick a programme. The agent researches the official pages, checks every fact and sends the report summary to Telegram (2–3 minutes).",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Programme",
+              "fieldType": "dropdown",
+              "fieldName": "programme_key",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "groningen"
+                  },
+                  {
+                    "option": "tum"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Research started. The report summary will arrive on Telegram in 2–3 minutes."
+            }
+          }
+        }
+      },
+      "id": "320cdaed-e31b-46bd-94d6-3a866111dfe6",
+      "name": "Request a report",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        112,
+        304
+      ],
+      "webhookId": "be836312-87a7-4673-aa05-424f6413384d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://kindness-overprice-alias.ngrok-free.dev/research",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "ngrok-skip-browser-warning",
+              "value": "true"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ programme_key: $json.programme_key }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 300000
+        }
+      },
+      "id": "8411c52b-2b21-456b-a957-4e5cec533134",
+      "name": "Run research agent (API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        304,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "status-200",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "has-programme",
+              "leftValue": "={{ $json.body.programme }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "d63b695e-9653-4cce-b788-7d4302922b38",
+      "name": "Report OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        512,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "1488716269",
+        "text": "=📋 <b>{{ $json.body.programme }}</b> · intake {{ $json.body.intake }}\n\n✅ Verified: {{ $json.body.verified }} / {{ $json.body.total_facts }}\n⚠️ Needs Review: {{ $json.body.needs_review }}\n🔹 Inferred: {{ $json.body.inferred }}\n❓ Unknown: {{ $json.body.unknown }}\n\n💶 Total per year: €{{ $json.body.total_eur_per_year }} ≈ ₺{{ $json.body.total_try_per_year }}\n❌ Main gaps: {{ $json.body.main_gaps.join(\", \") || \"none\" }}\n\n{{ $json.body.gaps.join(\"\\n\") }}\n\nFull report with sources: reports/ folder of the project.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "7c4eab2d-af47-41b1-ae41-c46a3beedfac",
+      "name": "Send report summary (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        304
+      ],
+      "webhookId": "eb2696da-3894-4dd8-9c7a-f311a34a6df0",
+      "credentials": {
+        "telegramApi": {
+          "id": "uNsQn6YxkAjgBqFj",
+          "name": "Telegram – UniopttBot – Elif"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appVzEjHAFbSQ6jL3",
+          "cachedResultName": "Unioptt Enquiries"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblXwidbdVwZWhTmc",
+          "cachedResultName": "Runs"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Programme": "={{ $('Run research agent (API)').item.json.body.programme }}",
+            "Verified": "={{ $('Run research agent (API)').item.json.body.verified }}",
+            "NeedsReview": "={{ $('Run research agent (API)').item.json.body.needs_review }}",
+            "Unknown": "={{ $('Run research agent (API)').item.json.body.unknown }}",
+            "MainGaps": "={{ $('Run research agent (API)').item.json.body.main_gaps.join(', ') }}",
+            "TotalEUR": "={{ $('Run research agent (API)').item.json.body.total_eur_per_year }}",
+            "RunDate": "={{ $now.toISO() }}",
+            "Status": "success"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Programme",
+              "displayName": "Programme",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Verified",
+              "displayName": "Verified",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "NeedsReview",
+              "displayName": "NeedsReview",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Unknown",
+              "displayName": "Unknown",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "MainGaps",
+              "displayName": "MainGaps",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "TotalEUR",
+              "displayName": "TotalEUR",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "RunDate",
+              "displayName": "RunDate",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "4cfa1208-7e68-4da3-9889-722fc5b598e9",
+      "name": "Log run (Airtable)",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        304
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "L5Tcf641g97ZvRw0",
+          "name": "Airtable – n8n-lab – Elif"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1488716269",
+        "text": "=⚠️ The research agent failed (HTTP {{ $json.statusCode }}). {{ $json.headers && $json.headers[\"ngrok-error-code\"] ? \"The tunnel is offline: start uvicorn and ngrok on the laptop.\" : ($json.body.detail || \"\") }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ee298a72-7214-44bd-84bd-72acc2c598d5",
+      "name": "Alert: agent failed (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        464
+      ],
+      "webhookId": "49bfdfec-59c8-41bd-99d2-243e46ef7273",
+      "credentials": {
+        "telegramApi": {
+          "id": "uNsQn6YxkAjgBqFj",
+          "name": "Telegram – UniopttBot – Elif"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Request a report": {
+      "main": [
+        [
+          {
+            "node": "Run research agent (API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run research agent (API)": {
+      "main": [
+        [
+          {
+            "node": "Report OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report OK?": {
+      "main": [
+        [
+          {
+            "node": "Send report summary (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alert: agent failed (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send report summary (Telegram)": {
+      "main": [
+        [
+          {
+            "node": "Log run (Airtable)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "05676fb0-169b-41bf-8dd2-c658e369bd77",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "instanceId": "49b42c0051ee1c04693c425c4d57eeb1072531f55d1515f0d9aeb5a5977f030a"
+  },
+  "id": "H0aWczsYTg5PRCSn",
+  "tags": []
+}

@@ -1,0 +1,19 @@
+country,iso3,in_unioptt_catalogue,programmes_listed,graduate_unemployment_pct,gdp_per_capita_usd,avg_tuition_intl_usd,avg_quality_score,pct_taught_in_english,avg_city_safety,avg_city_climate
+Australia,AUS,Yes,4,2.372,65058,45000.0,89.5,100,82.5,75.5
+Austria,AUT,No,0,3.6,56580,,,,,
+Canada,CAN,Yes,11,4.236,54848,33910.9,68.6,100,70.1,55.6
+Denmark,DNK,Yes,1,3.855,68044,16000.0,72,100,88,55
+France,FRA,Yes,4,4.956,44700,8692.5,77,25,72.8,67.2
+Germany,DEU,Yes,21,2.004,54777,71.4,75.1,5,81.9,59.8
+Hong Kong,,Yes,2,,,22000.0,92,100,82,78
+Ireland,IRL,Yes,4,2.855,106819,19875.0,65.2,100,73.5,52.8
+Italy,ITA,Yes,8,3.82,39280,4650.0,77,88,74.2,70.1
+Japan,,Yes,1,,,12000.0,72,100,95,72
+Netherlands,NLD,Yes,9,2.472,63516,14461.1,77.6,100,82.8,58.6
+Poland,POL,No,0,1.28,22145,,,,,
+Singapore,,Yes,2,,,17150.0,92,100,95,82
+Spain,ESP,No,0,7.287,33493,,,,,
+Sweden,SWE,No,0,3.906,54950,,,,,
+Turkiye,TUR,Yes,1,9.809,13375,15000.0,52,0,65,72
+United Kingdom,GBR,Yes,14,2.598,49920,28544.3,84.1,100,70.7,56.2
+United States,USA,Yes,12,2.373,82587,32289.5,60.3,100,67.7,59.8
