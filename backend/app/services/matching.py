@@ -26,6 +26,7 @@ Curriculum Routing (VL-KDDE Scaffold §5):
 """
 from __future__ import annotations
 import json
+import math
 from pathlib import Path
 from app.schemas.student import StudentVectorInput
 from app.schemas.matching import ProgramMatchResult, MatchResponse
@@ -213,29 +214,70 @@ def _stage1_career_match(
             personality += (agreeableness - 50.0) * 0.08
     personality = min(100.0, max(0.0, personality))
 
-    # ── Interest — RIASEC hexagonal distance ───────────────────────────────────
-    positions = {c: i for i, c in enumerate(RIASEC_ORDER)}
+    # ── Interest — RIASEC profile congruence ───────────────────────────────────
+    # Replaces the previous hexagon-distance method, which read only the FIRST
+    # letter of the programme's three-letter Holland code and only the ORDER of
+    # the student's six scores. Both losses were severe: 94 programmes collapsed
+    # into 5 interest classes (39 of them identical), and a student scoring
+    # I=95/R=50 was treated the same as one scoring I=52/R=50.
+    #
+    # The method here compares two full six-element profiles:
+    #
+    #   student   — the six RIASEC scores as measured
+    #   programme — the three-letter code expanded to six elements with
+    #               decaying weights (1.00 / 0.60 / 0.30), so IRC, ISC and IRS
+    #               are three different vectors rather than one "I" bucket
+    #
+    # Both vectors are CENTRED on their own mean before comparison. Centring
+    # removes profile elevation — a student who marks everything high is
+    # exhibiting response style, not six strong interests — and leaves only
+    # differentiation, which is the part that carries interest information.
+    # Congruence is then the cosine between the centred vectors, so it reflects
+    # the SHAPE of the profile and is continuous rather than categorical.
+    #
+    # Cosine ignores how pronounced a profile is, so a barely differentiated
+    # profile of the right shape would otherwise score as high as a strongly
+    # differentiated one. DIFFERENTIATION_REF attenuates the result toward
+    # neutral when the student's scores are flat: little differentiation means
+    # little interest information, and the engine should say so rather than
+    # assert a match it cannot support.
+    CODE_WEIGHTS = (1.00, 0.60, 0.30)   # first, second, third letter of the code
+    DIFFERENTIATION_REF = 15.0          # SD (0–100 scale) of a well-differentiated profile
 
-    def hex_dist(c1: str, c2: str) -> int:
-        p1, p2 = positions.get(c1, 0), positions.get(c2, 0)
-        return min(abs(p1 - p2), 6 - abs(p1 - p2))
+    def _centred(vec: list[float]) -> tuple[list[float], float]:
+        mean = sum(vec) / len(vec)
+        c = [v - mean for v in vec]
+        norm = math.sqrt(sum(v * v for v in c))
+        return c, norm
 
-    # Graceful degradation: when RIASEC is not completed, all scores default to 50.0.
-    # With all-50 scores, stable-sort produces top3 = [R, I, A] — the hexagonal distance
-    # to any given program code is then an artifact of alphabetical order, not real data.
-    # Fix: treat placeholder RIASEC as strictly neutral (50.0) to prevent false signal.
+    # Graceful degradation: when RIASEC is not completed, all scores default to
+    # 50.0. A flat profile centres to the zero vector, so congruence is
+    # mathematically undefined — the explicit guard below keeps that case at a
+    # strict neutral instead of relying on floating-point behaviour.
     riasec_sentinel = all(v == 50.0 for v in riasec_scores.values())
     riasec_done = getattr(student, "riasec_completed", False) and not riasec_sentinel
 
-    if not riasec_done:
-        interest = 50.0  # No completed RIASEC assessment → neutral, never inflated
-    elif program_code:
-        sorted_codes = sorted(RIASEC_ORDER, key=lambda c: riasec_scores.get(c, 0), reverse=True)
-        top3      = sorted_codes[:3]
-        avg_dist  = sum(w * hex_dist(sc, program_code[0]) for w, sc in zip([0.60, 0.30, 0.10], top3))
-        interest  = max(0.0, 100.0 - (avg_dist / 3.0) * 100.0)
+    if not riasec_done or not program_code:
+        # No assessment, or a programme carrying no Holland code → neutral.
+        interest = 50.0
     else:
-        interest = 50.0  # Program has no RIASEC code → neutral
+        s_vec = [float(riasec_scores.get(c, 50.0)) for c in RIASEC_ORDER]
+        p_vec = [0.0] * 6
+        for letter, weight in zip(program_code[:3], CODE_WEIGHTS):
+            if letter in RIASEC_ORDER:
+                p_vec[RIASEC_ORDER.index(letter)] = weight
+
+        s_c, s_norm = _centred(s_vec)
+        p_c, p_norm = _centred(p_vec)
+
+        if s_norm < 1e-6 or p_norm < 1e-6:
+            interest = 50.0     # flat student profile, or a degenerate code
+        else:
+            cosine = sum(a * b for a, b in zip(s_c, p_c)) / (s_norm * p_norm)
+            # s_norm / sqrt(6) is the student's SD across the six scales.
+            differentiation = min(1.0, (s_norm / math.sqrt(6)) / DIFFERENTIATION_REF)
+            interest = 50.0 + 50.0 * cosine * differentiation
+            interest = min(100.0, max(0.0, interest))
 
     # ── Skills — GPA + subject alignment ──────────────────────────────────────
     gpa = student.gpa_unweighted or 0.0
