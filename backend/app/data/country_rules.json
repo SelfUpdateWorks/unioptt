@@ -1,0 +1,1318 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "purpose": "Layer 1 of the requirements model: country-level and diploma-level rules that are identical for every university in a destination country. Kept as data rather than code so that adding a country is a data task, not a refactor.",
+    "scope": "Destination countries in scope: DE, NL. Others are listed with in_scope=false and may be populated later.",
+    "verification_warning": "EVERY recognition entry below is a DRAFT. Nothing here has been checked against an official register. No entry may be shown to a student as Verified until a human or the verification agent has confirmed it against the source_url. Recognition rules change and a wrong value here directly misleads a student.",
+    "replaces_in_code": [
+      "matching.py GERMAN_H_PLUS_CURRICULA",
+      "matching.py ANADOLU_CURRICULA / MESLEK_CURRICULA",
+      "matching.py SPERRKONTO_LIMITS",
+      "matching.py POST_STUDY_WORK",
+      "programs.json accepts_studienkolleg"
+    ],
+    "last_updated": "2026-11-29",
+    "structure_note": "Three layers. 'recognition' = what a DIPLOMA grants in a destination country. 'school_benefits' = what a SCHOOL confers beyond its diploma, via one of three mechanisms: EXEMPTION (French LabelFrancÉducation schools waive YKS and the language test, for France only), SECOND_DIPLOMA (Italian schools award a real Maturità; UAA optionally awards the IB), or SUPPLEMENTARY_QUALIFICATION (AP schools add exam results that help in some countries and not others). Benefits are destination-specific: Galatasaray's French exemptions are worth nothing in Germany."
+  },
+  "diploma_types": [
+    {
+      "code": "ANADOLU_LISESI",
+      "label_tr": "Anadolu / Fen / Sosyal Bilimler Lisesi",
+      "label_en": "Turkish general high school diploma",
+      "aliases": [
+        "STANDARD_YKS"
+      ],
+      "issuing_authority": "MEB",
+      "is_international": false
+    },
+    {
+      "code": "MESLEK_LISESI",
+      "label_tr": "Meslek / Teknik Anadolu Lisesi",
+      "label_en": "Turkish vocational high school diploma",
+      "aliases": [
+        "VOCATIONAL_YKS"
+      ],
+      "issuing_authority": "MEB",
+      "is_international": false
+    },
+    {
+      "code": "ABITUR_GERMAN",
+      "label_tr": "Alman Abitur",
+      "label_en": "German Abitur",
+      "aliases": [
+        "ABITUR"
+      ],
+      "issuing_authority": "KMK / German school abroad",
+      "is_international": true
+    },
+    {
+      "code": "AP_AMERICAN",
+      "label_tr": "Amerikan AP Programı",
+      "label_en": "Turkish MEB diploma plus AP examinations",
+      "aliases": [
+        "AP5_TRACK"
+      ],
+      "issuing_authority": "College Board",
+      "is_international": false,
+      "caution": "Robert Kolej and Üsküdar American Academy are MEB schools and issue a Turkish Lise Diploması, NOT a US high school diploma. AP results are supplementary. The engine lists AP_AMERICAN in GERMAN_H_PLUS_CURRICULA as unconditional direct access, which is wrong for Germany: the Turkish diploma rules (YKS) still apply. The same class of error as DSD_TRACK."
+    },
+    {
+      "code": "GIB_MIXED_IB",
+      "label_tr": "GIB — Karma Dilli Uluslararası Bakalorya",
+      "label_en": "Gemischtsprachiges IB",
+      "aliases": [
+        "GIB"
+      ],
+      "issuing_authority": "IBO / KMK",
+      "is_international": true
+    },
+    {
+      "code": "IB_DIPLOMA",
+      "label_tr": "Uluslararası Bakalorya (IB)",
+      "label_en": "International Baccalaureate Diploma",
+      "aliases": [
+        "IB"
+      ],
+      "issuing_authority": "International Baccalaureate Organization",
+      "is_international": true
+    },
+    {
+      "code": "FRENCH_AEFE",
+      "label_tr": "Fransız Bakaloryası (AEFE)",
+      "label_en": "French Baccalauréat, AEFE-accredited",
+      "aliases": [
+        "FRENCH_BAC_AEFE",
+        "FRENCH_BAC_BILATERAL"
+      ],
+      "issuing_authority": "French Ministry of Education / AEFE",
+      "is_international": true
+    },
+    {
+      "code": "DSD_TRACK",
+      "label_tr": "DSD II (Alman Dil Diploması)",
+      "label_en": "Deutsches Sprachdiplom II",
+      "aliases": [],
+      "issuing_authority": "ZfA",
+      "is_international": true,
+      "caution": "DSD II is a LANGUAGE certificate (C1), not necessarily a university entrance qualification on its own. A DSD student usually also holds a Turkish Lise Diploması. The engine currently treats DSD_TRACK as direct-access to Germany, which may be incorrect. This is the single highest-priority cell to verify."
+    },
+    {
+      "code": "MATURA",
+      "label_tr": "Avusturya / İsviçre Maturası",
+      "label_en": "Austrian / Swiss Matura",
+      "aliases": [],
+      "issuing_authority": "AT / CH authorities",
+      "is_international": true
+    },
+    {
+      "code": "ITALIAN_DIPLOMA",
+      "label_tr": "İtalyan Lisesi Diploması",
+      "label_en": "Italian Maturità (Esame di Stato)",
+      "aliases": [],
+      "issuing_authority": "Italian Ministry of Education",
+      "is_international": true,
+      "caution": "Liceo Italiano I.M.I. and Galileo Galilei award a genuine dual diploma: the Turkish MEB diploma AND the Italian Maturità, examined by a commission from Italy (minimum 60/100). Unlike the French bilateral schools, this IS a foreign state qualification and an EU diploma."
+    },
+    {
+      "code": "FRENCH_BILATERAL",
+      "label_tr": "Frankofon Türk Lisesi (LabelFrancÉducation)",
+      "label_en": "Turkish diploma from a LabelFrancÉducation school",
+      "aliases": [
+        "FRENCH_BAC_BILATERAL"
+      ],
+      "issuing_authority": "MEB, with French government LabelFrancÉducation accreditation",
+      "is_international": false,
+      "caution": "NOT a French Baccalauréat. The student receives a Turkish Lise Diploması. The French connection confers EXEMPTIONS (no YKS requirement, no DELF/TCF requirement) rather than a foreign qualification. FRENCH_BAC_BILATERAL is used by five schools in the profile dropdown but is not a valid CurriculumType in the frontend — students selecting Galatasaray, Saint-Joseph, Notre-Dame de Sion or Saint-Benoît currently produce a value the engine does not recognise."
+    }
+  ],
+  "countries": [
+    {
+      "code": "DE",
+      "name_en": "Germany",
+      "name_tr": "Almanya",
+      "in_scope": true,
+      "registry": {
+        "name": "Hochschulkompass",
+        "url": "https://www.hochschulkompass.de/",
+        "notes": "Official register of German HEIs and degree programmes. Primary source for institution list and official domains."
+      },
+      "recognition_authority": {
+        "name": "anabin",
+        "url": "https://anabin.kmk.org/",
+        "notes": "KMK database of foreign qualification recognition. Authoritative for every entry in the recognition matrix below."
+      },
+      "application_platform": {
+        "name": "uni-assist",
+        "url": "https://www.uni-assist.de/",
+        "applies_to": "Most German universities for international applicants; some apply directly.",
+        "verification": {
+          "status": "Inferred",
+          "source": "country_default",
+          "source_url": "https://www.uni-assist.de/",
+          "last_verified": null,
+          "confidence": "medium",
+          "notes": "DRAFT — varies by university; confirm per institution at Layer 2."
+        }
+      },
+      "preparatory_pathway": {
+        "code": "STUDIENKOLLEG",
+        "label_tr": "Studienkolleg",
+        "description_en": "One-year preparatory college ending in the Feststellungsprüfung, required where the foreign diploma does not grant direct access.",
+        "typical_duration_months": 12,
+        "minimum_language": "B1"
+      },
+      "financial_proof": {
+        "type": "BLOCKED_ACCOUNT",
+        "label_tr": "Sperrkonto",
+        "amount_eur": 11208,
+        "basis": "§20 AufenthG, 936 EUR/month × 12",
+        "verification": {
+          "status": "Inferred",
+          "source": "inferred",
+          "source_url": "https://www.auswaertiges-amt.de/",
+          "last_verified": null,
+          "confidence": "medium",
+          "notes": "DRAFT — carried over from matching.py SPERRKONTO_LIMITS. Amount is revised periodically; verify for the current intake year."
+        }
+      },
+      "post_study_work_months": 18,
+      "tuition_model": {
+        "domestic_and_eu": "Mostly free; semester contribution only",
+        "non_eu": "Mostly free, except Baden-Württemberg and some programmes",
+        "notes": "EU/EEA citizenship removes non-EU tuition where it applies. Engine already handles this via the dual-citizenship route."
+      },
+      "accepted_language_tests": {
+        "de": [
+          "TestDaF",
+          "DSH",
+          "Goethe-Zertifikat",
+          "telc Deutsch Hochschule",
+          "DSD II"
+        ],
+        "en": [
+          "IELTS",
+          "TOEFL",
+          "Cambridge"
+        ]
+      }
+    },
+    {
+      "code": "NL",
+      "name_en": "Netherlands",
+      "name_tr": "Hollanda",
+      "in_scope": true,
+      "registry": {
+        "name": "Studiekeuze123",
+        "url": "https://www.studiekeuze123.nl/",
+        "notes": "Official programme portal. Uniquely also carries NSE student-satisfaction and NAE graduate-outcome data."
+      },
+      "recognition_authority": {
+        "name": "Nuffic",
+        "url": "https://www.nuffic.nl/en/education-systems/turkey",
+        "notes": "Dutch body for international credential evaluation. Authoritative for the recognition matrix below."
+      },
+      "application_platform": {
+        "name": "Studielink",
+        "url": "https://www.studielink.nl/",
+        "applies_to": "All Dutch higher education institutions.",
+        "verification": {
+          "status": "Inferred",
+          "source": "country_default",
+          "source_url": "https://www.studielink.nl/",
+          "last_verified": null,
+          "confidence": "medium",
+          "notes": "DRAFT — believed to be universal for NL; confirm."
+        }
+      },
+      "preparatory_pathway": {
+        "code": "FOUNDATION_YEAR",
+        "label_tr": "Hazırlık / Foundation Yılı",
+        "description_en": "Foundation or pre-bachelor year offered where the foreign diploma is comparable to HAVO rather than VWO.",
+        "typical_duration_months": 12,
+        "minimum_language": "B2"
+      },
+      "financial_proof": {
+        "type": "PROOF_OF_FUNDS",
+        "label_tr": "Mali Yeterlilik Belgesi",
+        "amount_eur": 13500,
+        "basis": "IND minimum for the residence permit; revised annually",
+        "verification": {
+          "status": "Inferred",
+          "source": "inferred",
+          "source_url": "https://ind.nl/",
+          "last_verified": null,
+          "confidence": "low",
+          "notes": "Revised from 12000 to ~13500 based on research. Secondary sources only — verify against the current IND figure for the intake year."
+        }
+      },
+      "post_study_work_months": 12,
+      "tuition_model": {
+        "domestic_and_eu": "Statutory fee (wettelijk collegegeld)",
+        "non_eu": "Institutional fee, substantially higher",
+        "notes": "The gap between EU and non-EU fees is large in NL; dual EU citizenship matters a great deal here."
+      },
+      "accepted_language_tests": {
+        "en": [
+          "IELTS",
+          "TOEFL",
+          "Cambridge"
+        ],
+        "nl": [
+          "NT2 Programma II"
+        ]
+      },
+      "institution_types": {
+        "HBO": "Universities of applied sciences — 4 years, practice-oriented. Entry level: HAVO.",
+        "WO": "Research universities — 3 years, academic. Entry level: VWO."
+      },
+      "application_rules": {
+        "portal": "Studielink",
+        "max_programmes_per_application": 4,
+        "max_numerus_fixus": 2,
+        "deadline_numerus_fixus": "15 January",
+        "deadline_standard": "1 April – 1 May (varies by institution)",
+        "verification": {
+          "status": "Inferred",
+          "source": "inferred",
+          "source_url": "https://www.studielink.nl/",
+          "last_verified": "2026-11-30",
+          "confidence": "medium",
+          "notes": "From secondary sources; confirm against Studielink and DUO."
+        }
+      }
+    },
+    {
+      "code": "AT",
+      "name_en": "Austria",
+      "name_tr": "Avusturya",
+      "in_scope": false
+    },
+    {
+      "code": "FR",
+      "name_en": "France",
+      "name_tr": "Fransa",
+      "in_scope": false,
+      "note": "Populated as reference data. Not in the active two-country scope.",
+      "registry": {
+        "name": "Campus France",
+        "url": "https://www.campusfrance.org/",
+        "notes": "Programme catalogue and the official route for non-EU applicants."
+      },
+      "recognition_authority": {
+        "name": "Campus France / ENIC-NARIC France",
+        "url": "https://www.france-education-international.fr/enic-naric-france",
+        "notes": ""
+      },
+      "application_platforms": [
+        {
+          "code": "PARCOURSUP",
+          "name": "Parcoursup",
+          "url": "https://www.parcoursup.gouv.fr/",
+          "used_by": [
+            "Holders of a French Baccalauréat",
+            "EU citizens, including dual nationals with a Turkish diploma"
+          ],
+          "max_choices": 10,
+          "window": "mid-January to mid-March",
+          "interview_required": false
+        },
+        {
+          "code": "CAMPUS_FRANCE",
+          "name": "Études en France",
+          "url": "https://www.turquie.campusfrance.org/",
+          "used_by": [
+            "Non-EU holders of a Turkish diploma, including francophone schools"
+          ],
+          "max_choices": 3,
+          "window": "October to mid-December",
+          "interview_required": true,
+          "notes": "First-year bachelor entry follows the DAP procedure. Interview with the Campus France office is compulsory. The timetable is much earlier than Parcoursup."
+        }
+      ],
+      "preparatory_pathway": null,
+      "post_study_work_months": 24,
+      "accepted_language_tests": {
+        "fr": [
+          "DELF B2",
+          "DALF C1",
+          "TCF"
+        ],
+        "en": [
+          "IELTS",
+          "TOEFL"
+        ]
+      }
+    },
+    {
+      "code": "IT",
+      "name_en": "Italy",
+      "name_tr": "İtalya",
+      "in_scope": false
+    }
+  ],
+  "recognition": [
+    {
+      "diploma": "ANADOLU_LISESI",
+      "country": "DE",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Verified",
+        "source": "official",
+        "source_url": "https://anabin.kmk.org/db/schulabschluesse-mit-hochschulzugang",
+        "last_verified": "2026-11-30",
+        "confidence": "high",
+        "notes": "anabin TUR-BV05/06/07/08/14. KEY FINDING: with a YKS code card above the threshold and placement in a 4-year programme, a Turkish general high school diploma gives DIRECT subject-oriented access — no Studienkolleg. The engine currently routes all ANADOLU_LISESI students through Studienkolleg, which is wrong for the majority. Access is however restricted to the code-card subject."
+      },
+      "subject_restricted": true,
+      "routes": [
+        {
+          "code": "TUR-BV05",
+          "outcome": "DIRECT_SUBJECT_ORIENTED",
+          "institution_scope": "ALL_UNIVERSITIES",
+          "conditions": [
+            "YKS code card score > 180,000 (SAY/SÖZ/EA/DİL); 170,000 for 2020",
+            "Placement in a 4-year Lisans/Mühendis programme at a faculty, on-campus"
+          ],
+          "note": "Access is limited to the subject named on the code card and related subjects."
+        },
+        {
+          "code": "TUR-BV14",
+          "outcome": "DIRECT_SUBJECT_ORIENTED",
+          "institution_scope": "APPLIED_SCIENCES_ONLY",
+          "conditions": [
+            "YKS > 180,000",
+            "Place at a Yüksekokul (not a faculty) in a 4-year programme"
+          ],
+          "note": "Fachhochschulen only."
+        },
+        {
+          "code": "TUR-BV08",
+          "outcome": "DIRECT_SUBJECT_ORIENTED",
+          "institution_scope": "ALL_UNIVERSITIES",
+          "conditions": [
+            "TYT > 150,000",
+            "Önlisans Diploması completed"
+          ],
+          "note": ""
+        },
+        {
+          "code": "TUR-BV07",
+          "outcome": "PREPARATORY_COURSE",
+          "institution_scope": "APPLIED_SCIENCES_ONLY",
+          "conditions": [
+            "TYT > 150,000",
+            "1 successful year at a 2-year Meslek Yüksek Okulu"
+          ],
+          "note": "The only Lise Diploması route that requires a Studienkolleg."
+        }
+      ]
+    },
+    {
+      "diploma": "MESLEK_LISESI",
+      "country": "DE",
+      "direct_access": true,
+      "pathway": "STUDIENKOLLEG",
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Verified",
+        "source": "official",
+        "source_url": "https://anabin.kmk.org/db/schulabschluesse-mit-hochschulzugang",
+        "last_verified": "2026-11-30",
+        "confidence": "high",
+        "notes": "anabin TUR-BV09/10/11/12/13/15. Vocational diplomas DO give access, contrary to the engine's hard block: with YKS the route is Studienkolleg, and one year of Turkish university study or an Önlisans converts it to direct access."
+      },
+      "subject_restricted": true,
+      "routes": [
+        {
+          "code": "TUR-BV09",
+          "outcome": "PREPARATORY_COURSE",
+          "institution_scope": "ALL_UNIVERSITIES",
+          "conditions": [
+            "YKS code card score > 180,000"
+          ],
+          "note": "Studienkolleg for the focus course matching the code-card subject."
+        },
+        {
+          "code": "TUR-BV09b",
+          "outcome": "DIRECT_SUBJECT_ORIENTED",
+          "institution_scope": "ALL_UNIVERSITIES",
+          "conditions": [
+            "YKS > 180,000",
+            "1 successful year of a Lisans/Mühendis programme"
+          ],
+          "note": "One year of Turkish university study removes the Studienkolleg requirement."
+        },
+        {
+          "code": "TUR-BV13",
+          "outcome": "DIRECT_SUBJECT_ORIENTED",
+          "institution_scope": "ALL_UNIVERSITIES",
+          "conditions": [
+            "Önlisans Diploması completed"
+          ],
+          "note": ""
+        },
+        {
+          "code": "TUR-BV11",
+          "outcome": "PREPARATORY_COURSE",
+          "institution_scope": "APPLIED_SCIENCES_ONLY",
+          "conditions": [
+            "1 successful year at a Meslek Yüksek Okulu"
+          ],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "diploma": "ABITUR_GERMAN",
+      "country": "DE",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://anabin.kmk.org/",
+        "last_verified": null,
+        "confidence": "medium",
+        "notes": "DRAFT. A German Abitur issued by an accredited school abroad is normally full direct access. High confidence but still unverified."
+      }
+    },
+    {
+      "diploma": "IB_DIPLOMA",
+      "country": "DE",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Verified",
+        "source": "official",
+        "source_url": "https://www.kmk.org/fileadmin/Dateien/pdf/ZAB/Hochschulzugang_Beschluesse_der_KMK/283_Vereinb_Anerkenn_Int_Baccalaureate_Diploma-2023-06-15_Liste1-2023-03-01_Liste2-2023-03-01.pdf",
+        "last_verified": "2026-11-30",
+        "confidence": "high",
+        "notes": "KMK resolution of 10.03.1986 as amended 15.06.2023. The engine treats IB as unconditional direct access; in reality there are subject-combination rules, a minimum-grade rule, and a significant Mathematics SL restriction that confines the student to non-STEM subjects unless their school is on Anlage 1 or 2."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "KMK-IB-GENERAL",
+          "outcome": "DIRECT",
+          "institution_scope": "ALL_UNIVERSITIES",
+          "conditions": [
+            "At least 12 ascending years of full-time schooling",
+            "Subject-combination requirements met (see subject_rules)",
+            "Minimum grades met"
+          ],
+          "note": "General higher education access."
+        },
+        {
+          "code": "KMK-IB-MATHSL",
+          "outcome": "DIRECT_SUBJECT_ORIENTED",
+          "institution_scope": "ALL_UNIVERSITIES",
+          "conditions": [
+            "Mathematics taken at SL (Analysis and Approaches SL or Applications and Interpretation SL)",
+            "School NOT listed in KMK Anlage 1 or 2"
+          ],
+          "note": "RESTRICTED: access only to subjects outside the mathematics, science and technology area. Applies from the 2021 examination."
+        },
+        {
+          "code": "KMK-IB-FAIL",
+          "outcome": "PREPARATORY_COURSE",
+          "institution_scope": "ALL_UNIVERSITIES",
+          "conditions": [
+            "Subject or grade conditions not met"
+          ],
+          "note": "Feststellungsprüfung required for foreign nationals. Alternatively, one successful year of university study grants subject-restricted access."
+        }
+      ],
+      "subject_rules": {
+        "required_among_six": [
+          "Two languages at level A or B (at least one continued foreign language as Language A or Language B HL)",
+          "One natural science (Biology, Chemistry or Physics)",
+          "Mathematics (Analysis and Approaches, or Applications and Interpretation)",
+          "One social science (History, Geography, Economics, Psychology, Philosophy, Social Anthropology, Business and Management, Global Politics)"
+        ],
+        "higher_level_rule": "Among the three HL subjects there must be a language, Mathematics, or a natural science. Applies from the 2025 examination; the 24.03.2022 version governs up to 2024.",
+        "continuity": "Every subject must be taken continuously over the two years of the IB Diploma Programme.",
+        "grades": "Each of the six required subjects needs at least IB grade 4. A single grade 3 may be offset by grade 5 or better in another subject at the same or higher level, with at least 24 points overall.",
+        "grade_conversion": "German average N = 1 + 3 × (42 − P) / (42 − 24); 42–45 points converts to 1.0."
+      }
+    },
+    {
+      "diploma": "AP_AMERICAN",
+      "country": "DE",
+      "direct_access": false,
+      "pathway": "SEE_UNDERLYING_DIPLOMA",
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Verified",
+        "source": "official",
+        "source_url": "https://anabin.kmk.org/db/schulabschluesse-mit-hochschulzugang",
+        "last_verified": "2026-11-30",
+        "confidence": "high",
+        "notes": "CORRECTION. Robert Kolej / UAA graduates hold a Turkish MEB diploma, so anabin's Türkiye entries govern and YKS is required for Germany. The engine grants them unconditional direct access — wrong, and it affects elite-school students who apply abroad in large numbers."
+      },
+      "subject_restricted": true,
+      "routes": [
+        {
+          "code": "DE-AP",
+          "outcome": "FOLLOWS_UNDERLYING_DIPLOMA",
+          "institution_scope": "ALL_UNIVERSITIES",
+          "conditions": [
+            "The Turkish Lise Diploması rules apply — YKS code card required (TUR-BV05)"
+          ],
+          "note": "AP scores do not substitute for the German entrance qualification."
+        }
+      ]
+    },
+    {
+      "diploma": "GIB_MIXED_IB",
+      "country": "DE",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Verified",
+        "source": "official",
+        "source_url": "https://www.kmk.org/fileadmin/Dateien/pdf/ZAB/Hochschulzugang_Beschluesse_der_KMK/283_Vereinb_Anerkenn_Int_Baccalaureate_Diploma-2023-06-15_Liste1-2023-03-01_Liste2-2023-03-01.pdf",
+        "last_verified": "2026-11-30",
+        "confidence": "high",
+        "notes": "KMK Anlage 2 lists three Turkish GIB schools: Deutsche Schule Ankara, Deutsche Schule Izmir and IELEV Özel Istanbul (all from the May 2021 examination). Confirms the dropdown's classification of IELEV as GIB."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "KMK-GIB",
+          "outcome": "DIRECT",
+          "institution_scope": "ALL_UNIVERSITIES",
+          "conditions": [
+            "School listed in KMK Anlage 2",
+            "IB conditions otherwise met"
+          ],
+          "note": "GIB schools are exempt from the Mathematics SL restriction, so general access applies even with Maths SL. A GIB certificate also serves as proof of German language skills."
+        }
+      ]
+    },
+    {
+      "diploma": "DSD_TRACK",
+      "country": "DE",
+      "direct_access": false,
+      "pathway": "FOLLOWS_UNDERLYING_DIPLOMA",
+      "alternatives": [
+        "Whatever route the student's Turkish diploma allows — normally ANADOLU_LISESI"
+      ],
+      "conditions": [
+        "DSD II satisfies the German language requirement (B2/C1); no separate language test needed"
+      ],
+      "verification": {
+        "status": "Verified",
+        "source": "official",
+        "source_url": "https://www.auslandsschulwesen.de/zfa-de/deutsch-lernen/deutsch-als-fremdsprache-daf/deutsches-sprachdiplom-dsd-/dsd-ii",
+        "last_verified": "2026-11-30",
+        "confidence": "high",
+        "notes": "RESOLVED. ZfA states DSD II demonstrates general German language skills and is 'recognized as proof of the German language skills required for studying at a German university' — a LANGUAGE certificate, not a school-leaving qualification. PASCH classifies DSD-Schulen as schools within national education systems, so a Kabataş/Cağaloğlu/Kartal graduate holds a Turkish Lise Diploması. DSD_TRACK must be REMOVED from GERMAN_H_PLUS_CURRICULA; these students follow the ANADOLU_LISESI routes with the language requirement already met."
+      },
+      "subject_restricted": true,
+      "routes": []
+    },
+    {
+      "diploma": "MATURA",
+      "country": "DE",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://anabin.kmk.org/",
+        "last_verified": null,
+        "confidence": "medium",
+        "notes": "DRAFT. Austrian and Swiss Matura are normally recognised as direct access in Germany."
+      }
+    },
+    {
+      "diploma": "FRENCH_AEFE",
+      "country": "DE",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Unknown",
+        "source": "unknown",
+        "source_url": "https://anabin.kmk.org/",
+        "last_verified": null,
+        "confidence": "none",
+        "notes": "DRAFT. Not currently in the engine's H+ set — check whether that is an omission."
+      }
+    },
+    {
+      "diploma": "ITALIAN_DIPLOMA",
+      "country": "DE",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://anabin.kmk.org/db/schulabschluesse-mit-hochschulzugang",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "From founder research: I.M.I. and Galileo Galilei award a real Maturità alongside the MEB diploma. Verify the anabin/Nuffic entry for Italy."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "DE-MATURITA",
+          "outcome": "DIRECT",
+          "institution_scope": "ALL_UNIVERSITIES",
+          "conditions": [
+            "Esame di Stato passed, minimum 60/100"
+          ],
+          "note": "Maturità is an EU state diploma recognised as Abitur-equivalent."
+        }
+      ]
+    },
+    {
+      "diploma": "ANADOLU_LISESI",
+      "country": "NL",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Verified",
+        "source": "official",
+        "source_url": "https://www.nuffic.nl/en/education-systems/turkey/level-of-diplomas",
+        "last_verified": "2026-11-30",
+        "confidence": "high",
+        "notes": "Nuffic diploma table: Lise Diploması = 'at least a HAVO diploma'. HAVO gives HBO access, not WO. The four bridging routes to WO are Inferred from secondary sources and institutional pages, not from Nuffic itself."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "NUFFIC-LISE-HBO",
+          "outcome": "DIRECT",
+          "institution_scope": "HBO_ONLY",
+          "conditions": [
+            "Lise Diploması alone"
+          ],
+          "note": "Nuffic rates the Lise Diploması as comparable to AT LEAST a HAVO diploma, which is the entry level for HBO (universities of applied sciences)."
+        },
+        {
+          "code": "NL-WO-AP",
+          "outcome": "DIRECT",
+          "institution_scope": "WO_RESEARCH",
+          "conditions": [
+            "Lise Diploması",
+            "Approximately 4 AP examinations at grade 3+ (varies by institution)"
+          ],
+          "note": "Our own Project 3 run found Groningen BSc AI requiring 4 AP courses — consistent."
+        },
+        {
+          "code": "NL-WO-GPA",
+          "outcome": "DIRECT",
+          "institution_scope": "WO_RESEARCH",
+          "conditions": [
+            "High school average roughly 80–85+/100",
+            "Accepted only by some institutions and programmes"
+          ],
+          "note": "Reported for Leiden, Tilburg and Erasmus. Institution-specific — a Layer 2 fact, not a country rule."
+        },
+        {
+          "code": "NL-WO-FOUNDATION",
+          "outcome": "PREPARATORY_COURSE",
+          "institution_scope": "WO_RESEARCH",
+          "conditions": [
+            "One-year foundation programme in the Netherlands"
+          ],
+          "note": ""
+        },
+        {
+          "code": "NL-WO-1YR",
+          "outcome": "DIRECT",
+          "institution_scope": "WO_RESEARCH",
+          "conditions": [
+            "One completed year (60 ECTS) at a Turkish university after YKS placement"
+          ],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "diploma": "MESLEK_LISESI",
+      "country": "NL",
+      "direct_access": false,
+      "pathway": "FOUNDATION_YEAR",
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Verified",
+        "source": "official",
+        "source_url": "https://www.nuffic.nl/en/education-systems/turkey/level-of-diplomas",
+        "last_verified": "2026-11-30",
+        "confidence": "high",
+        "notes": "IMPORTANT: Meslek = MBO 2/3, which is below Dutch higher-education entry level. Note Nuffic distinguishes Teknik Lisesi ('a HAVO diploma for the general education part') from Meslek Lisesi — the engine currently lumps both into MESLEK_CURRICULA."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "NUFFIC-MESLEK",
+          "outcome": "NO_DIRECT_ACCESS",
+          "institution_scope": "NONE",
+          "conditions": [],
+          "note": "Nuffic rates Meslek Lisesi Diploması as comparable to an MBO diploma at level 2 or 3. Dutch higher education entry normally requires MBO level 4, so this sits BELOW the threshold for HBO as well as WO."
+        },
+        {
+          "code": "NL-MESLEK-1YR",
+          "outcome": "DIRECT",
+          "institution_scope": "HBO_ONLY",
+          "conditions": [
+            "Completed year(s) of Turkish higher education, or an Önlisans Diploması"
+          ],
+          "note": "Nuffic rates Ön Lisans Diploması as an associate degree / 2 years of HBO."
+        }
+      ]
+    },
+    {
+      "diploma": "ABITUR_GERMAN",
+      "country": "NL",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.tilburguniversity.edu/education/dutch-higher-education",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "Not listed in the Nuffic Türkiye table (which covers Turkish diplomas only). International diplomas are assessed under their own country. Verify per diploma."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "NL-ABITUR_GERMAN",
+          "outcome": "DIRECT",
+          "institution_scope": "WO_AND_HBO",
+          "conditions": [
+            "Programme-specific subject requirements still apply"
+          ],
+          "note": "Abitur is treated as VWO-equivalent, giving access to research universities."
+        }
+      ]
+    },
+    {
+      "diploma": "IB_DIPLOMA",
+      "country": "NL",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.tilburguniversity.edu/education/dutch-higher-education",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "Not listed in the Nuffic Türkiye table (which covers Turkish diplomas only). International diplomas are assessed under their own country. Verify per diploma."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "NL-IB_DIPLOMA",
+          "outcome": "DIRECT",
+          "institution_scope": "WO_AND_HBO",
+          "conditions": [
+            "Programme-specific subject requirements still apply"
+          ],
+          "note": "IB is treated as VWO-equivalent, giving access to research universities."
+        }
+      ]
+    },
+    {
+      "diploma": "AP_AMERICAN",
+      "country": "NL",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.nuffic.nl/en/education-systems/turkey/level-of-diplomas",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "Nuffic rates the underlying diploma as HAVO; AP examinations bridge to WO. Corroborated by our Groningen finding. Exact AP count is institution-specific."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "NL-AP",
+          "outcome": "DIRECT",
+          "institution_scope": "WO_RESEARCH",
+          "conditions": [
+            "Turkish diploma plus roughly 4 AP examinations at grade 3+"
+          ],
+          "note": "AP scores are the recognised bridge from HAVO level to WO entry."
+        }
+      ]
+    },
+    {
+      "diploma": "GIB_MIXED_IB",
+      "country": "NL",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.tilburguniversity.edu/education/dutch-higher-education",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "Not listed in the Nuffic Türkiye table (which covers Turkish diplomas only). International diplomas are assessed under their own country. Verify per diploma."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "NL-GIB_MIXED_IB",
+          "outcome": "DIRECT",
+          "institution_scope": "WO_AND_HBO",
+          "conditions": [
+            "Programme-specific subject requirements still apply"
+          ],
+          "note": "GIB is treated as VWO-equivalent, giving access to research universities."
+        }
+      ]
+    },
+    {
+      "diploma": "DSD_TRACK",
+      "country": "NL",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Verified",
+        "source": "official",
+        "source_url": "https://www.nuffic.nl/en/education-systems/turkey/level-of-diplomas",
+        "last_verified": "2026-11-30",
+        "confidence": "high",
+        "notes": "Follows the ANADOLU_LISESI route."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "NL-DSD",
+          "outcome": "FOLLOWS_UNDERLYING_DIPLOMA",
+          "institution_scope": "HBO_ONLY",
+          "conditions": [],
+          "note": "DSD is a German language certificate and carries no weight in NL. The student's Turkish Lise Diploması governs: HBO yes, WO no."
+        }
+      ]
+    },
+    {
+      "diploma": "MATURA",
+      "country": "NL",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.tilburguniversity.edu/education/dutch-higher-education",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "Not listed in the Nuffic Türkiye table (which covers Turkish diplomas only). International diplomas are assessed under their own country. Verify per diploma."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "NL-MATURA",
+          "outcome": "DIRECT",
+          "institution_scope": "WO_AND_HBO",
+          "conditions": [
+            "Programme-specific subject requirements still apply"
+          ],
+          "note": "Matura is treated as VWO-equivalent, giving access to research universities."
+        }
+      ]
+    },
+    {
+      "diploma": "FRENCH_AEFE",
+      "country": "NL",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.tilburguniversity.edu/education/dutch-higher-education",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "Not listed in the Nuffic Türkiye table (which covers Turkish diplomas only). International diplomas are assessed under their own country. Verify per diploma."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "NL-FRENCH_AEFE",
+          "outcome": "DIRECT",
+          "institution_scope": "WO_AND_HBO",
+          "conditions": [
+            "Programme-specific subject requirements still apply"
+          ],
+          "note": "French Baccalauréat is treated as VWO-equivalent, giving access to research universities."
+        }
+      ]
+    },
+    {
+      "diploma": "ITALIAN_DIPLOMA",
+      "country": "NL",
+      "direct_access": true,
+      "pathway": null,
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.nuffic.nl/en/education-systems/turkey/level-of-diplomas",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "From founder research: I.M.I. and Galileo Galilei award a real Maturità alongside the MEB diploma. Verify the anabin/Nuffic entry for Italy."
+      },
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "NL-MATURITA",
+          "outcome": "DIRECT",
+          "institution_scope": "WO_AND_HBO",
+          "conditions": [
+            "Esame di Stato passed, minimum 60/100"
+          ],
+          "note": "Maturità is recognised as VWO-equivalent, giving WO access."
+        }
+      ]
+    },
+    {
+      "diploma": "FRENCH_AEFE",
+      "country": "FR",
+      "direct_access": true,
+      "pathway": null,
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "FR-BAC",
+          "outcome": "DIRECT",
+          "institution_scope": "ALL",
+          "conditions": [],
+          "application_platform": "PARCOURSUP",
+          "note": "A genuine French Baccalauréat from an AEFE school (Lycée Pierre Loti, Lycée Charles de Gaulle). Applies through Parcoursup on the same footing as French nationals. No YKS, no language certificate."
+        }
+      ],
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.aefe.fr/",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "From founder research. Verify the AEFE accredited-school list for Türkiye."
+      }
+    },
+    {
+      "diploma": "FRENCH_BILATERAL",
+      "country": "FR",
+      "direct_access": true,
+      "pathway": null,
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "FR-LABEL",
+          "outcome": "DIRECT",
+          "institution_scope": "ALL",
+          "conditions": [],
+          "application_platform": "CAMPUS_FRANCE",
+          "note": "Turkish diploma, but the LabelFrancÉducation schools carry two exemptions — see school_benefits. Applies through Études en France, not Parcoursup, unless the student also holds EU citizenship."
+        }
+      ],
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.turquie.campusfrance.org/",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "From founder research. Verify with Campus France Türkiye."
+      }
+    },
+    {
+      "diploma": "ANADOLU_LISESI",
+      "country": "FR",
+      "direct_access": true,
+      "pathway": null,
+      "subject_restricted": false,
+      "routes": [
+        {
+          "code": "FR-STANDARD",
+          "outcome": "DIRECT",
+          "institution_scope": "ALL",
+          "conditions": [
+            "YKS placement to a university programme is required",
+            "DELF B2 or TCF B2 French language certificate is required"
+          ],
+          "application_platform": "CAMPUS_FRANCE",
+          "note": "The standard route for Turkish applicants."
+        }
+      ],
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.turquie.campusfrance.org/",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "From founder research. Verify with Campus France Türkiye."
+      }
+    },
+    {
+      "diploma": "FRENCH_BILATERAL",
+      "country": "DE",
+      "direct_access": false,
+      "pathway": "SEE_UNDERLYING_DIPLOMA",
+      "subject_restricted": true,
+      "routes": [
+        {
+          "code": "DE-FRBILAT",
+          "outcome": "FOLLOWS_UNDERLYING_DIPLOMA",
+          "institution_scope": "ALL_UNIVERSITIES",
+          "conditions": [
+            "The Turkish Lise Diploması rules apply"
+          ],
+          "note": "The French exemptions do NOT transfer to other countries."
+        }
+      ],
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Verified",
+        "source": "official",
+        "source_url": "https://anabin.kmk.org/db/schulabschluesse-mit-hochschulzugang",
+        "last_verified": "2026-11-30",
+        "confidence": "high",
+        "notes": "Galatasaray / Saint-Joseph graduates hold a Turkish MEB diploma. Their LabelFrancÉducation benefits apply to France only; Germany and the Netherlands treat them as ordinary Turkish diploma holders."
+      }
+    },
+    {
+      "diploma": "FRENCH_BILATERAL",
+      "country": "NL",
+      "direct_access": false,
+      "pathway": "SEE_UNDERLYING_DIPLOMA",
+      "subject_restricted": true,
+      "routes": [
+        {
+          "code": "NL-FRBILAT",
+          "outcome": "FOLLOWS_UNDERLYING_DIPLOMA",
+          "institution_scope": "HBO_ONLY",
+          "conditions": [
+            "The Turkish Lise Diploması rules apply"
+          ],
+          "note": "The French exemptions do NOT transfer to other countries."
+        }
+      ],
+      "alternatives": [],
+      "conditions": [],
+      "verification": {
+        "status": "Verified",
+        "source": "official",
+        "source_url": "https://www.nuffic.nl/en/education-systems/turkey/level-of-diplomas",
+        "last_verified": "2026-11-30",
+        "confidence": "high",
+        "notes": "Galatasaray / Saint-Joseph graduates hold a Turkish MEB diploma. Their LabelFrancÉducation benefits apply to France only; Germany and the Netherlands treat them as ordinary Turkish diploma holders."
+      }
+    }
+  ],
+  "school_benefits": [
+    {
+      "group_code": "LABEL_FRANC_EDUCATION_TR",
+      "label_tr": "LabelFrancÉducation akreditasyonlu Türk liseleri",
+      "country": "FR",
+      "description": "Turkish schools under MEB that hold the French government's LabelFrancÉducation mark. They do not issue a French diploma, but their graduates are exempted from two requirements that apply to every other Turkish applicant.",
+      "schools": [
+        "Galatasaray Lisesi",
+        "Tevfik Fikret Anadolu Lisesi (Ankara, İzmir)",
+        "Özel Saint-Joseph Fransız Lisesi",
+        "Özel Notre-Dame de Sion Fransız Lisesi",
+        "Özel Sainte-Pulchérie Fransız Lisesi",
+        "Özel Saint-Benoît Fransız Lisesi",
+        "Özel Saint-Michel Fransız Lisesi",
+        "Özel Küçük Prens Lisesi"
+      ],
+      "exemptions": [
+        {
+          "code": "YKS_NOT_REQUIRED",
+          "description": "No YKS placement required, unlike every other Turkish school."
+        },
+        {
+          "code": "LANGUAGE_TEST_WAIVED",
+          "language": "fr",
+          "description": "No DELF B2 or TCF required; the diploma itself counts as B2/C1 French."
+        }
+      ],
+      "application_platform": "CAMPUS_FRANCE",
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.turquie.campusfrance.org/",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "From founder research. Verify with Campus France Türkiye and the LabelFrancÉducation school register."
+      },
+      "mechanism": "EXEMPTION"
+    },
+    {
+      "group_code": "ITALIAN_SCHOOLS_TR",
+      "mechanism": "SECOND_DIPLOMA",
+      "label_tr": "İtalyan Liseleri (çift diploma)",
+      "country": "*",
+      "description": "Award a genuine Italian Maturità alongside the Turkish diploma, after an Esame di Stato sat before a commission from Italy.",
+      "schools": [
+        "Özel İtalyan Lisesi (Liceo Italiano I.M.I.)",
+        "Özel Galileo Galilei İtalyan Lisesi"
+      ],
+      "confers_diploma": "ITALIAN_DIPLOMA",
+      "conditions": [
+        "Esame di Stato passed with at least 60/100"
+      ],
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.liceoitaliano.net/",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "From founder research. Verify with the school."
+      }
+    },
+    {
+      "group_code": "UAA_IB_OPTION",
+      "mechanism": "SECOND_DIPLOMA_OPTIONAL",
+      "label_tr": "Üsküdar Amerikan Lisesi — IB seçeneği",
+      "country": "*",
+      "description": "Offers the IB Diploma Programme to a limited cohort in years 11–12. Students who complete it graduate with both the MEB diploma and a genuine IB Diploma.",
+      "schools": [
+        "Üsküdar Amerikan Akademisi (UAA)"
+      ],
+      "confers_diploma": "IB_DIPLOMA",
+      "conditions": [
+        "Student selected IB in years 11–12 and completed it"
+      ],
+      "note": "Optional, so the diploma a UAA graduate holds cannot be inferred from the school alone — the profile must ask.",
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.uaa.k12.tr/",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "From founder research."
+      }
+    },
+    {
+      "group_code": "AP_SCHOOLS_TR",
+      "mechanism": "SUPPLEMENTARY_QUALIFICATION",
+      "label_tr": "AP müfredatı sunan Türk liseleri",
+      "country": "*",
+      "description": "MEB schools offering Advanced Placement courses. AP results are supplementary evidence, not a diploma.",
+      "schools": [
+        "Robert Kolej",
+        "Üsküdar Amerikan Akademisi",
+        "Koç Özel Lisesi",
+        "Hisar Okulları",
+        "Tarsus Amerikan Koleji",
+        "İzmir Amerikan Koleji"
+      ],
+      "effect_by_country": {
+        "DE": "No effect on access. YKS is still required (anabin TUR-BV05).",
+        "NL": "Roughly 4 APs at grade 3+ bridge from HAVO to WO entry.",
+        "UK": "AP scores accepted as the academic qualification.",
+        "US": "Standard."
+      },
+      "verification": {
+        "status": "Inferred",
+        "source": "inferred",
+        "source_url": "https://www.robcol.k12.tr/",
+        "last_verified": "2026-11-30",
+        "confidence": "medium",
+        "notes": "From founder research."
+      }
+    },
+    {
+      "group_code": "KMK_IB_ANNEX_TR",
+      "mechanism": "EXEMPTION",
+      "country": "DE",
+      "label_tr": "KMK Ek-1 / Ek-2 listesindeki Türk IB okulları",
+      "description": "Schools named in KMK Anlage 1 or 2 whose graduates are exempt from the Mathematics SL restriction. Without this listing, an IB student who took Maths SL is confined to non-STEM subjects; with it, general access applies.",
+      "exemptions": [
+        {
+          "code": "MATHS_SL_RESTRICTION_WAIVED",
+          "description": "General higher education access despite Mathematics at SL."
+        }
+      ],
+      "schools_anlage_1": [
+        "Üsküdar American Academy",
+        "TED Ankara College Foundation High School",
+        "Enka Schools",
+        "Tarsus American School",
+        "Özel Bilkent Lisesi",
+        "Bilkent Laboratory and International School",
+        "Eyuboğlu Schools",
+        "Terakki Foundation Schools",
+        "Şişli Terakki Tepeören",
+        "Marmara Education Group",
+        "Private ALEV Schools",
+        "ALKEV Schools",
+        "NUN Okulları",
+        "The Sezin School",
+        "SEV American College",
+        "FMV Özel Ayazağa Işık",
+        "İSTEK Özel Atanur Oğuz Anadolu Lisesi",
+        "İSTEK Özel Antalya Lara Okulu",
+        "Özel Acarkent Doğa Anadolu Lisesi",
+        "Bodrum Private Marmara College",
+        "Gaziantep Kolej Vakfı Cemil Alevli College",
+        "Nesibe Aydın Eğitim Kurumları",
+        "Yeni Yol Schools",
+        "TED Bursa College",
+        "ITÜ GV Özel Ekrem Elginkan Lisesi",
+        "BJK Kabataş Vakfı Özel Anadolu Lisesi",
+        "Maya Schools Antalya"
+      ],
+      "schools_anlage_2_gib": [
+        "Deutsche Schule Ankara",
+        "Deutsche Schule Izmir",
+        "IELEV Özel Istanbul"
+      ],
+      "verification": {
+        "status": "Verified",
+        "source": "official",
+        "source_url": "https://www.kmk.org/fileadmin/Dateien/pdf/ZAB/Hochschulzugang_Beschluesse_der_KMK/283_Vereinb_Anerkenn_Int_Baccalaureate_Diploma-2023-06-15_Liste1-2023-03-01_Liste2-2023-03-01.pdf",
+        "last_verified": "2026-11-30",
+        "confidence": "high",
+        "notes": "KMK Anlage 1 (01.03.2023) lists 27 Turkish schools; Anlage 2 lists 3 Turkish GIB schools. The lists are updated periodically — re-check annually."
+      }
+    }
+  ]
+}
