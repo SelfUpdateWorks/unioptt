@@ -39,6 +39,27 @@ PROGRAMS = DATA / "programs.json"
 KEYWORDS = DATA / "riasec_keywords.json"
 
 RIASEC_ORDER = ["R", "I", "A", "S", "E", "C"]
+
+# DAAD gives German city names; the cost table was built with English ones.
+# Three of the largest German study cities were being counted as "no data"
+# purely over spelling, which is a worse error than a missing town: these are
+# the cities most students actually ask about.
+CITY_ALIASES = {
+    "köln": "cologne",
+    "münchen": "munich",
+    "frankfurt am main": "frankfurt",
+    "frankfurt (oder)": "frankfurt",
+    "braunschweig": "brunswick",
+    "hannover": "hanover",
+    "nürnberg": "nuremberg",
+    "wien": "vienna",
+    "zürich": "zurich",
+}
+
+
+def city_key(name: str) -> str:
+    low = (name or "").strip().lower()
+    return CITY_ALIASES.get(low, low)
 SEMESTERS_PER_YEAR = 2
 EUR_USD = 1.08          # rough; the engine works in USD and the fee is stated in EUR
 
@@ -130,9 +151,14 @@ def main() -> None:
     # Reuse the city data already in the catalogue rather than inventing it.
     city_data: dict[str, dict] = {}
     for p in existing:
-        c = (p.get("city") or "").strip().lower()
-        if c and c not in city_data:
-            city_data[c] = {k: p[k] for k in p if k.startswith("city_")}
+        c = city_key(p.get("city"))
+        # Only count a city as known if it carries real cost/quality figures.
+        # After the first merge the catalogue contains the harvested records
+        # themselves, which have a city name and no data behind it; reading
+        # those back made every city look covered.
+        if c and c not in city_data and isinstance(p.get("city_safety_score"), (int, float)):
+            city_data[c] = {k: p[k] for k in p
+                            if k.startswith("city_") and k != "city_cost_known"}
 
     by_hec = {p.get("hec_id"): p for p in existing if p.get("hec_id")}
     new, updated, weak, no_city = [], 0, 0, 0
@@ -176,8 +202,17 @@ def main() -> None:
             "verification_status": "Inferred",
             "riasec_source": f"mapped_from_subject ({hits} keyword hits)",
         }
-        rec.update(city_data.get(city.lower(), {}))
-        if not city_data.get(city.lower()):
+        known = city_data.get(city_key(city))
+        rec.update(known or {})
+        # Most of the harvest sits in small German towns — Freiberg, Chemnitz,
+        # Schwäbisch Gmünd — that the cost table, built around large
+        # international cities, has never seen. Without a figure the engine
+        # falls back to a global monthly default that is too high for exactly
+        # those places, so the cheapest options are made to look dearer than
+        # they are. Flagging it lets the interface say "estimated" instead of
+        # quietly presenting a number nobody measured.
+        rec["city_cost_known"] = bool(known)
+        if not known:
             no_city += 1
 
         if rec["hec_id"] in by_hec:
@@ -188,8 +223,12 @@ def main() -> None:
 
     merged = existing + new
 
-    types = Counter(r["institution_type"] for r in new)
-    codes = Counter(r["primary_riasec"][:1] for r in new if r["primary_riasec"])
+    # Count every record touched this run, not only the newly created ones.
+    # On a second run everything is an update, which made the spread report
+    # come back empty exactly when it was being used to check a re-import.
+    touched = new + [by_hec[r["hec_id"]] for r in rows if r["hec_id"] in by_hec]
+    types = Counter(r.get("institution_type", "") for r in touched)
+    codes = Counter(r["primary_riasec"][:1] for r in touched if r.get("primary_riasec"))
     print(f"harvest rows : {len(rows)}")
     print(f"new records  : {len(new)}   updated: {updated}")
     print(f"weak RIASEC  : {weak} record(s) matched fewer than 2 keywords")
@@ -204,7 +243,7 @@ def main() -> None:
     print("scores everywhere. Check the spread above before writing.")
 
     print("\nsamples:")
-    for rec in new[:6]:
+    for rec in touched[:6]:
         print(f"  {rec['primary_riasec']:4} {rec['university'][:34]:36} {rec['program'][:34]}")
 
     if args.write:

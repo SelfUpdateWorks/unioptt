@@ -34,6 +34,47 @@ COST_FALLBACKS: dict[str, float] = {
     "Mannheim":  950.0,
     "Stuttgart":1050.0,
     "Weimar":    820.0,
+
+    # ── DAAD harvest, 3 December 2026 ─────────────────────────────────────
+    # Left at zero deliberately. Numbeo publishes no estimate for most of
+    # these towns — the pages say "Do you live in Koblenz? Add data" and point
+    # to a larger neighbour instead, which means too few contributions to
+    # compute one. Numbeo declining to give a figure is not a reason for us to
+    # invent one; these fall through to COUNTRY_DEFAULTS below.
+    #
+    # Anyone filling these in should use a *student* budget including rent, to
+    # match the rest of the table. Numbeo's own "single person, excluding
+    # rent" figure for Germany is $1,103 (Dec 2026) and is NOT comparable:
+    # with rent it lands far above every German city listed above, because it
+    # describes a working adult living alone rather than a student sharing.
+    # Cities added when the catalogue grew from 94 to 394 programmes. Ordered
+    # by how many programmes sit in each, so the first entries are worth the
+    # most. Figures are monthly student budgets in USD (rent + food +
+    # transport + misc) from Numbeo's public city pages.
+    #
+    # A zero means NOT YET LOOKED UP, and the lookup below treats it as
+    # missing rather than free — leave it at zero rather than guessing. Small
+    # towns are often absent from Numbeo altogether; that is a real gap and
+    # the interface says "estimated" instead of inventing a number.
+    #
+    # Sanity check: the German cities above run from 820 (Bielefeld, Weimar)
+    # to 1,100 (Munich). Small towns should land below that range, not above.
+    "Freiberg":            0.0,   # 20 programmes
+    "Koblenz":             0.0,   # 16
+    "Chemnitz":            0.0,   # 16
+    "Schwäbisch Gmünd":    0.0,   # 15
+    "Bamberg":             0.0,   # 11
+    "Bayreuth":            0.0,   # 11
+    "Braunschweig":        0.0,   # 9
+    "Konstanz":            0.0,   # 8
+    "Osnabrück":           0.0,   # 7
+    "Bochum":              0.0,   # 7
+    "Mainz":               0.0,   # 7
+    "Hannover":            0.0,   # 6
+    "Wolfenbüttel":        0.0,   # 6
+    "Heilbronn":           0.0,   # 5
+    "Weingarten":          0.0,   # 5
+
     # Netherlands
     "Delft":    1150.0,
     "Amsterdam":1300.0,
@@ -108,6 +149,30 @@ COST_FALLBACKS: dict[str, float] = {
 }
 
 
+# ── Country defaults for cities the table does not list ──────────────────────
+# Status: Inferred. Not measured, and derived rather than sourced.
+#
+# Reasoning, so it can be argued with: the German cities above run 820–1,100
+# USD as student budgets including rent, and the cheapest of them — Bielefeld,
+# Weimar, Dresden at 820 — are already small cities. The towns the catalogue
+# added (Freiberg, Wolfenbüttel, Clausthal-Zellerfeld) are smaller again, so
+# the low end of the observed range is a better estimate for them than the
+# global default. A single global 950 was making the cheapest real options
+# look dearer than the expensive ones, which inverted the product's clearest
+# finding: that German programmes are the value outlier.
+#
+# Replace a country entry with a city figure as soon as one exists. A default
+# is a placeholder for a measurement, not a substitute for it.
+COUNTRY_DEFAULTS: dict[str, float] = {
+    "Germany": 800.0,
+}
+GLOBAL_DEFAULT = 950.0
+
+
+def country_default(country: str) -> float:
+    return COUNTRY_DEFAULTS.get((country or "").strip(), GLOBAL_DEFAULT)
+
+
 async def get_city_living_costs(city: str, country: str) -> float:
     """
     Queries the Numbeo City Cost Estimator API.
@@ -115,7 +180,10 @@ async def get_city_living_costs(city: str, country: str) -> float:
     Falls back to static data on error.
     """
     if not settings.numbeo_api_key:
-        return COST_FALLBACKS.get(city, 950.0)
+        # A zero in the table means "not looked up yet", not "free". Treating
+        # it as a cost would make the cheapest-looking option one nobody has
+        # priced, which is the opposite of what the table is for.
+        return COST_FALLBACKS.get(city) or country_default(country)
 
     url = "https://www.numbeo.com/api/city_cost_estimator"
     params = {

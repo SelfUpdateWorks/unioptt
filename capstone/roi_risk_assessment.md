@@ -61,18 +61,45 @@ every harvested field carrying its source, date and a status of Inferred.
 
 ## 2. Quantified business value
 
-### 2.1 Value to the family — the part that is not speculative
+### 2.1 What Turkish families already pay
 
-| | Amount | Source |
+A correction to an earlier draft of this document, and an important one. It
+assumed families pay nothing for advice because agencies are funded by
+university commission. That is wrong: **Turkish counsellors charge the family
+*and* take commission from the universities they place into.**
+
+| Service | Price | Note |
 |---|---|---|
-| Typical paid counselling package, comparable market | **≈ €160** | planmyadmission "Advantage" ₹14,999, observed 2 Dec 2026 |
-| Turkish agency consultancy fee | varies | Unioku publishes none; fees are quoted per case |
-| Cost of losing a year after a failed application cycle | **€6,000 – 12,000** | One year of living costs plus deferred earnings |
-| Cost of a wrong-country application | €75 – 345 | uni-assist fees across 1–10 applications ⚠️ verify current rate |
+| End-to-end placement package (university, visa file, accommodation) | **€900 – 1,750** | Agency, per country package |
+| **Comprehensive academic planning and school selection** | **€150 – 400** | GPA, language scores, scholarship odds, admission chances as reach/match/safety, several meetings |
+| Single-session roadmap consultation (45–60 min) | 1,000 – 5,000 TL | Independent counsellor, not tied to partner institutions |
+| Marketplace quotes, individual consultants | 500 – 50,000 TL | Range too wide to be informative; listed for completeness |
+| Comparable platform, other market | ≈ €160 | planmyadmission "Advantage" ₹14,999, observed 2 Dec 2026 |
 
-The largest avoidable loss is not the fee; it is **a wasted year**. A matching
-engine that filters on recognition rules before a family applies is worth more
-than its fee in a single avoided mistake.
+**The second row is the direct comparison class.** Its description — GPA,
+language, scholarship odds, reach/match/safety classification, a shortlist —
+is what Unioptt produces. The market price for that analysis, delivered by a
+person, is €150–400.
+
+This reframes the commercial argument. The objection is not "families will not
+pay for advice." They already do. The objection is "why you rather than the
+counsellor they know" — and the answer is the conflict the counsellor cannot
+resolve:
+
+> A family pays its counsellor for a recommendation. The counsellor is also
+> paid by the university it recommends. **The family is paying for advice that
+> someone else has already bought.**
+
+### 2.2 The loss the product prevents
+
+| | Amount | Basis |
+|---|---|---|
+| A wasted application cycle | **€6,000 – 12,000** | One year of living costs plus deferred earnings |
+| A wrong-country application round | €75 – 345 | uni-assist fees across 1–10 applications ⚠️ verify current rate |
+
+The largest avoidable loss is not the fee; it is **a wasted year**. Screening
+on recognition rules before a family applies is worth more than any plausible
+price in a single avoided mistake.
 
 ### 2.2 Value to the business
 
@@ -84,11 +111,22 @@ exists to remove.
 
 Three routes remain open. They are modelled below as scenarios, not forecasts.
 
-| Scenario | Mechanism | Price assumption | Conflict-free? |
+| Scenario | Mechanism | Price | Anchored to |
 |---|---|---|---|
-| **A · Family premium** | Free matching; paid document review, deadline tracking, verified shortlist | €40 one-off | Yes — the family pays, so the incentive points at the family |
-| **B · School licence** | Private schools and counsellors licence it for their cohort | €1,500 / school / year | Yes |
-| **C · Verification on demand** | Free matching; €15 to have the agent verify a chosen programme at source | €15 × 3 programmes | Yes |
+| **A · Verified shortlist** | Matching and report free; paid verification of the student's top five against each university's own pages — deadline, fee, diploma rule, what is missing from their file, each with its quote and source | **€99** one-off | Half the €150–400 paid for the same analysis delivered by a person. Unioptt supplies the analysis without the meetings, so it should not price at parity |
+| **B · School licence** | Private schools and counsellors licence it for a cohort | €1,500 / school / year | Roughly one end-to-end package (€900–1,750), spread across a year group |
+| **C · Single programme** | €29 to verify one chosen programme | €29 | For families who want one answer, not a shortlist |
+
+**Why the report itself stays free.** It is what proves the product works, it
+is what every competitor gives away, and it is the only way the pilot produces
+data. Charging for it would suppress adoption at the exact moment evidence is
+needed. What is sellable is not the list but the **verification** — visible
+labour, with a sourced document at the end of it.
+
+**Why not €150–400.** The boutique service includes a person: several
+conversations, judgement, and someone accountable for the answer. Unioptt
+supplies the analysis and the sources, not the relationship. Pricing at parity
+would claim something the product does not deliver.
 
 ---
 
@@ -96,20 +134,21 @@ Three routes remain open. They are modelled below as scenarios, not forecasts.
 
 **ROI = (Net Benefit / Total Cost) × 100**
 
-### Scenario A — family premium, €40, 8% conversion
+### Scenario A — verified shortlist at €99, 8% conversion
 
 | | 12 months | 36 months |
 |---|---|---|
 | Students reached | 1,500 | 12,000 |
 | Paying (8%) | 120 | 960 |
-| Revenue | €4,800 | €38,400 |
+| Revenue | **€11,880** | **€95,040** |
 | Infrastructure | €353 | €1,400 |
 | Catalogue build (agent + verification) | €2,000 | €5,000 |
+| Verification labour on paid orders | €1,200 | €9,600 |
 | Founder time, notional | €16,000 | €32,000 |
-| **Total cost** | **€18,353** | **€38,400** |
-| Net benefit | –€13,553 | €0 |
-| **ROI (fully loaded)** | **–74%** | **0%** |
-| **ROI (cash only, €2,368 / €6,415)** | **+103%** | **+499%** |
+| **Total cost** | **€19,553** | **€48,000** |
+| Net benefit | –€7,673 | **+€47,040** |
+| **ROI (fully loaded)** | **–39%** | **+98%** |
+| **ROI (cash only: €3,553 / €16,000)** | **+234%** | **+494%** |
 
 ### Scenario B — school licence, 3 schools year 1, 15 by year 3
 
@@ -121,18 +160,21 @@ Three routes remain open. They are modelled below as scenarios, not forecasts.
 | **ROI (cash only)** | **+90%** | **+531%** |
 
 **Reading these honestly.** On cash the project is already strongly positive,
-because it has consumed €15. On fully-loaded cost it does not repay founder
-time inside three years at these volumes. That is the real finding, and it is
-the one a client should hear: **this is not a business that pays a salary at
-1,500 students a year.** It becomes one at roughly 10,000 students a year in
-Scenario A, or 15 schools in Scenario B.
+because it has consumed €15 — a figure that flatters and should not be quoted
+alone. On fully-loaded cost, Scenario A repays founder time inside three years
+and Scenario B does not. The difference is not effort but price: charging €99
+against a market that already pays €150–400 for the same analysis changes the
+model more than any assumption about growth.
+
+The honest caveat sits underneath all of it: **the conversion rate is a guess.**
+Nobody has yet been asked to pay anything.
 
 ### Break-even
 
 | Scenario | Break-even point | Reached |
 |---|---|---|
 | Cash only | 1 paying student | Month 1 of the pilot |
-| Fully loaded, Scenario A | ~460 paying students ≈ 5,750 reached | Month 30–36 |
+| Fully loaded, Scenario A | ~200 paying students ≈ 2,500 reached | Month 18–24 |
 | Fully loaded, Scenario B | ~12 school licences | Year 3 |
 
 ---
@@ -144,15 +186,19 @@ Every figure above rests on these. Each is challengeable, and several are weak.
 | # | Assumption | Value | Confidence | If wrong |
 |---|---|---|---|---|
 | 1 | Founder time valued at €40/h | €16,000 yr 1 | Medium | Linear effect on fully-loaded ROI only |
-| 2 | Premium conversion | 8% | **Low — untested** | Craydel reports 25k matched → 1k enrolled (4%). If conversion is 4%, Scenario A break-even doubles |
+| 2 | Conversion to paid verification | 8% | **Low — untested** | Craydel reports 25k matched → 1k enrolled (4%). At 4%, Scenario A break-even doubles to month 36–48 |
 | 3 | Students reached, year 1 | 1,500 | **Low** | The pilot is 50. 1,500 assumes channel growth not yet demonstrated |
-| 4 | Willingness to pay €40 | — | **Low** | Families currently pay €0 because agencies are university-funded. The product must teach a market to pay for what it believes is free |
+| 4 | Willingness to pay €99 | — | **Medium** | Revised. Families already pay €150–400 for the same analysis from a counsellor, so the price sits below an established anchor rather than creating a new one. What remains untested is whether they will pay it to software instead of a person |
 | 5 | Infrastructure cost stable | €29/mo | Medium | Render, Supabase and Netlify all changed pricing during 2026 ⚠️ |
 | 6 | Catalogue build €2,000 yr 1 | — | Medium | Dominated by human verification time, not compute |
 | 7 | No commission revenue, ever | — | High | This is a product definition, not a forecast |
 
-**Assumption 4 is the one that decides the business.** Everything else is
-arithmetic around it.
+**Assumption 2 is now the one that decides the business.** Assumption 4 used to
+be, and the correction in §2.1 settled it: the market already pays for this
+analysis. What remains open is the conversion rate, and the pilot can measure
+it without taking a single euro — show the offer after the free report, count
+who clicks, charge nobody. Fifty students would narrow the widest input in
+this model more than any further modelling could.
 
 ---
 
