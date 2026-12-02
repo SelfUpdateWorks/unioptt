@@ -314,6 +314,10 @@ export default function ProfilePage() {
   // ── Status ────────────────────────────────────────────────────────────────
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  // `saved` clears itself after four seconds, which is right for a toast and
+  // wrong for a call to action. `savedOnce` never resets, so the link to the
+  // results stays on screen once the profile has been saved at least once.
+  const [savedOnce, setSavedOnce] = useState(false);
   const [error, setError] = useState("");
   const [profileLoading, setProfileLoading] = useState(!!studentId);
   const { getElapsed } = usePageTime();
@@ -522,6 +526,7 @@ export default function ProfilePage() {
         cultural_empathy: 50, social_initiative: 50, open_mindedness: 50, emotional_stability_mpq: 50, transition_safety: 50,
       });
       setSaved(true);
+      setSavedOnce(true);
       track("profile_completed", { time_spent_s: getElapsed() });
       setTimeout(() => setSaved(false), 4000);
     } catch (err: unknown) {
@@ -1281,6 +1286,27 @@ export default function ProfilePage() {
           {saved && (
             <div className="px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-700 font-semibold flex items-center gap-2">
               <span>✓</span> Profil kaydedildi!
+            </div>
+          )}
+
+          {/* Saving the profile used to end the journey here: no link onward,
+              and the only route to results was the nav bar, after finishing
+              every assessment battery. Matching works from the profile alone,
+              so the student is sent straight to their results and the
+              assessment is offered afterwards as a refinement.
+              See capstone/research/competitor_analysis.md §5.1. */}
+          {savedOnce && (
+            <div className="p-5 bg-brand-50 border border-brand-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div className="flex-1">
+                <p className="font-semibold text-brand-900">Eşleştirmen hazır</p>
+                <p className="text-sm text-brand-700 mt-0.5">
+                  Profilindeki akademik, finansal ve vize bilgileriyle hesaplandı.
+                  Daha sonra envanteri tamamlayarak listeyi keskinleştirebilirsin.
+                </p>
+              </div>
+              <a href="/results" className="btn-primary shrink-0">
+                Sonuçlarımı Gör →
+              </a>
             </div>
           )}
 

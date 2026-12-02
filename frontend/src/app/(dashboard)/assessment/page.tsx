@@ -225,7 +225,9 @@ export default function AssessmentPage() {
     <div>
       <h1 className="text-2xl font-bold text-slate-900 mb-1">Değerlendirme Envanterleri</h1>
       <p className="text-sm text-slate-500 mb-8">
-        Üç envanteri tamamladıktan sonra üniversite eşleştirmen hazırlanacaktır.
+        Eşleştirmen profilinle zaten hazır — sonuçlarını şimdi görebilirsin.
+        Bu envanterler listeyi keskinleştirir ve raporuna <strong>Sana Uygun 5 Program</strong>{" "}
+        bölümünü ekler.
       </p>
 
       <div className="grid sm:grid-cols-3 gap-4">
@@ -258,21 +260,42 @@ export default function AssessmentPage() {
         })}
       </div>
 
+      {/* Results CTA — always visible.
+          The assessment used to be a gate: this card, and the only link to the
+          results, appeared solely once every battery was finished. Matching
+          never needed it — the engine scores a missing battery as neutral by
+          design, and that path is covered by persona P6 — so the gate cost
+          20–25 minutes before a student saw anything at all. Every comparable
+          platform shows results after nine questions or fewer. The assessment
+          now refines a list the student has already seen, and unlocks the
+          second section of the report rather than the whole of it.
+          See capstone/research/competitor_analysis.md §5.1. */}
+      <div className="mt-8 p-5 bg-brand-50 border border-brand-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div className="flex-1">
+          {completed.size === BATTERIES.length ? (
+            <>
+              <p className="font-semibold text-brand-900">Envanterleri tamamladın 🎉</p>
+              <p className="text-sm text-brand-700 mt-0.5">
+                Raporundaki <strong>Sana Uygun 5 Program</strong> bölümü açıldı.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold text-brand-900">Sonuçların hazır</p>
+              <p className="text-sm text-brand-700 mt-0.5">
+                Akademik ve finansal eşleşmen profilinden hesaplandı. Envanteri
+                tamamlayınca <strong>Sana Uygun 5 Program</strong> bölümü de açılır.
+              </p>
+            </>
+          )}
+        </div>
+        <a href="/results" className="btn-primary shrink-0">
+          Sonuçlarımı Gör →
+        </a>
+      </div>
+
       {completed.size === BATTERIES.length && (
         <>
-          {/* Completion card */}
-          <div className="mt-8 p-5 bg-brand-50 border border-brand-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <div className="flex-1">
-              <p className="font-semibold text-brand-900">Tüm envanterleri tamamladın! 🎉</p>
-              <p className="text-sm text-brand-700 mt-0.5">
-                Üniversite eşleştirmeni görüntüleyebilirsin.
-              </p>
-            </div>
-            <a href="/results" className="btn-primary shrink-0">
-              Sonuçlarımı Gör →
-            </a>
-          </div>
-
           {/* Post-assessment insight question — shown once per user */}
           {insightAnswered ? (
             <div className="mt-4 p-4 bg-slate-50 border border-slate-100 rounded-2xl text-center">
