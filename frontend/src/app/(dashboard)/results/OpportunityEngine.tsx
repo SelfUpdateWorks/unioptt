@@ -288,26 +288,31 @@ export function computeOpportunities(
   }
 
   // ── Scenario 4: Complete assessments ──────────────────────────────────
+  // Two live batteries, not three — the MPQ-40 was retired. Minutes come
+  // from the item counts (RIASEC 30, OFFPP-37 46) rather than a flat
+  // 45-minutes-per-battery guess that overstated the task roughly tenfold.
   const missing = detectUnassessedBatteries(vector);
-  const missingList = [
-    missing.riasec && "RIASEC",
-    missing.big5   && "Big Five (OFFPP-37)",
-    missing.mpq    && "MPQ-40",
-  ].filter(Boolean) as string[];
+  const TOTAL_BATTERIES = 2;
+  const missingPairs = [
+    missing.riasec ? { label: "RIASEC", minutes: 3 } : null,
+    missing.big5   ? { label: "Big Five (OFFPP-37)", minutes: 4 } : null,
+  ].filter(Boolean) as { label: string; minutes: number }[];
+  const missingList = missingPairs.map(m => m.label);
+  const missingMinutes = missingPairs.reduce((s, m) => s + m.minutes, 0);
 
   if (missingList.length > 0) {
-    const prio: Priority = missingList.length === 3 ? "high" : missingList.length === 2 ? "medium" : "low";
+    const prio: Priority = missingList.length === TOTAL_BATTERIES ? "high" : "medium";
     opps.push({
       type:                "complete_assessments",
       icon:                "🧪",
       title:               "Psikometrik Değerlendirmeleri Tamamla",
-      changeLabel:         `${3 - missingList.length}/3 → 3/3 batarya`,
+      changeLabel:         `${TOTAL_BATTERIES - missingList.length}/${TOTAL_BATTERIES} → ${TOTAL_BATTERIES}/${TOTAL_BATTERIES} batarya`,
       programsUnlocked:    0,
       programsImproved:    results.length,      // all programs benefit from better confidence
       estimatedScoreDelta: 2,                    // marginal score shift; confidence is the real gain
       priority:            prio,
       difficulty:          "low",
-      estimatedTime:       `${missingList.length * 45}–${missingList.length * 60} dakika`,
+      estimatedTime:       `${missingMinutes}–${missingMinutes + 3} dakika`,
       difficultyNote:      `Eksik: ${missingList.join(", ")} · Çevrimiçi ve ücretsiz`,
       affectedPrograms:    [],
       isConfidenceOnly:    true,

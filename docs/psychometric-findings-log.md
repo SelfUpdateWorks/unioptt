@@ -639,3 +639,64 @@ misread, and that the fix is usually a second, differently shaped measurement.
   → the mechanism was examined and found weaker than the claim → the mechanism was fixed first,
   and the naming deferred. The expected story from a bootcamp project is "I built it and it
   works". This is a different and better one.
+
+---
+
+## Part 8 — Defects found in live testing, 3 December 2026
+
+Found by running the product as a student would, on a new account. Every one of these was
+invisible from the engine tests: they live in the seams between the inventory, the cache and
+the results page, and no persona script crosses those seams.
+
+**F11 — the results cache served a ranking older than the student's answers.**
+`results-context.tsx` cached the match response in `localStorage` for thirty minutes so that
+moving between Keşfet / Seç / Hazırlan would not re-run matching. The cache assumed the inputs
+could not change while the student was inside the workspace. They can: finishing a battery
+rewrites the vector. The student completed both inventories, returned to the results page, and
+was served the ranking computed before their answers existed — for up to half an hour, with no
+indication anything was stale. Submitting an assessment now clears the cache. *The general
+lesson: a cache keyed only on time is a claim that the inputs are immutable. State that claim
+explicitly and it is obviously false.*
+
+**F12 — the interface inferred "has taken the inventory" from the ranking.**
+The explore page decided whether to show the "Envanteri Yap" card by asking whether any
+programme had moved (`assessment_climb !== 0`). Two distinct real states produce zero movement:
+an assessment that genuinely changes nothing, and a server that has not yet deployed the climb
+fields. Both were read as "no assessment", so a student who had just completed both batteries
+was told to go and complete them. Whether a student has taken an inventory is a recorded fact
+about the student; it is now read from the vector's completion flags. *An interface should not
+reconstruct a fact it can look up.*
+
+**F13 — postgraduate scholarships were advertised on undergraduate programmes.**
+Forty-one scholarship entries — Chevening-TEV, Jean Monnet, Eiffel Excellence, TEV-DAAD, the
+TEV co-funded Cambridge and Imperial awards — are Master's-level only. The catalogue contains
+no postgraduate programmes at all, so none of them could ever apply, yet they were printed on
+Bachelor's cards: *"Başvuru gerekli: TEV-DAAD Germany Postgraduate Scholarship (up to $28,000)"*
+shown to a seventeen-year-old applying to a Bachelor's in Informatik. Scholarship records now
+carry `degree_level` and the undergraduate catalogue skips the postgraduate ones. *This is the
+most damaging class of error the product can make: not a weak recommendation, but a specific
+and false financial promise, which is exactly what the commission-free positioning claims to
+protect families from.*
+
+**F14 — effort estimates were invented rather than measured.**
+The interface told students the inventories would take 45–60 minutes (gap panel) and 135–180
+minutes (opportunity simulator). They take five to seven: RIASEC is 30 items and the OFFPP-37
+is 46. Both figures came from multiplying a flat per-battery guess by the number of batteries.
+Estimates are now derived from the item counts. *An overstated cost suppresses exactly the
+behaviour the product needs most — the inventory is the only thing distinguishing it from the
+free competitors.*
+
+**F15 — the retired MPQ-40 was still being recommended.**
+The battery was removed from the engine and the inventory flow, but two frontend advisory
+components kept their own hardcoded list of three batteries and went on telling students to
+complete the "Kültürlerarası Uyum Profili (MPQ-40)" — an inventory the product no longer
+offers. Both now derive from the two live batteries. *Removing a feature from the system that
+computes is not the same as removing it from the systems that talk about it.*
+
+### Deferred, logged here so it is not lost
+
+- **The high school list is Istanbul-weighted.** `high_schools_turkey.json` covers Istanbul and
+  Ankara almost exclusively. The foreign-language and international schools in İzmir, Ankara
+  and Alanya are missing, and a student from one of them has to select "Diğer Özel Lise",
+  which discards the curriculum signal the recognition rules depend on. Not a correctness bug
+  — the fallback is honest — but it silently downgrades a whole segment of the target user.

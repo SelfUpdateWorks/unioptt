@@ -46,6 +46,24 @@ function readCachedResults(): MatchResponse | null {
   }
 }
 
+/** Throw away the cached ranking.
+ *
+ *  The cache exists so that moving between Keşfet / Seç / Hazırlan does not
+ *  re-run matching. It assumed the inputs could not change while the student
+ *  was inside the workspace — which was wrong: finishing an inventory changes
+ *  the vector, and the cached ranking was then served for up to thirty
+ *  minutes afterwards. The student saw a list computed before their answers
+ *  existed, under a heading telling them to take the inventory they had just
+ *  taken. Anything that writes to the profile or the batteries must call this.
+ */
+export function invalidateMatchCache(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(CACHE_KEY_RESULTS);
+    localStorage.removeItem(CACHE_KEY_TIMESTAMP);
+  } catch { /* ignore */ }
+}
+
 function writeCachedResults(r: MatchResponse): void {
   if (typeof window === "undefined") return;
   try {

@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { assessmentApi, feedbackApi } from "@/lib/api";
 import type { AssessmentItem, BatteryType } from "@/lib/types";
 import { track, usePageTime } from "@/lib/analytics";
+import { invalidateMatchCache } from "@/lib/results-context";
 
 // The MPQ-40 cross-cultural battery was retired on 30 Nov 2026. Every student
 // using Unioptt has already decided to study abroad, so items asking whether
@@ -116,6 +117,11 @@ export default function AssessmentPage() {
       setSubmitError("");
       try {
         await assessmentApi.submit(studentId, activeBattery!, newResponses);
+        // The results page caches its ranking for thirty minutes. Those
+        // results were computed from a vector that did not contain these
+        // answers, so they are now wrong — drop them and let the next visit
+        // re-run matching.
+        invalidateMatchCache();
         track("assessment_completed", { battery: activeBattery!, time_spent_s: getElapsed() });
         setCompleted((prev) => new Set(prev).add(activeBattery!));
         setActiveBattery(null);

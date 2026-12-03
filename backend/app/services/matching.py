@@ -806,6 +806,16 @@ def _apply_scholarships(
     esports_profile = next((t for t in student.talents if t.category == "ESPORTS"), None)
 
     for scholarship in prog.get("scholarships", []):
+        # The catalogue is undergraduate-only, so a postgraduate award can
+        # never apply to anything in it. Chevening, Jean Monnet, Eiffel and
+        # the TEV co-funded programmes are all Master's-level; they were
+        # being printed on Bachelor's cards as though the student could
+        # apply. Telling a seventeen-year-old about $28,000 they are not
+        # eligible for is the most expensive kind of wrong answer this
+        # product can give.
+        if scholarship.get("degree_level") == "POSTGRADUATE":
+            continue
+
         stype = scholarship["type"]
         if stype == "DDP_AUTO":
             discount    = scholarship["amount_usd"]

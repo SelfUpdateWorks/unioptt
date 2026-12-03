@@ -70,7 +70,8 @@
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
         "amount_usd": 28000.0,
-        "notes": "~EUR 25,000 over 2 years; postgrad only; GPA >= 3.0 required"
+        "notes": "~EUR 25,000 over 2 years; postgrad only; GPA >= 3.0 required",
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Computer Science",
@@ -117,7 +118,8 @@
       {
         "type": "DDP_AUTO",
         "name": "SUNY Cortland DDP International Scholarship",
-        "amount_usd": 7500.0
+        "amount_usd": 7500.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Business",
@@ -162,7 +164,8 @@
       {
         "type": "DDP_AUTO",
         "name": "SUNY Albany Dual Diploma Scholarship",
-        "amount_usd": 14000.0
+        "amount_usd": 14000.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Social Sciences",
@@ -266,7 +269,8 @@
       {
         "type": "DDP_AUTO",
         "name": "Maryville NACE Esports Merit Award",
-        "amount_usd": 10000.0
+        "amount_usd": 10000.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Business",
@@ -394,7 +398,8 @@
         "type": "ESPORTS_MERIT",
         "name": "Harrisburg University HU Storm Esports Scholarship",
         "amount_usd": 45000.0,
-        "notes": "Full-ride available for elite performers; NACE governed"
+        "notes": "Full-ride available for elite performers; NACE governed",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Computer Science",
@@ -458,7 +463,8 @@
       {
         "type": "ESPORTS_MERIT",
         "name": "Albright College NACE Esports Athletic Award",
-        "amount_usd": 27860.0
+        "amount_usd": 27860.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Arts",
@@ -523,7 +529,8 @@
       {
         "type": "ESPORTS_MERIT",
         "name": "Messiah University Esports Merit Scholarship",
-        "amount_usd": 20000.0
+        "amount_usd": 20000.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Computer Science",
@@ -584,7 +591,8 @@
       {
         "type": "ESPORTS_MERIT",
         "name": "Carroll University NACE Esports Award",
-        "amount_usd": 10000.0
+        "amount_usd": 10000.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Computer Science",
@@ -647,7 +655,8 @@
       {
         "type": "ESPORTS_MERIT",
         "name": "Stevenson University Esports Athletic Award",
-        "amount_usd": 8000.0
+        "amount_usd": 8000.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Computer Science",
@@ -698,7 +707,8 @@
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
         "amount_usd": 28000.0,
-        "notes": "Postgrad only; tuition-free at public German universities"
+        "notes": "Postgrad only; tuition-free at public German universities",
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Engineering",
@@ -748,7 +758,8 @@
       {
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
-        "amount_usd": 28000.0
+        "amount_usd": 28000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Engineering",
@@ -798,7 +809,8 @@
       {
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
-        "amount_usd": 28000.0
+        "amount_usd": 28000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Business",
@@ -849,7 +861,8 @@
         "type": "BILATERAL",
         "name": "Jean Monnet Scholarship Programme",
         "amount_usd": 25000.0,
-        "notes": "Co-funded EU-Turkey; focuses on EU acquis fields; 3-12 months research/study"
+        "notes": "Co-funded EU-Turkey; focuses on EU acquis fields; 3-12 months research/study",
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Social Sciences",
@@ -899,7 +912,8 @@
       {
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
-        "amount_usd": 28000.0
+        "amount_usd": 28000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Natural Sciences",
@@ -949,13 +963,15 @@
         "type": "BILATERAL",
         "name": "Jean Monnet Scholarship Programme",
         "amount_usd": 25000.0,
-        "notes": "Full funding for EU-related fields; ideal for IR students"
+        "notes": "Full funding for EU-related fields; ideal for IR students",
+        "degree_level": "POSTGRADUATE"
       },
       {
         "type": "BILATERAL",
         "name": "Eiffel Excellence Scholarship",
         "amount_usd": 20000.0,
-        "notes": "French Ministry grant for outstanding international students"
+        "notes": "French Ministry grant for outstanding international students",
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Social Sciences",
@@ -1006,7 +1022,8 @@
         "type": "BILATERAL",
         "name": "TEV-French Embassy Scholarship",
         "amount_usd": 18000.0,
-        "notes": "Co-funded TEV (55%) + French Embassy (45%); Master's level"
+        "notes": "Co-funded TEV (55%) + French Embassy (45%); Master's level",
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Humanities",
@@ -1057,7 +1074,8 @@
       {
         "type": "BILATERAL",
         "name": "Eiffel Excellence Scholarship",
-        "amount_usd": 20000.0
+        "amount_usd": 20000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Engineering",
@@ -1109,7 +1127,8 @@
         "type": "BILATERAL",
         "name": "TEV-FIAT TOFAŞ Italy Engineering Scholarship",
         "amount_usd": 30000.0,
-        "notes": "Master's engineering at Italian Politecnicos; employment commitment to TOFAŞ Turkey post-graduation"
+        "notes": "Master's engineering at Italian Politecnicos; employment commitment to TOFAŞ Turkey post-graduation",
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Engineering",
@@ -1205,7 +1224,8 @@
         "type": "BILATERAL",
         "name": "Chevening-TEV UK Scholarship",
         "amount_usd": 55000.0,
-        "notes": "Co-funded 50/50; one-year Master's at any accredited UK university; since 2024"
+        "notes": "Co-funded 50/50; one-year Master's at any accredited UK university; since 2024",
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Social Sciences",
@@ -1256,7 +1276,8 @@
         "type": "BILATERAL",
         "name": "TEV-ZZ Garring Foundation Scholarship",
         "amount_usd": 60000.0,
-        "notes": "Fully funded Master's at DTU; covers tuition, housing, and living expenses; STEM only"
+        "notes": "Fully funded Master's at DTU; covers tuition, housing, and living expenses; STEM only",
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Engineering",
@@ -1306,7 +1327,8 @@
       {
         "type": "BILATERAL",
         "name": "Jean Monnet Scholarship Programme",
-        "amount_usd": 25000.0
+        "amount_usd": 25000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Engineering",
@@ -1363,7 +1385,8 @@
         "type": "ESPORTS_MERIT",
         "name": "St. Clair Saints Varsity Esports Award",
         "amount_usd": 8000.0,
-        "notes": "Varsity Status — NACE/Esport Canada. Skill + academic evaluation."
+        "notes": "Varsity Status — NACE/Esport Canada. Skill + academic evaluation.",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Business",
@@ -1418,7 +1441,8 @@
         "type": "ESPORTS_MERIT",
         "name": "Lancer Gaming Esports Scholarship",
         "amount_usd": 6000.0,
-        "notes": "Esport Canada Varsity. Rocket League, Valorant, LoL evaluation."
+        "notes": "Esport Canada Varsity. Rocket League, Valorant, LoL evaluation.",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Computer Science",
@@ -1474,7 +1498,8 @@
         "type": "ESPORTS_MERIT",
         "name": "Lords Esports Merit Scholarship",
         "amount_usd": 5000.0,
-        "notes": "Esport Canada Varsity. OW2, Valorant, Rocket League."
+        "notes": "Esport Canada Varsity. OW2, Valorant, Rocket League.",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Business",
@@ -1529,7 +1554,8 @@
         "type": "ESPORTS_MERIT",
         "name": "SFU Esports Affiliate Merit Award",
         "amount_usd": 4000.0,
-        "notes": "Affiliate Status — Esport Canada. LoL and Valorant. Strong academic record required."
+        "notes": "Affiliate Status — Esport Canada. LoL and Valorant. Strong academic record required.",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Computer Science",
@@ -1585,7 +1611,8 @@
         "type": "BILATERAL",
         "name": "University of Sydney International Merit Scholarship",
         "amount_usd": 10000.0,
-        "notes": "Requires Lise average ≥70% for direct entry. Below 70% → USFP at Taylors College Foundation."
+        "notes": "Requires Lise average ≥70% for direct entry. Below 70% → USFP at Taylors College Foundation.",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Natural Sciences",
@@ -1641,7 +1668,8 @@
         "type": "BILATERAL",
         "name": "Melbourne International Undergraduate Scholarship",
         "amount_usd": 12000.0,
-        "notes": "Lise ≥70% for direct entry. Below threshold → Trinity College Foundation (Standard/Comprehensive)."
+        "notes": "Lise ≥70% for direct entry. Below threshold → Trinity College Foundation (Standard/Comprehensive).",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Business",
@@ -1697,7 +1725,8 @@
         "type": "BILATERAL",
         "name": "Manchester Global Future Scholarship",
         "amount_usd": 5000.0,
-        "notes": "Elite Turkish schools (Robert College, Koç, Hisar) can apply for direct entry. Others via INTO Manchester Foundation Year."
+        "notes": "Elite Turkish schools (Robert College, Koç, Hisar) can apply for direct entry. Others via INTO Manchester Foundation Year.",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Computer Science",
@@ -1753,7 +1782,8 @@
         "type": "BILATERAL",
         "name": "TEV–Cambridge Co-funded Scholarship",
         "amount_usd": 20000.0,
-        "notes": "Co-funded postgraduate only. TEV co-funding through TEV UK partner program."
+        "notes": "Co-funded postgraduate only. TEV co-funding through TEV UK partner program.",
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Engineering",
@@ -1809,7 +1839,8 @@
         "type": "BILATERAL",
         "name": "TEV–Imperial Co-funded Scholarship",
         "amount_usd": 18000.0,
-        "notes": "Co-funded postgraduate. TEV UK partnership with Imperial College."
+        "notes": "Co-funded postgraduate. TEV UK partnership with Imperial College.",
+        "degree_level": "POSTGRADUATE"
       }
     ],
     "program_type": "Engineering",
@@ -1865,7 +1896,8 @@
         "type": "BILATERAL",
         "name": "HKU Merit Scholarship for International Students",
         "amount_usd": 15000.0,
-        "notes": "Lise ≥70% (4.0/5.0) + Grade 10 language pass required. Millions in combined merit available."
+        "notes": "Lise ≥70% (4.0/5.0) + Grade 10 language pass required. Millions in combined merit available.",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Business",
@@ -1921,7 +1953,8 @@
         "type": "BILATERAL",
         "name": "HKUST Undergraduate Merit Scholarship",
         "amount_usd": 18000.0,
-        "notes": "Lise ≥85% + Standard X (Grade 10) results. Elite STEM track."
+        "notes": "Lise ≥85% + Standard X (Grade 10) results. Elite STEM track.",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Computer Science",
@@ -1977,7 +2010,8 @@
         "type": "BILATERAL",
         "name": "NUS Merit Scholarship (International)",
         "amount_usd": 12000.0,
-        "notes": "Exceptionally competitive. NUS-Waseda DDP option: 2 years at Waseda + 2 at NUS."
+        "notes": "Exceptionally competitive. NUS-Waseda DDP option: 2 years at Waseda + 2 at NUS.",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Computer Science",
@@ -2033,7 +2067,8 @@
         "type": "BILATERAL",
         "name": "NTU International Student Scholarship",
         "amount_usd": 10000.0,
-        "notes": "Highly competitive. Strict subject prerequisite review (Math + Physics)."
+        "notes": "Highly competitive. Strict subject prerequisite review (Math + Physics).",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Engineering",
@@ -2089,7 +2124,8 @@
         "type": "BILATERAL",
         "name": "MEXT Japanese Government Scholarship",
         "amount_usd": 15000.0,
-        "notes": "English-medium SILS program. NUS-Waseda DDP option available (joint degree)."
+        "notes": "English-medium SILS program. NUS-Waseda DDP option available (joint degree).",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Social Sciences",
@@ -2142,7 +2178,8 @@
         "type": "BILATERAL",
         "name": "Polytechnique International Scholarship",
         "amount_usd": 10000.0,
-        "notes": "Selective exam + French Bac / IB / AP5. English-medium Bachelor programme."
+        "notes": "Selective exam + French Bac / IB / AP5. English-medium Bachelor programme.",
+        "degree_level": "UNDERGRADUATE"
       }
     ],
     "program_type": "Natural Sciences",
@@ -2212,7 +2249,8 @@
       {
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
-        "amount_usd": 28000.0
+        "amount_usd": 28000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -2263,7 +2301,8 @@
       {
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
-        "amount_usd": 28000.0
+        "amount_usd": 28000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -2314,7 +2353,8 @@
       {
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
-        "amount_usd": 28000.0
+        "amount_usd": 28000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -2366,7 +2406,8 @@
       {
         "type": "BILATERAL",
         "name": "Jean Monnet Scholarship Programme",
-        "amount_usd": 25000.0
+        "amount_usd": 25000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -2507,7 +2548,8 @@
       {
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
-        "amount_usd": 28000.0
+        "amount_usd": 28000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -2602,7 +2644,8 @@
       {
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
-        "amount_usd": 28000.0
+        "amount_usd": 28000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -2652,7 +2695,8 @@
       {
         "type": "BILATERAL",
         "name": "Jean Monnet Scholarship Programme",
-        "amount_usd": 25000.0
+        "amount_usd": 25000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -2705,7 +2749,8 @@
         "type": "BILATERAL",
         "name": "Chevening-TEV UK Scholarship",
         "amount_usd": 55000.0,
-        "notes": "Co-funded postgrad; any accredited UK university"
+        "notes": "Co-funded postgrad; any accredited UK university",
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -2757,7 +2802,8 @@
       {
         "type": "BILATERAL",
         "name": "Chevening-TEV UK Scholarship",
-        "amount_usd": 55000.0
+        "amount_usd": 55000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -2809,7 +2855,8 @@
       {
         "type": "BILATERAL",
         "name": "Chevening-TEV UK Scholarship",
-        "amount_usd": 55000.0
+        "amount_usd": 55000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -2860,7 +2907,8 @@
       {
         "type": "BILATERAL",
         "name": "Chevening-TEV UK Scholarship",
-        "amount_usd": 55000.0
+        "amount_usd": 55000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -2911,7 +2959,8 @@
       {
         "type": "BILATERAL",
         "name": "Chevening-TEV UK Scholarship",
-        "amount_usd": 55000.0
+        "amount_usd": 55000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -2962,7 +3011,8 @@
       {
         "type": "BILATERAL",
         "name": "Chevening-TEV UK Scholarship",
-        "amount_usd": 55000.0
+        "amount_usd": 55000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -3014,7 +3064,8 @@
       {
         "type": "BILATERAL",
         "name": "Chevening-TEV UK Scholarship",
-        "amount_usd": 55000.0
+        "amount_usd": 55000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -3066,7 +3117,8 @@
       {
         "type": "BILATERAL",
         "name": "Chevening-TEV UK Scholarship",
-        "amount_usd": 55000.0
+        "amount_usd": 55000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -3120,7 +3172,8 @@
         "type": "BILATERAL",
         "name": "University of Toronto International Scholar Award",
         "amount_usd": 10000.0,
-        "notes": "Merit-based; highly competitive"
+        "notes": "Merit-based; highly competitive",
+        "degree_level": "UNDERGRADUATE"
       }
     ]
   },
@@ -3173,7 +3226,8 @@
       {
         "type": "BILATERAL",
         "name": "Waterloo International Student Entrance Scholarship",
-        "amount_usd": 5000.0
+        "amount_usd": 5000.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ]
   },
@@ -3225,7 +3279,8 @@
       {
         "type": "BILATERAL",
         "name": "McGill Entrance Scholarship",
-        "amount_usd": 3000.0
+        "amount_usd": 3000.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ]
   },
@@ -3278,7 +3333,8 @@
         "type": "BILATERAL",
         "name": "UBC International Major Entrance Scholarship",
         "amount_usd": 15000.0,
-        "notes": "Merit based; Lise avg ≥90%"
+        "notes": "Merit based; Lise avg ≥90%",
+        "degree_level": "UNDERGRADUATE"
       }
     ]
   },
@@ -3468,7 +3524,8 @@
       {
         "type": "BILATERAL",
         "name": "Jean Monnet Scholarship Programme",
-        "amount_usd": 25000.0
+        "amount_usd": 25000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -3520,7 +3577,8 @@
       {
         "type": "BILATERAL",
         "name": "Jean Monnet Scholarship Programme",
-        "amount_usd": 25000.0
+        "amount_usd": 25000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -3712,7 +3770,8 @@
         "type": "BILATERAL",
         "name": "Trinity College Dublin Global Excellence Scholarship",
         "amount_usd": 5000.0,
-        "notes": "Merit-based; open to Turkish students"
+        "notes": "Merit-based; open to Turkish students",
+        "degree_level": "UNDERGRADUATE"
       }
     ]
   },
@@ -3903,7 +3962,8 @@
       {
         "type": "BILATERAL",
         "name": "Eiffel Excellence Scholarship (Italy track)",
-        "amount_usd": 10000.0
+        "amount_usd": 10000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -4047,7 +4107,8 @@
       {
         "type": "BILATERAL",
         "name": "Purdue Global Merit Scholarship",
-        "amount_usd": 6000.0
+        "amount_usd": 6000.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ]
   },
@@ -4100,7 +4161,8 @@
       {
         "type": "BILATERAL",
         "name": "ASU International Excellence Award",
-        "amount_usd": 10000.0
+        "amount_usd": 10000.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ]
   },
@@ -4201,7 +4263,8 @@
         "type": "BILATERAL",
         "name": "ANU Chancellor's International Scholarship",
         "amount_usd": 15000.0,
-        "notes": "Competitive merit award for international students; GPA ≥ 85%"
+        "notes": "Competitive merit award for international students; GPA ≥ 85%",
+        "degree_level": "UNDERGRADUATE"
       }
     ]
   },
@@ -4255,7 +4318,8 @@
       {
         "type": "BILATERAL",
         "name": "Monash International Merit Scholarship",
-        "amount_usd": 10000.0
+        "amount_usd": 10000.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ]
   },
@@ -4307,7 +4371,8 @@
       {
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
-        "amount_usd": 28000.0
+        "amount_usd": 28000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -4358,7 +4423,8 @@
       {
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
-        "amount_usd": 28000.0
+        "amount_usd": 28000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -4410,7 +4476,8 @@
       {
         "type": "BILATERAL",
         "name": "TEV-DAAD Germany Postgraduate Scholarship",
-        "amount_usd": 28000.0
+        "amount_usd": 28000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -4510,7 +4577,8 @@
       {
         "type": "BILATERAL",
         "name": "Jean Monnet Scholarship Programme",
-        "amount_usd": 25000.0
+        "amount_usd": 25000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -4564,7 +4632,8 @@
         "type": "NEED_BASED",
         "name": "Politecnico di Milano ISU Grant",
         "amount_usd": 8000.0,
-        "notes": "Income-based; covers tuition + housing for eligible students"
+        "notes": "Income-based; covers tuition + housing for eligible students",
+        "degree_level": "UNDERGRADUATE"
       }
     ]
   },
@@ -4617,7 +4686,8 @@
       {
         "type": "BILATERAL",
         "name": "Chevening-TEV UK Scholarship",
-        "amount_usd": 55000.0
+        "amount_usd": 55000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -4671,7 +4741,8 @@
       {
         "type": "NEED_BASED",
         "name": "Politecnico di Milano ISU Grant",
-        "amount_usd": 8000.0
+        "amount_usd": 8000.0,
+        "degree_level": "UNDERGRADUATE"
       }
     ]
   },
@@ -4819,7 +4890,8 @@
       {
         "type": "BILATERAL",
         "name": "Jean Monnet Scholarship Programme",
-        "amount_usd": 25000.0
+        "amount_usd": 25000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },
@@ -4872,7 +4944,8 @@
       {
         "type": "BILATERAL",
         "name": "Chevening-TEV UK Scholarship",
-        "amount_usd": 55000.0
+        "amount_usd": 55000.0,
+        "degree_level": "POSTGRADUATE"
       }
     ]
   },

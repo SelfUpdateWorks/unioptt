@@ -288,29 +288,34 @@ export function computeAdvisories(
     vector.emotional_stability,
   ].some(s => s !== 50);
 
-  const mpqAssessed = vector.cultural_empathy !== 50;
-
-  const missingNames: string[] = [];
-  if (!riasecAssessed) missingNames.push("Kariyer İlgi Envanteri (RIASEC)");
-  if (!bigFiveAssessed) missingNames.push("Kişilik Profili (Big Five)");
-  if (!mpqAssessed) missingNames.push("Kültürlerarası Uyum Profili (MPQ-40)");
+  // The MPQ-40 was retired: it could not move any ranking, and its scores
+  // were being reported against norms that do not exist. Two batteries are
+  // live, so the denominator here is 2.
+  //
+  // Minutes are derived from the item counts the student actually answers —
+  // RIASEC 30 items, OFFPP-37 46 items, at roughly five seconds an item.
+  // The old figure multiplied a flat 15–20 minutes per battery and told
+  // students a seven-minute task would take an hour.
+  const BATTERIES: { assessed: boolean; name: string; minutes: number }[] = [
+    { assessed: riasecAssessed,  name: "Kariyer İlgi Envanteri (RIASEC)", minutes: 3 },
+    { assessed: bigFiveAssessed, name: "Kişilik Profili (OFFPP-37)",      minutes: 4 },
+  ];
+  const missingBatteries = BATTERIES.filter(b => !b.assessed);
+  const missingNames = missingBatteries.map(b => b.name);
+  const totalBatteries = BATTERIES.length;
+  const missingMinutes = missingBatteries.reduce((s, b) => s + b.minutes, 0);
 
   if (missingNames.length > 0) {
-    const priority: Priority =
-      missingNames.length === 3
-        ? "high"
-        : missingNames.length === 2
-        ? "medium"
-        : "low";
+    const priority: Priority = missingNames.length === totalBatteries ? "high" : "medium";
 
     advisories.push({
       type: "assessment",
       title: "Eksik Değerlendirmeler",
       icon: "🧠",
-      current: `${3 - missingNames.length} / 3 tamamlandı`,
-      target: "3 / 3 tamamlandı",
+      current: `${totalBatteries - missingNames.length} / ${totalBatteries} tamamlandı`,
+      target: `${totalBatteries} / ${totalBatteries} tamamlandı`,
       priority,
-      effortLabel: `${missingNames.length * 15}–${missingNames.length * 20} dakika`,
+      effortLabel: `${missingMinutes}–${missingMinutes + 3} dakika`,
       programsAffected: results.length,
       impactLabel: `Tüm öneriler eksik verilerle üretildi — tamamlamak doğruluğu artırır`,
       actions: missingNames.map((name, i) => ({

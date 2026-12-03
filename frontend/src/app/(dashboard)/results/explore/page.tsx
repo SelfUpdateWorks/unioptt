@@ -286,8 +286,13 @@ export default function ExplorePage() {
     return !academicKeys.has(k) && !fitKeys.has(k);
   });
 
-  const hasAssessment = list.some(r => (r.assessment_climb ?? 0) !== 0)
-    || Boolean(results.fit_list_suppressed_reason);
+  // Whether the student has taken an inventory is a fact about the student,
+  // not something to infer from the ranking. Reading it off the climbs was
+  // wrong twice over: an assessment that happens to move nothing reads as no
+  // assessment, and so does any ranking produced before the climb fields
+  // were deployed. Either way the student who had just finished both
+  // batteries was told to go and take them.
+  const hasAssessment = Boolean(vector?.riasec_completed || vector?.offpp_completed);
 
   return (
     <div className="space-y-5 pb-24"> {/* pb-24 leaves room for ShortlistDock */}
@@ -386,7 +391,7 @@ export default function ExplorePage() {
             <p className="font-semibold text-slate-800 text-sm">Sana Uygun 5 Program</p>
             <p className="text-[13px] text-slate-500 mt-0.5 leading-snug">
               Bu bölüm, ilgi envanterini tamamlayınca açılıyor. Akademik listede
-              alt sıralarda kalan ama sana uyan programları gösterir — yaklaşık 13 dakika.
+              alt sıralarda kalan ama sana uyan programları gösterir — yaklaşık 7 dakika.
             </p>
           </div>
           <a href="/assessment" className="btn-primary shrink-0 text-sm">Envanteri Yap →</a>
