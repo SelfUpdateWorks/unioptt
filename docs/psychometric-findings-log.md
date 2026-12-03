@@ -1070,3 +1070,76 @@ F30 came from fixing F11; F31 came from F17 and F28 landing on copy written
 before either existed. **Interface text is state**, and it went stale the
 moment the behaviour behind it changed. Every fix in Parts 8–13 touched
 behaviour; only this one went looking for the sentences that described it.
+
+---
+
+## Part 15 — F32: the suppression rule asked the wrong question (4 December)
+
+**The rule.** When the Academic 10 / Fit 5 split was built, the fit list was
+gated on `score_band(baseline) >= 4.0` — the spread between the 10th and 60th
+programme in the ranking a student would get with no inventory. The reasoning:
+*a narrow band means a small nudge reorders dozens of places, so the climb is
+score compression rather than signal.*
+
+**Why it was wrong.** That reasoning only holds if the nudge is small
+**relative to** the band. It never checked. Measured against the live profile
+that raised the question — RIASEC A75 S75 E50 C35 I15 R0, an Abitur holder
+with a €20k budget and German C1:
+
+| | |
+|---|---|
+| Baseline band, 10th–60th | **3.50 points** |
+| Assessment effect, best-helped minus least-helped | **7.00 points** |
+| **Effect ÷ band** | **2.0×** |
+
+The inventory moves scores twice as far as the entire academic spread. It is
+the dominant signal in that ranking, not noise within it — and it was lifting
+**Social and Cultural Anthropology (320→39), Communication Science (331→52),
+Arabic Studies (295→23), International Liberal Studies (324→63), Religious
+Studies (298→60)** out of the bottom third. Every one of those is right for an
+Artistic-Social profile. All were withheld.
+
+**The logical error, stated plainly.** Two claims were treated as one:
+
+1. *The academic ranking carries little information.* True — that is the open
+   `quality_score` gap, recorded as F17.
+2. *Therefore the fit ranking carries little information.* **Does not follow.**
+
+When academic criteria cannot separate the eligible options, interest is the
+correct tiebreaker, not a discredited one. **A flat band is a reason to show
+the fit list, not to hide it.**
+
+**How widespread.** Re-running all six personas plus the live profile:
+
+| Profile | Band | Effect | Old rule | New rule |
+|---|---|---|---|---|
+| P1 Zeynep | 7.10 | 6.70 | open | open |
+| P2 Can | 7.60 | 6.60 | open | open |
+| P3 Elif D. | 1.60 | 6.90 | **suppressed** | open |
+| P4 Mert | 2.60 | 6.80 | **suppressed** | open |
+| P5 Deniz | 3.50 | 6.50 | **suppressed** | open |
+| Live ASE profile | 3.50 | 7.00 | **suppressed** | open |
+
+**Four of five students who completed the inventory were shown nothing for
+it.** The product's single differentiator against every competitor was
+invisible to eighty per cent of the people who paid twelve minutes for it. The
+effect is 6.5–7.0 points in every case tested; it never once failed to
+separate.
+
+**The fix.** The gate now measures the effect itself —
+`FIT_LIST_MIN_EFFECT = 1.0` point of spread between the programme the
+assessment helps most and the one it helps least. That still excludes the
+genuinely inert case the original rule was reaching for, where every programme
+moves by the same constant and nothing reorders. It no longer withholds a real
+signal because the baseline happened to be flat.
+
+The narrow band now appears in the interface as the *reason* for the section
+rather than an excuse for its absence: *"Uygun programların akademik puanları
+birbirine çok yakın — bu yüzden ilgi profilin belirleyici oluyor."*
+
+**On how this was found.** The user filled in an inventory deliberately
+opposed to her academic profile, got nothing, and said so: *"akademik profile
+zıt bir envanter doldurdum ama yine uyum sonuçlarını getirmedi… bu kuralı
+silelim."* The instinct was right and the measurement above is why. *A
+threshold set from five personas and never re-examined became the thing that
+silenced the feature it was meant to protect.*

@@ -145,14 +145,32 @@ PSYCHOMETRIC_FIELDS = [
     "flexibility", "transition_safety",
 ]
 
-# Below this spread between the 10th and 60th programme, the fit list is
-# suppressed. Measured on the personas: a student on a narrow budget without
-# German has a band of 6.6–7.4 points and the list surfaces genuine
-# alternatives; an Abitur holder with a large budget, for whom 393 of 394
-# programmes are eligible, has a band of 1.6–2.6 — and there the same feature
-# moves programmes 280 places on a difference that means nothing. Ranking a
-# set the data cannot separate is not a feature, it is noise with a heading.
-FIT_LIST_MIN_BAND = 4.0
+# How much the assessment must actually move the scores before a separate fit
+# list is worth showing, in points of spread between the programme it helps
+# most and the one it helps least.
+#
+# This replaces a test on the *baseline* band — suppress the fit list when the
+# 10th and 60th programmes were within 4 points of each other. That test asked
+# the wrong question, and measurement showed it. A profile of A75 S75 E50 C35
+# I15 R0 against this catalogue gives a baseline band of 3.5 points and an
+# assessment effect of 7.0 points: the inventory moves scores twice as far as
+# the entire academic spread, and lifts Social and Cultural Anthropology,
+# Communication Science, Arabic Studies and Religious Studies from around rank
+# 300 into the top 60. Every one of those is right for that student, and all of
+# them were being withheld.
+#
+# The old rule conflated two claims. "The academic ranking carries little
+# information" was true — that is the open quality_score gap. "Therefore the
+# fit ranking carries little information" does not follow from it. When
+# academic criteria cannot separate the options, interest is the correct
+# tiebreaker rather than a discredited one; a flat band is a reason to show
+# the fit list, not to hide it.
+#
+# So the gate is now on the effect itself: did the assessment separate
+# anything? A threshold of 1.0 point excludes the genuinely inert case — where
+# every programme moves by the same amount and the ordering is unchanged —
+# without withholding a real signal because the baseline happened to be flat.
+FIT_LIST_MIN_EFFECT = 1.0
 
 
 def neutralise(student: StudentVectorInput) -> StudentVectorInput:

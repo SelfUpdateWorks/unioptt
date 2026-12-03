@@ -380,9 +380,20 @@ export default function ExplorePage() {
                   envanterden
                 </span>
               </div>
+              {/* A narrow academic band used to suppress this section. It now
+                  explains it: when the eligible programmes score within a point
+                  or two of each other, academic criteria have stopped
+                  separating them, and interest is the right tiebreaker. */}
               <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
                 Akademik listede alt sıralarda kalan, ama ilgi profiline göre öne çıkan programlar.
                 Yanlarındaki sayı, envanterin onları kaç sıra yukarı taşıdığını gösteriyor.
+                {results.score_band != null && results.score_band < 4 && (
+                  <>
+                    {" "}Uygun programların akademik puanları birbirine çok yakın
+                    (ilk 60 arasında {results.score_band.toFixed(1)} puan fark) —
+                    bu yüzden <strong>ilgi profilin belirleyici oluyor</strong>.
+                  </>
+                )}
               </p>
             </div>
           </div>

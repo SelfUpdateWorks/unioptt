@@ -13,7 +13,7 @@ from app.schemas.student import StudentVectorInput
 from app.schemas.matching import MatchResponse
 from app.schemas.prepare import PrepareResponse
 from app.services.matching import (
-    run_matching, neutralise, has_assessment, score_band, FIT_LIST_MIN_BAND,
+    run_matching, neutralise, has_assessment, score_band, FIT_LIST_MIN_EFFECT,
 )
 from app.services.culture_map import generate_culture_clash_report
 from app.services.prediction_log import log_prediction
@@ -102,13 +102,19 @@ async def _attach_assessment_effect(
             r.assessment_climb = base_rank[key] - i
             r.assessment_delta = round(r.match_score - base_score[key], 2)
 
-    if response.score_band < FIT_LIST_MIN_BAND:
+    # Gate on what the assessment did, not on how flat the baseline was.
+    # The spread between the programme it helped most and the one it helped
+    # least is the thing that decides whether a second list says anything.
+    deltas = [r.assessment_delta for r in response.results
+              if r.assessment_delta is not None]
+    effect = (max(deltas) - min(deltas)) if deltas else 0.0
+
+    if effect < FIT_LIST_MIN_EFFECT:
         response.fit_list_available = False
         response.fit_list_suppressed_reason = (
-            f"Uygun programların puanları birbirine çok yakın "
-            f"(ilk 60 arasında yalnızca {response.score_band:.1f} puan fark var). "
-            f"Envanterin bu listede anlamlı bir ayrım üretmiyor, o yüzden "
-            f"ayrı bir uyum sıralaması göstermiyoruz."
+            "Envanterin bu listedeki programları birbirinden ayırmadı — "
+            "hepsini neredeyse aynı ölçüde etkiledi, bu yüzden ayrı bir "
+            "uyum sıralaması göstermiyoruz."
         )
     else:
         response.fit_list_available = True

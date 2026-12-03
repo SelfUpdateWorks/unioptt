@@ -42,7 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.schemas.student import StudentVectorInput        # noqa: E402
 from app.services.matching import (                       # noqa: E402
-    run_matching, neutralise, score_band, PSYCHOMETRIC_FIELDS, FIT_LIST_MIN_BAND,
+    run_matching, neutralise, score_band, PSYCHOMETRIC_FIELDS, FIT_LIST_MIN_EFFECT,
 )
 from scripts.personas import PERSONAS, build_vector       # noqa: E402
 
