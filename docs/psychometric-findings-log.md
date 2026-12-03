@@ -909,3 +909,52 @@ to Investigative.
 an international-readiness construct in this product. Inventing a second
 formula would repeat the original error with better arithmetic. *When the
 measurement does not exist, the honest output is the input.*
+
+---
+
+## Part 12 — Three more claims the report could not support (3 December)
+
+Found by reading the generated report against the engine, after the DNA strip
+fix. All three are the same shape: **a weight stated in the interface that the
+engine does not apply.**
+
+**F25 — "MPQ-40 puanları eşleşme skorunun %40'ını oluşturur."** The report
+carried a full Kültürlerarası Uyum Profili panel — five scales, all showing
+50/100 because the battery was retired in November — closing with that
+sentence. The MPQ contributes **nothing**: the battery is gone from the
+inventory flow, the fields are never written, and the Stage 3 `cultural_fit`
+term is a dead constant. The panel and the claim are deleted. A sixth bar in
+the same panel, "Stres Yönetimi (OFFPP)", duplicated `emotional_stability`
+already shown in the OFFPP section under its own name.
+
+**F26 — "UCAF skorları bölüm ağırlıklı eşleşmede %10 paya sahiptir."**
+`verbal_logic_score` and `quantitative_reasoning_score` appear **zero times**
+in `matching.py`. The share is 0%. The section is otherwise honest — it says
+the test is not ready and labels both bars as neutral placeholders — so the
+sentence was corrected rather than the panel removed. *Two independent
+weight claims in one report, neither true, is not a slip; it is what happens
+when interface copy is written from a design document instead of from the
+code.*
+
+**F27 — the report silently showed the blended ranking.** Section 6 listed
+`results.results` under "En İyi N Eşleşme". That is the ranking *with* the
+inventory applied. The results page, since the Academic 10 / Fit 5 split,
+shows the academic ranking separately — so a student who had just taken the
+inventory saw one order on screen and a different order in their report, with
+nothing explaining why. The heading now states which ranking it is, and says
+whether the inventory was included.
+
+*Observed by the user before it was found in code: "in the report it shows
+the results and the top of the list is different than academic list."*
+
+### The pattern across F23, F25, F26 and F27
+
+Four defects in two days, all interface copy asserting a relationship to the
+engine that the engine does not have — a readiness index with no instrument,
+a 40% weight that is 0%, a 10% weight that is 0%, and an unlabelled ranking.
+The engine itself was correct in every case. **The product's transparency
+claim is only as good as its least-checked sentence**, and interface strings
+were the part never checked against the code.
+
+Worth a standing rule: *any sentence in the interface that names a weight, a
+share or a score must cite the constant it comes from, or not be written.*

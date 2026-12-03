@@ -16,13 +16,6 @@ const RIASEC_META: Record<string, { tr: string; desc: string; color: string }> =
   C: { tr: "Geleneksel",  desc: "Düzenli çalışma, veri, sistemler",           color: "#64748b" },
 };
 
-const MPQ_META = [
-  { key: "cultural_empathy",        tr: "Kültürel Empati",    desc: "Farklı kültürleri anlama ve saygı duyma kapasitesi" },
-  { key: "social_initiative",       tr: "Sosyal İnisiyatif",  desc: "Yeni ortamlarda ilk adımı atma isteği" },
-  { key: "open_mindedness",         tr: "Açık Fikirlilik",    desc: "Farklı bakış açılarına ve yeniliğe açıklık" },
-  { key: "emotional_stability_mpq", tr: "Duygusal Denge",     desc: "Belirsizlik ve stres karşısında istikrar (MPQ-40)" },
-  { key: "transition_safety",       tr: "Geçiş Güveni",      desc: "Yeni bir ülkede yaşam kurma özgüveni" },
-];
 
 // Blueprint Template A §2 — OFFPP-37 Big Five display labels
 const OFFPP_META = [
@@ -279,7 +272,8 @@ function CareerSuperpower({ vector }: { vector: StudentVectorInput }) {
       </div>
       <p className="text-xs text-slate-500 leading-relaxed">
         UCAF (Universal Cognitive Aptitude Framework) sözel mantık ve sayısal akıl yürütme
-        kapasitesini ölçer. Bu skorlar bölüm ağırlıklı eşleşmede %10 paya sahiptir.
+        kapasitesini ölçmek üzere tasarlanıyor. Test henüz hazır olmadığı için bu skorlar
+        şu anda eşleştirmeye <strong>hiç katkı vermiyor</strong>.
       </p>
       <div className="grid sm:grid-cols-2 gap-3">
         <div>
@@ -572,30 +566,6 @@ export default function ReportPage() {
           {/* §3 — Interest-Major Fit */}
           <InterestMajorFit vector={vector} results={results} />
 
-          {/* §4 — MPQ-40 Cross-Cultural Profile */}
-          <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-3">
-            <h3 className="font-semibold text-slate-800">Kültürlerarası Uyum Profili (MPQ-40)</h3>
-            {MPQ_META.map(({ key, tr, desc }) => (
-              <ScoreBar
-                key={key}
-                label={tr}
-                value={(vector as unknown as Record<string, number>)[key] ?? 50}
-                color="#6366f1"
-                desc={desc}
-              />
-            ))}
-            <ScoreBar
-              label="Stres Yönetimi (OFFPP)"
-              value={vector.emotional_stability}
-              color="#10b981"
-              desc="Akademik baskı ve geçiş dönemlerinde toparlanma kapasitesi"
-            />
-            <p className="text-xs text-slate-400 pt-1">
-              MPQ-40 puanları eşleşme skorunun %40'ını oluşturur ve program uyumunda
-              belirleyici rol oynar.
-            </p>
-          </div>
-
           {/* §5 — Culture Map (per matched country) */}
           {matchedCountriesWithReports.length > 0 && (
             <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-3">
@@ -614,9 +584,20 @@ export default function ReportPage() {
 
           {/* §6 — Match results */}
           <div className="space-y-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-1">
-              En İyi {results.results.length} Eşleşme
-            </p>
+            <div className="px-1">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                Tüm Eşleşmeler — {results.results.length} program
+              </p>
+              {/* This list is the blended ranking: academic eligibility plus the
+                  inventory. The results page shows the two separately, so without
+                  this line the report's order looks inexplicably different from
+                  the Akademik İlk 10 the student saw a moment earlier. */}
+              <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                {vector.riasec_completed || vector.offpp_completed
+                  ? "Akademik uygunluk ve envanter sonuçları birlikte sıralandı — bu yüzden sıra, Sonuçlar sayfasındaki Akademik İlk 10'dan farklı olabilir."
+                  : "Yalnızca akademik uygunluğa göre sıralandı; envanter yapılmadı."}
+              </p>
+            </div>
             {results.results.map((r, i) => (
               <MatchRow key={i} r={r} rank={i + 1} />
             ))}

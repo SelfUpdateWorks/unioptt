@@ -12,8 +12,30 @@ import { shortlistApi, type ShortlistItemDTO } from "./api";
 
 export { toSlug };
 
-const STORAGE_KEY  = "kdde_shortlist";
-const MAX_ENTRIES  = 5;
+function currentStudentId(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("kdde_student_id");
+}
+
+const STORAGE_PREFIX = "kdde_shortlist";
+const MAX_ENTRIES    = 5;
+
+/** The storage key for the student who is signed in right now.
+ *
+ *  This used to be one global key, "kdde_shortlist", shared by every account
+ *  that had ever used the browser. Two consequences, both seen in testing:
+ *  a new profile opened its Seç page already holding the previous profile's
+ *  five universities, and — worse — because hydrateFromServer() pushes any
+ *  local entries up via /sync, those universities were then written into the
+ *  new student's server record. One person's choices became another's data.
+ *
+ *  Signed out, the shortlist is per-browser and ephemeral; that is the
+ *  anonymous key below, and it is cleared the moment a student signs in.
+ */
+function storageKey(): string {
+  const sid = currentStudentId();
+  return sid ? `${STORAGE_PREFIX}:${sid}` : `${STORAGE_PREFIX}:anon`;
+}
 
 /**
  * Server sync.
@@ -28,10 +50,6 @@ const MAX_ENTRIES  = 5;
  * student's action. On mount the server list is treated as authoritative, with
  * any purely local entries pushed up once via /sync.
  */
-function currentStudentId(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem("kdde_student_id");
-}
 
 function toDTO(e: ShortlistEntry): ShortlistItemDTO {
   return {
@@ -47,7 +65,7 @@ function toDTO(e: ShortlistEntry): ShortlistItemDTO {
 function readStorage(): ShortlistEntry[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey());
     return raw ? (JSON.parse(raw) as ShortlistEntry[]) : [];
   } catch {
     return [];
@@ -56,7 +74,7 @@ function readStorage(): ShortlistEntry[] {
 
 function writeStorage(entries: ShortlistEntry[]): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  localStorage.setItem(storageKey(), JSON.stringify(entries));
 }
 
 /**
