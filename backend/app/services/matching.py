@@ -128,6 +128,59 @@ def _normalize_country(name: str) -> str:
 # RIASEC hexagon order
 RIASEC_ORDER = ["R", "I", "A", "S", "E", "C"]
 
+# ── Separating the academic ranking from the assessment's effect ─────────────
+# The engine returns one blended score, so the assessment's contribution cannot
+# be read out of it. It is measured instead by running the same student twice:
+# once as they are, and once with every psychometric field neutralised. The
+# second run is not a hypothetical — it is exactly what a student who has not
+# taken the batteries sees, because the engine already treats a missing battery
+# as neutral.
+#
+# The difference between the two runs is the assessment's whole effect, and the
+# programmes that climb are the ones it favours.
+PSYCHOMETRIC_FIELDS = [
+    "realistic", "investigative", "artistic", "social", "enterprising", "conventional",
+    "openness", "conscientiousness", "extraversion", "agreeableness", "emotional_stability",
+    "cultural_empathy", "social_initiative", "open_mindedness", "emotional_stability_mpq",
+    "flexibility", "transition_safety",
+]
+
+# Below this spread between the 10th and 60th programme, the fit list is
+# suppressed. Measured on the personas: a student on a narrow budget without
+# German has a band of 6.6–7.4 points and the list surfaces genuine
+# alternatives; an Abitur holder with a large budget, for whom 393 of 394
+# programmes are eligible, has a band of 1.6–2.6 — and there the same feature
+# moves programmes 280 places on a difference that means nothing. Ranking a
+# set the data cannot separate is not a feature, it is noise with a heading.
+FIT_LIST_MIN_BAND = 4.0
+
+
+def neutralise(student: StudentVectorInput) -> StudentVectorInput:
+    """The same student as if they had taken no assessment."""
+    patch: dict = {f: 50.0 for f in PSYCHOMETRIC_FIELDS}
+    patch.update(riasec_completed=False, offpp_completed=False, mpq_completed=False)
+    return student.model_copy(update=patch)
+
+
+def has_assessment(student: StudentVectorInput) -> bool:
+    return any(getattr(student, f, False)
+               for f in ("riasec_completed", "offpp_completed", "mpq_completed"))
+
+
+def score_band(scores: list[float], lo: int = 10, hi: int = 60) -> float:
+    """Spread between the lo-th and hi-th programme, descending.
+
+    How much room the ranking actually has. A wide band means the positions
+    carry information; a narrow one means the order is close to arbitrary and
+    a small nudge reorders half the list.
+    """
+    if len(scores) < lo + 1:
+        return 0.0
+    ordered = sorted(scores, reverse=True)
+    top = ordered[lo - 1]
+    bottom = ordered[min(hi, len(ordered)) - 1]
+    return round(top - bottom, 2)
+
 # Industry demand proxy score by program_type (0–100); used when programs.json lacks field
 INDUSTRY_DEMAND_DEFAULTS: dict[str, float] = {
     "Computer Science":  92.0,

@@ -12,7 +12,9 @@ from app.routers.profile import get_match_vector
 from app.schemas.student import StudentVectorInput
 from app.schemas.matching import MatchResponse
 from app.schemas.prepare import PrepareResponse
-from app.services.matching import run_matching
+from app.services.matching import (
+    run_matching, neutralise, has_assessment, score_band, FIT_LIST_MIN_BAND,
+)
 from app.services.culture_map import generate_culture_clash_report
 from app.services.prediction_log import log_prediction
 from app.services.prepare_builder import build_prepare_response, to_slug
@@ -35,9 +37,81 @@ async def calculate_matches(
     admitted, enrolled) can be joined back to what was actually recommended.
     Logging is best-effort and never blocks the response.
     """
+    # Defence in depth. /profile/{id}/match-vector already refuses to assemble
+    # a vector from an incomplete profile, but this endpoint accepts a vector
+    # from any caller, so it checks the same three things for itself. An empty
+    # profile produced a full ranked report before this existed.
+    missing = [
+        name for name, empty in (
+            ("curriculum_type", not student.curriculum_type),
+            ("max_annual_budget_usd", not student.max_annual_budget_usd),
+            ("languages", not student.languages),
+        ) if empty
+    ]
+    if missing:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "profile_incomplete",
+                "missing": missing,
+                "message": "Eşleştirme için önce profilini tamamlamalısın.",
+            },
+        )
+
     response = await run_matching(student)
+    await _attach_assessment_effect(student, response)
     await log_prediction(db, student, response)
     return response
+
+
+async def _attach_assessment_effect(
+    student: StudentVectorInput,
+    response: MatchResponse,
+) -> None:
+    """Measure what the assessment did, by scoring the same student without it.
+
+    The engine returns one blended score, so the assessment's share cannot be
+    read out of a single run. Running twice gives it exactly: the second run
+    is the ranking the student would see having taken no battery, which is a
+    real state of the product rather than a hypothetical.
+
+    The second run costs nothing worth counting — the engine is deterministic
+    and makes no model call — and it buys the one thing the interface needs to
+    separate "programmes you can get into and afford" from "programmes that
+    suit you".
+    """
+    response.score_band = score_band([r.match_score for r in response.results])
+
+    if not has_assessment(student):
+        response.fit_list_available = False
+        return
+
+    baseline = await run_matching(neutralise(student))
+    base_rank = {(r.university_name, r.program_name): i
+                 for i, r in enumerate(baseline.results, 1)}
+    base_score = {(r.university_name, r.program_name): r.match_score
+                  for r in baseline.results}
+
+    # The band is measured on the baseline: how much room the ranking has
+    # before the assessment touches it.
+    response.score_band = score_band([r.match_score for r in baseline.results])
+
+    for i, r in enumerate(response.results, 1):
+        key = (r.university_name, r.program_name)
+        if key in base_rank:
+            r.assessment_climb = base_rank[key] - i
+            r.assessment_delta = round(r.match_score - base_score[key], 2)
+
+    if response.score_band < FIT_LIST_MIN_BAND:
+        response.fit_list_available = False
+        response.fit_list_suppressed_reason = (
+            f"Uygun programların puanları birbirine çok yakın "
+            f"(ilk 60 arasında yalnızca {response.score_band:.1f} puan fark var). "
+            f"Envanterin bu listede anlamlı bir ayrım üretmiyor, o yüzden "
+            f"ayrı bir uyum sıralaması göstermiyoruz."
+        )
+    else:
+        response.fit_list_available = True
 
 
 @router.get("/prepare/{program_slug}", response_model=PrepareResponse)

@@ -225,7 +225,7 @@ export default function AssessmentPage() {
     <div>
       <h1 className="text-2xl font-bold text-slate-900 mb-1">Değerlendirme Envanterleri</h1>
       <p className="text-sm text-slate-500 mb-8">
-        Eşleştirmen profilinle zaten hazır — sonuçlarını şimdi görebilirsin.
+        Eşleştirme için envanter gerekmiyor — profilin yeterli.
         Bu envanterler listeyi keskinleştirir ve raporuna <strong>Sana Uygun 5 Program</strong>{" "}
         bölümünü ekler.
       </p>

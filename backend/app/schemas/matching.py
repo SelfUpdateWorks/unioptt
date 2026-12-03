@@ -62,6 +62,12 @@ class ProgramMatchResult(BaseModel):
     # Single source of truth — consumed by recommendation cards, Decision Lab,
     # comparison tables, and premium PDF without independent recalculation.
 
+    # ── What the assessment did to this programme ────────────────────────────
+    # Measured by scoring the student twice, once with the batteries
+    # neutralised. Both are zero when no battery has been completed.
+    assessment_delta: float = 0.0        # points the assessment added
+    assessment_climb: int = 0            # places it moved up the ranking
+
 
 class NoMatchesRationale(BaseModel):
     """
@@ -88,3 +94,20 @@ class MatchResponse(BaseModel):
     no_matches_rationale: NoMatchesRationale | None = None
     # Populated only when eligible_count == 0.
     # Frontend must render this instead of an empty results list.
+
+    # ── Academic list vs fit list ────────────────────────────────────────────
+    # The academic ranking is the one a student sees without any assessment:
+    # eligibility, cost and visa. The fit list is what the assessment adds —
+    # the programmes it lifts out of the middle of that ranking.
+    score_band: float = 0.0
+    # Spread between the 10th and 60th programme. How much room the ranking has.
+
+    fit_list_available: bool = False
+    # False when no battery is complete, and also when the band is too narrow
+    # for the assessment's effect to mean anything. In the second case the
+    # honest answer is that these options are too alike to separate, not a
+    # ranked five that looks like a finding.
+
+    fit_list_suppressed_reason: str = ""
+    # Shown to the student when fit_list_available is false despite a
+    # completed assessment. Empty otherwise.

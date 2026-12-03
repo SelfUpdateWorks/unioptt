@@ -176,6 +176,11 @@ export interface ProgramMatchResult {
   confidence_label: "Çok Yüksek" | "Yüksek" | "Orta" | "Düşük" | "Çok Düşük" | string;
   /** Missing-evidence bullets consumed by cards, Decision Lab, PDF, comparison view. */
   confidence_reasons: string[];
+
+  /** Points the assessment added to this programme. 0 when no battery is done. */
+  assessment_delta: number;
+  /** Places it moved up once the assessment was included. 0 when none is done. */
+  assessment_climb: number;
 }
 
 export interface MatchResponse {
@@ -188,6 +193,13 @@ export interface MatchResponse {
 
   // Sprint D: populated only when eligible_count === 0
   no_matches_rationale?: NoMatchesRationale;
+
+  /** Spread between the 10th and 60th programme — how much room the ranking has. */
+  score_band: number;
+  /** False when no battery is done, or when the band is too narrow to rank on. */
+  fit_list_available: boolean;
+  /** Why the fit list is hidden despite a completed assessment. */
+  fit_list_suppressed_reason: string;
 }
 
 // ─── Assessment ───────────────────────────────────────────────────────────────

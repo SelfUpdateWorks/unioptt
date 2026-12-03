@@ -37,6 +37,41 @@ async def get_match_vector(student_id: str, db: AsyncSession = Depends(get_db)):
     if not profile:
         raise HTTPException(status_code=404, detail="Profil bulunamadi.")
 
+    # ── Minimum viable profile ────────────────────────────────────────────────
+    # Matching needs something to match on. Without these three fields the
+    # engine has no eligibility gate, no budget and no language test to apply,
+    # so every programme passes and the ranking is sorted noise — which is what
+    # an empty account produced: 394 programmes "analysed", every card marked
+    # Çok Düşük confidence, and a report that looked authoritative and meant
+    # nothing.
+    #
+    # Worse, curriculum_type used to default to "ANADOLU_LISESI" here. That is
+    # not a safe fallback: it invents a fact about the student, and that fact
+    # drives the diploma recognition rules. A product whose claim is that every
+    # statement carries its source cannot start by assuming which school
+    # someone attended.
+    #
+    # The assessment is deliberately NOT required. The engine scores a missing
+    # battery as neutral by design and that path is tested; a missing profile
+    # has no such fallback because there is nothing to fall back to.
+    missing: list[str] = []
+    if not profile.curriculum_type:
+        missing.append("curriculum_type")
+    if not profile.max_annual_budget_usd:
+        missing.append("max_annual_budget_usd")
+    if not profile.languages:
+        missing.append("languages")
+
+    if missing:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "profile_incomplete",
+                "missing": missing,
+                "message": "Eşleştirme için önce profilini tamamlamalısın.",
+            },
+        )
+
     ps = profile.psychometrics
     ad = profile.adaptability
 
@@ -48,7 +83,10 @@ async def get_match_vector(student_id: str, db: AsyncSession = Depends(get_db)):
         "dual_citizenship": profile.dual_citizenship,
         "has_blue_card": profile.has_blue_card,
         "high_school_name": getattr(profile, "high_school_name", None),
-        "curriculum_type": profile.curriculum_type or "ANADOLU_LISESI",
+        # Guaranteed non-empty by the completeness check above. No fallback
+        # here on purpose: an invented curriculum would feed the recognition
+        # rules as though it were a known fact.
+        "curriculum_type": profile.curriculum_type,
         "gpa_unweighted": profile.gpa_unweighted or 0.0,
         "diploma_score": profile.diploma_score,
         "yks_numerical_score": profile.yks_numerical_score,

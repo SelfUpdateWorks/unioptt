@@ -54,8 +54,22 @@ function writeCachedResults(r: MatchResponse): void {
   } catch { /* quota exceeded — ignore */ }
 }
 
+/** The minimum the engine needs before a ranking means anything.
+ *
+ *  Matches the server-side check in profile.py and match.py — the three must
+ *  agree, or the interface offers a button the API will refuse.
+ *
+ *  GPA is deliberately not required. A student who has not sat their exams yet
+ *  still has a curriculum, a budget and a language level, and the engine
+ *  scores a missing grade as neutral rather than penalising it. Curriculum
+ *  type is required because it drives the diploma recognition rules: without
+ *  it there is no eligibility gate at all, every programme passes, and the
+ *  result is a ranked list of noise.
+ */
 function isProfileComplete(v: StudentVectorInput): boolean {
-  return v.max_annual_budget_usd > 0 && v.gpa_unweighted > 0 && v.languages.length > 0;
+  return Boolean(v.curriculum_type)
+    && v.max_annual_budget_usd > 0
+    && v.languages.length > 0;
 }
 
 export function ResultsProvider({ children }: { children: ReactNode }) {

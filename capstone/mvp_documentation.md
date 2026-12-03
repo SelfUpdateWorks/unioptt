@@ -117,7 +117,23 @@ interest classes with 39 sharing an identical score.
 | Logging fails | `prediction_log` swallows its own errors. A logging fault must never cost a student their results |
 | Duplicate shortlist entry | Unique constraint on (student, programme); the client de-duplicates before sending |
 
-### Two defects found and fixed during this work
+### Three defects found and fixed during this work
+
+**An empty account could run a match and receive a full report.** Making the
+assessment optional on 1 December opened a gap it was not meant to open: a new
+account with no profile reached the results page, pressed the button, and got
+394 programmes "analysed", every card at Çok Düşük confidence. Worse, the
+profile endpoint filled the missing curriculum type with a default of
+`ANADOLU_LISESI` — inventing a fact about the student that then drove the
+diploma recognition rules.
+
+Both are fixed. A minimum profile — curriculum type, budget, at least one
+language — is now required by the API, by the results page, and by the same
+definition in all three places. GPA is deliberately not required: a student who
+has not sat their exams still has a curriculum and a budget, and the engine
+scores a missing grade as neutral. **The assessment stays optional; the
+profile does not.** The engine has a tested fallback for a missing battery and
+none for a missing profile, because there is nothing to fall back to.
 
 **Minors could not register.** The parental-consent OTP was held in an
 in-memory dict and looked up *by code value*, so a restart lost every pending
@@ -198,6 +214,7 @@ Listed because a reader will find them, and finding them listed is better.
 | Single Render instance, Oregon | No failover; personal data crosses the Atlantic. Frankfurt move scheduled before the pilot |
 | No privacy notice, no retention periods, no analytics consent | Blocking items for the pilot — `compliance/gdpr_documentation.md` §7 |
 | No automated tests | Verification is by script and by persona, not by CI |
+| 9 npm vulnerabilities, 8 high and 1 critical; Next.js 14.2.3 is flagged as carrying one | Not patched before submission — the upgrade crosses a major version with no time to test. First task after submission, and before any real user data |
 
 **The band-width finding is the most interesting of these.** For a student
 with an Abitur and a large budget, 393 of 394 programmes are eligible and

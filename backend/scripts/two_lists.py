@@ -41,27 +41,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.schemas.student import StudentVectorInput        # noqa: E402
-from app.services.matching import run_matching            # noqa: E402
+from app.services.matching import (                       # noqa: E402
+    run_matching, neutralise, score_band, PSYCHOMETRIC_FIELDS, FIT_LIST_MIN_BAND,
+)
 from scripts.personas import PERSONAS, build_vector       # noqa: E402
 
 ACADEMIC_N = 10
 FIT_N = 5
 
-# The fields the batteries write. Neutralising these is what separates run A
-# from run B.
-PSYCHOMETRIC_FIELDS = [
-    "realistic", "investigative", "artistic", "social", "enterprising", "conventional",
-    "openness", "conscientiousness", "extraversion", "agreeableness", "emotional_stability",
-    "cultural_empathy", "social_initiative", "open_mindedness", "emotional_stability_mpq",
-    "flexibility", "transition_safety",
-]
-
-
-def neutralise(vec: StudentVectorInput) -> StudentVectorInput:
-    """Return the same student as if they had not taken any battery."""
-    patch = {f: 50.0 for f in PSYCHOMETRIC_FIELDS}
-    patch.update(riasec_completed=False, offpp_completed=False, mpq_completed=False)
-    return vec.model_copy(update=patch)
+# PSYCHOMETRIC_FIELDS and neutralise() now live in the engine, so the script
+# and the API measure the same thing. They were duplicated here first; two
+# definitions of 'without the assessment' would have drifted apart.
 
 
 def key(r) -> str:

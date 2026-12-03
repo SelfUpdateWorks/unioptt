@@ -49,6 +49,12 @@ export const CATEGORIES: Category[] = [
 
 // ─── Language labels ──────────────────────────────────────────────────────────
 
+/** Look a category up by key. The results page groups by shortlist rather than
+ *  by category now, but each card still shows its own badge, so it needs the
+ *  category object for a single programme rather than the whole array. */
+export const CATEGORY_BY_KEY: Record<CategoryKey, Category> =
+  Object.fromEntries(CATEGORIES.map(c => [c.key, c])) as Record<CategoryKey, Category>;
+
 export const LANG_LABEL: Record<string, string> = {
   EN: "İngilizce", DE: "Almanca", FR: "Fransızca",
   IT: "İtalyanca", NL: "Hollandaca", ES: "İspanyolca",

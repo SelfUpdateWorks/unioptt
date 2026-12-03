@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useResultsContext } from "@/lib/results-context";
-import { categorize, CATEGORIES } from "@/lib/match-utils";
-import type { CategoryKey } from "@/lib/match-utils";
+import { categorize, CATEGORY_BY_KEY } from "@/lib/match-utils";
 import { ExploreCard }       from "@/components/results/ExploreCard";
 import { ShortlistDock }     from "@/components/results/ShortlistDock";
 import { ResultsTrustStrip } from "@/components/trust/TrustLayer";
-import type { ProgramMatchResult, StudentVectorInput } from "@/lib/types";
+import type { StudentVectorInput } from "@/lib/types";
 import { track } from "@/lib/analytics";
 
 // ─── Narrative helpers (Explore-only — not needed elsewhere) ──────────────────
@@ -141,10 +140,21 @@ function PreMatchView({
 
   return (
     <div className="space-y-5">
+      {/* This used to be advice — "your results will be more accurate if you
+          complete your profile" — beside an enabled button. A new account
+          could therefore run a match on nothing and receive 394 programmes
+          "analysed", every card at Çok Düşük confidence: a report that looked
+          authoritative and said nothing. Matching without a curriculum, a
+          budget or a language has no eligibility gate to apply, so every
+          programme passes and the ranking is sorted noise.
+          The assessment stays optional; the profile does not. */}
       {!profileComplete && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3 text-sm text-amber-800">
           <span className="text-xl shrink-0">⚠️</span>
-          <span>Profilini tamamlarsan sonuçlar çok daha isabetli olacak.</span>
+          <span>
+            Eşleştirme için <strong>lise türün, bütçen ve dil seviyen</strong> gerekli —
+            bunlar olmadan hangi programlara başvurabileceğini hesaplayamayız.
+          </span>
           <a href="/profile" className="ml-auto shrink-0 text-xs font-semibold px-3 py-1.5 bg-white border border-amber-300 rounded-lg text-amber-700 hover:bg-amber-50 transition-colors">
             Profili Tamamla →
           </a>
@@ -155,11 +165,17 @@ function PreMatchView({
       )}
       <DNAStrip v={vector} />
       <div className="text-center pt-2">
-        <button onClick={runMatch} disabled={loadingMatch} className="btn-primary text-base px-8 py-3">
+        <button
+          onClick={runMatch}
+          disabled={loadingMatch || !profileComplete}
+          className="btn-primary text-base px-8 py-3 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
           {loadingMatch ? "Hesaplanıyor…" : "Üniversiteleri Eşleştir →"}
         </button>
         <p className="text-xs text-slate-400 mt-2">
-          94 program · psikometrik profil · Numbeo yaşam maliyeti verisi
+          {profileComplete
+            ? "394 program · akademik, finansal ve vize uygunluğu · Numbeo yaşam maliyeti verisi"
+            : "Profilini tamamladığında bu düğme açılacak."}
         </p>
       </div>
     </div>
@@ -234,18 +250,44 @@ export default function ExplorePage() {
     );
   }
 
-  // Build buckets keyed by category
-  const buckets: Record<CategoryKey, Array<{ result: ProgramMatchResult; rank: number }>> = {
-    best: [], dream: [], safe: [], gem: [],
-  };
-  list.forEach((r, i) => { buckets[categorize(r)].push({ result: r, rank: i + 1 }); });
+  // ── Two lists ─────────────────────────────────────────────────────────────
+  // The academic list answers "where can I get in, and afford to go?" — the
+  // ranking a student sees having taken no assessment. The fit list is what
+  // the assessment adds on top: the programmes it lifts out of the middle of
+  // that ranking.
+  //
+  // The server returns the real ranking plus, per programme, how far the
+  // assessment moved it. The baseline position is therefore just the current
+  // one plus that climb, and no second payload is needed.
+  const ranked = list.map((r, i) => ({
+    result: r,
+    rank: i + 1,
+    baseRank: i + 1 + (r.assessment_climb ?? 0),
+  }));
 
-  const catCounts = {
-    best:  buckets.best.length,
-    dream: buckets.dream.length,
-    safe:  buckets.safe.length,
-    gem:   buckets.gem.length,
-  };
+  const academic = [...ranked].sort((a, b) => a.baseRank - b.baseRank).slice(0, 10);
+  const academicKeys = new Set(
+    academic.map(x => `${x.result.university_name}|${x.result.program_name}`)
+  );
+
+  const fit = results.fit_list_available
+    ? [...ranked]
+        .filter(x => !academicKeys.has(`${x.result.university_name}|${x.result.program_name}`))
+        .filter(x => (x.result.assessment_climb ?? 0) > 0)
+        .sort((a, b) => (b.result.assessment_climb ?? 0) - (a.result.assessment_climb ?? 0))
+        .slice(0, 5)
+    : [];
+
+  const fitKeys = new Set(
+    fit.map(x => `${x.result.university_name}|${x.result.program_name}`)
+  );
+  const rest = ranked.filter(x => {
+    const k = `${x.result.university_name}|${x.result.program_name}`;
+    return !academicKeys.has(k) && !fitKeys.has(k);
+  });
+
+  const hasAssessment = list.some(r => (r.assessment_climb ?? 0) !== 0)
+    || Boolean(results.fit_list_suppressed_reason);
 
   return (
     <div className="space-y-5 pb-24"> {/* pb-24 leaves room for ShortlistDock */}
@@ -275,49 +317,117 @@ export default function ExplorePage() {
       {/* DNA strip */}
       {vector && <DNAStrip v={vector} />}
 
-      {/* Summary chips */}
-      <div className="flex items-center gap-1.5 flex-wrap">
-        {catCounts.best  > 0 && <span className="px-2.5 py-1 bg-amber-50  text-amber-700  text-[11px] font-bold rounded-full border border-amber-100">🏆 {catCounts.best}  En İyi</span>}
-        {catCounts.dream > 0 && <span className="px-2.5 py-1 bg-violet-50 text-violet-700 text-[11px] font-bold rounded-full border border-violet-100">⭐ {catCounts.dream} Hedef</span>}
-        {catCounts.safe  > 0 && <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-bold rounded-full border border-emerald-100">🛡 {catCounts.safe}  Güvenli</span>}
-        {catCounts.gem   > 0 && <span className="px-2.5 py-1 bg-teal-50   text-teal-700   text-[11px] font-bold rounded-full border border-teal-100">💎 {catCounts.gem}   Gizli Fırsat</span>}
-      </div>
-
-      {/* Category-grouped cards */}
-      {CATEGORIES.map(cat => {
-        const cards = buckets[cat.key];
-        if (cards.length === 0) return null;
-        return (
-          <div key={cat.key} className="space-y-2">
-            {/* Category header */}
-            <div className={`flex items-start gap-3 px-4 py-3 rounded-2xl border ${cat.headerBg} ${cat.headerBorder}`}>
-              <span className="text-xl shrink-0 leading-none mt-0.5">{cat.icon}</span>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="font-bold text-slate-900 text-sm">{cat.title}</h2>
-                  <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${cat.countBg} ${cat.countText}`}>
-                    {cards.length} program
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">{cat.subtitle}</p>
-              </div>
+      {/* ── 1 · Academic shortlist ─────────────────────────────────────── */}
+      <section className="space-y-2">
+        <div className="flex items-start gap-3 px-4 py-3 rounded-2xl border bg-slate-50 border-slate-200">
+          <span className="text-xl shrink-0 leading-none mt-0.5">🎓</span>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="font-bold text-slate-900 text-sm">Akademik İlk 10</h2>
+              <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-200 text-slate-700">
+                {academic.length} program
+              </span>
             </div>
+            <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+              Girebileceğin, bütçene uyan ve vize açısından uygun programlar.
+              Diploma tanınırlığı, maliyet ve dil şartına göre sıralandı.
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {academic.map(({ result, rank }) => (
+            <ExploreCard key={`a${rank}`} result={result} rank={rank}
+                         vector={vector ?? undefined} category={CATEGORY_BY_KEY[categorize(result)]} />
+          ))}
+        </div>
+      </section>
 
-            {/* Cards grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {cards.map(({ result, rank }) => (
-                <ExploreCard
-                  key={rank}
-                  result={result}
-                  rank={rank}
-                  vector={vector ?? undefined}
-                  category={cat}
-                />
-              ))}
+      {/* ── 2 · Fit shortlist — shown only when it means something ──────── */}
+      {fit.length > 0 && (
+        <section className="space-y-2">
+          <div className="flex items-start gap-3 px-4 py-3 rounded-2xl border bg-brand-50 border-brand-200">
+            <span className="text-xl shrink-0 leading-none mt-0.5">🧭</span>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="font-bold text-slate-900 text-sm">Sana Uygun {fit.length} Program</h2>
+                <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-brand-200 text-brand-800">
+                  envanterden
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                Akademik listede alt sıralarda kalan, ama ilgi profiline göre öne çıkan programlar.
+                Yanlarındaki sayı, envanterin onları kaç sıra yukarı taşıdığını gösteriyor.
+              </p>
             </div>
           </div>
-        );
-      })}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {fit.map(({ result, rank, baseRank }) => (
+              <div key={`f${rank}`} className="relative">
+                <span className="absolute -top-1.5 -right-1.5 z-10 text-[10px] font-bold px-2 py-0.5
+                                 rounded-full bg-brand-600 text-white shadow-sm">
+                  {baseRank}. → {rank}.
+                </span>
+                <ExploreCard result={result} rank={rank}
+                             vector={vector ?? undefined} category={CATEGORY_BY_KEY[categorize(result)]} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* The fit list is withheld in two different situations, and the
+          difference matters to the student: either they have not taken the
+          assessment, or they have and it cannot separate these programmes.
+          The second is a finding about their options, not a missing step. */}
+      {fit.length === 0 && !hasAssessment && (
+        <section className="rounded-2xl border border-dashed border-slate-200 bg-white p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <span className="text-2xl shrink-0">🧭</span>
+          <div className="flex-1">
+            <p className="font-semibold text-slate-800 text-sm">Sana Uygun 5 Program</p>
+            <p className="text-[13px] text-slate-500 mt-0.5 leading-snug">
+              Bu bölüm, ilgi envanterini tamamlayınca açılıyor. Akademik listede
+              alt sıralarda kalan ama sana uyan programları gösterir — yaklaşık 13 dakika.
+            </p>
+          </div>
+          <a href="/assessment" className="btn-primary shrink-0 text-sm">Envanteri Yap →</a>
+        </section>
+      )}
+
+      {fit.length === 0 && hasAssessment && results.fit_list_suppressed_reason && (
+        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 flex gap-3">
+          <span className="text-xl shrink-0">⚖️</span>
+          <div>
+            <p className="font-semibold text-amber-900 text-sm">
+              Uyum sıralaması bu profil için gösterilmiyor
+            </p>
+            <p className="text-[13px] text-amber-800 mt-1 leading-snug">
+              {results.fit_list_suppressed_reason}
+            </p>
+            <p className="text-[12px] text-amber-700 mt-2 leading-snug">
+              Bu iyi bir haber: seçeneklerinin çoğu sana açık. Envanter sonuçların
+              raporunda yine yer alıyor.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {/* ── 3 · Everything else, folded away ───────────────────────────── */}
+      {rest.length > 0 && (
+        <details className="group rounded-2xl border border-slate-200 bg-white">
+          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 rounded-2xl">
+            Diğer {rest.length} programı gör
+            <span className="ml-2 font-normal text-slate-400 text-[12px]">
+              uygun, ancak ilk listelere girmedi
+            </span>
+          </summary>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 pt-0">
+            {rest.map(({ result, rank }) => (
+              <ExploreCard key={`r${rank}`} result={result} rank={rank}
+                           vector={vector ?? undefined} category={CATEGORY_BY_KEY[categorize(result)]} />
+            ))}
+          </div>
+        </details>
+      )}
 
       {/* Shortlist dock (sticky, appears when ≥1 entry) */}
       <ShortlistDock />
