@@ -26,6 +26,20 @@ const OFFPP_META = [
   { key: "emotional_stability", tr: "Duygusal Denge",     desc: "Düşük = baskı altında kaygıya yatkınlık (Nörotizm ters)",  color: "#ef4444" },
 ];
 
+/** The academic ranking: the order the student saw on the results page.
+ *
+ *  The server returns the blended ranking plus, per programme, how far the
+ *  inventory moved it. A programme's position before that move is therefore
+ *  its current position plus the climb, and sorting on that recovers the
+ *  ranking the Akademik İlk 10 was drawn from.
+ */
+function academicOrder(results: MatchResponse): ProgramMatchResult[] {
+  return results.results
+    .map((r, i) => ({ r, baseRank: i + 1 + (r.assessment_climb ?? 0) }))
+    .sort((a, b) => a.baseRank - b.baseRank)
+    .map(x => x.r);
+}
+
 // ─── Dialogue guide (same logic as backend, for preview) ─────────────────────
 
 function dialogueGuide(v: StudentVectorInput, name: string): string[] {
@@ -253,72 +267,6 @@ function InterestMajorFit({ vector, results }: { vector: StudentVectorInput; res
   );
 }
 
-// ─── UCAF Career Superpower (Template A §1 — placeholder) ────────────────────
-
-function CareerSuperpower({ vector }: { vector: StudentVectorInput }) {
-  const vl = vector.verbal_logic_score ?? 50;
-  const qr = vector.quantitative_reasoning_score ?? 50;
-  const isPlaceholder = vl === 50 && qr === 50;
-
-  return (
-    <div className="p-5 bg-gradient-to-br from-brand-50 to-violet-50 border border-brand-200 rounded-2xl shadow-sm space-y-3">
-      <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-slate-800">⚡ Kariyer Süper Gücü (UCAF)</h3>
-        {isPlaceholder && (
-          <span className="text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full font-medium">
-            Yakında: Test Hazırlanıyor
-          </span>
-        )}
-      </div>
-      <p className="text-xs text-slate-500 leading-relaxed">
-        UCAF (Universal Cognitive Aptitude Framework) sözel mantık ve sayısal akıl yürütme
-        kapasitesini ölçmek üzere tasarlanıyor. Test henüz hazır olmadığı için bu skorlar
-        şu anda eşleştirmeye <strong>hiç katkı vermiyor</strong>.
-      </p>
-      <div className="grid sm:grid-cols-2 gap-3">
-        <div>
-          <ScoreBar
-            label="Sözel Mantık"
-            value={vl}
-            color="#6366f1"
-            desc="Metin analizi, argüman yapısı, dil çıkarımı"
-          />
-          {isPlaceholder && (
-            <p className="text-xs text-slate-400 mt-1 italic">Nötr değer (50/100) — UCAF testi henüz tamamlanmadı.</p>
-          )}
-        </div>
-        <div>
-          <ScoreBar
-            label="Sayısal Akıl Yürütme"
-            value={qr}
-            color="#8b5cf6"
-            desc="Veri yorumlama, örüntü tanıma, kantitatif analiz"
-          />
-          {isPlaceholder && (
-            <p className="text-xs text-slate-400 mt-1 italic">Nötr değer (50/100) — UCAF testi henüz tamamlanmadı.</p>
-          )}
-        </div>
-      </div>
-      {isPlaceholder ? (
-        <div className="p-3 bg-white border border-brand-100 rounded-xl text-xs text-slate-600">
-          UCAF modülü hazırlandığında danışmanınız sizi bilgilendirecektir.
-          Tamamlandıktan sonra raporunuz otomatik güncellenecektir.
-        </div>
-      ) : (
-        <div className="p-3 bg-white border border-brand-100 rounded-xl text-xs text-slate-700">
-          {vl > qr
-            ? `Sözel ağırlıklı profiliniz Hukuk, Edebiyat, İletişim ve Sosyal Bilimler
-               programlarında avantaj sağlar (VL:${vl.toFixed(0)} > QR:${qr.toFixed(0)}).`
-            : qr > vl
-            ? `Sayısal ağırlıklı profiliniz Mühendislik, Bilgisayar Bilimi, Ekonomi ve Fen
-               programlarında avantaj sağlar (QR:${qr.toFixed(0)} > VL:${vl.toFixed(0)}).`
-            : "Dengeli bilişsel profiliniz çok yönlü program eşleşmesine olanak tanır."}
-        </div>
-      )}
-    </div>
-  );
-}
-
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 export default function ReportPage() {
@@ -390,7 +338,7 @@ export default function ReportPage() {
         studentId,
         parentEmail,
         studentName || "Öğrenci",
-        results.results.slice(0, 3).map((r) => ({
+        academicOrder(results).slice(0, 3).map((r) => ({
           university_name: r.university_name,
           program_name: r.program_name,
           net_tuition_usd: r.net_tuition_usd,
@@ -427,14 +375,24 @@ export default function ReportPage() {
     </div>
   );
 
-  const top3 = results.results.slice(0, 3);
+  /* The report used to list results.results — the blended ranking, inventory
+     included. The results page, since the Academic 10 / Fit 5 split, leads with
+     the academic ranking. So the two disagreed: a student told on screen that
+     "the inventory produces no meaningful separation in this list" then opened
+     a report whose top five were reordered by exactly that inventory, and whose
+     parent summary costed those five. Both orderings cannot be the honest one;
+     the academic ranking is, because it is the one the student was shown and
+     the one the suppression rule says to trust. */
+  const ranked = academicOrder(results);
+
+  const top3 = ranked.slice(0, 3);
   const riasecSorted = (["R","I","A","S","E","C"] as const)
     .map(c => ({ code: c, val: (vector as unknown as Record<string, number>)[c.toLowerCase() === "r" ? "realistic" : c.toLowerCase() === "i" ? "investigative" : c.toLowerCase() === "a" ? "artistic" : c.toLowerCase() === "s" ? "social" : c.toLowerCase() === "e" ? "enterprising" : "conventional"] }))
     .sort((a, b) => b.val - a.val);
   const topCode = riasecSorted.slice(0, 3).map(x => x.code).join("");
 
   // Unique countries from top results that have a culture report
-  const matchedCountriesWithReports = [...new Set(results.results.map(r => r.country))]
+  const matchedCountriesWithReports = [...new Set(ranked.map(r => r.country))]
     .filter(c => cultureReports[c])
     .slice(0, 5);
 
@@ -520,9 +478,6 @@ export default function ReportPage() {
             </div>
           </div>
 
-          {/* §1 — UCAF Career Superpower */}
-          <CareerSuperpower vector={vector} />
-
           {/* §2 — RIASEC Profile */}
           <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-3">
             <div className="flex items-center justify-between">
@@ -586,19 +541,21 @@ export default function ReportPage() {
           <div className="space-y-3">
             <div className="px-1">
               <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Tüm Eşleşmeler — {results.results.length} program
+                Tüm Eşleşmeler — {ranked.length} program
               </p>
               {/* This list is the blended ranking: academic eligibility plus the
                   inventory. The results page shows the two separately, so without
                   this line the report's order looks inexplicably different from
                   the Akademik İlk 10 the student saw a moment earlier. */}
               <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                {vector.riasec_completed || vector.offpp_completed
-                  ? "Akademik uygunluk ve envanter sonuçları birlikte sıralandı — bu yüzden sıra, Sonuçlar sayfasındaki Akademik İlk 10'dan farklı olabilir."
-                  : "Yalnızca akademik uygunluğa göre sıralandı; envanter yapılmadı."}
+                Girebileceğin, bütçene uyan ve vize açısından uygun programlar —
+                Sonuçlar sayfasındaki Akademik İlk 10 ile aynı sıralama.
+                {results.fit_list_available
+                  ? " Envanterin öne çıkardığı programlar Sonuçlar sayfasındaki Sana Uygun bölümünde ayrıca listeleniyor."
+                  : ""}
               </p>
             </div>
-            {results.results.map((r, i) => (
+            {ranked.map((r, i) => (
               <MatchRow key={i} r={r} rank={i + 1} />
             ))}
           </div>

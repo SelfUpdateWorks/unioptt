@@ -958,3 +958,58 @@ were the part never checked against the code.
 
 Worth a standing rule: *any sentence in the interface that names a weight, a
 share or a score must cite the constant it comes from, or not be written.*
+
+---
+
+## Part 13 — The suppression rule applied to one surface only (3 December)
+
+**F28 — the results page withheld the fit ranking; the report and the parent
+summary led with it.**
+
+On screen the student was told, in an amber panel:
+
+> *"Uyum sıralaması bu profil için gösterilmiyor. Uygun programların puanları
+> birbirine çok yakın (ilk 60 arasında yalnızca 1.5 puan fark var). Envanterin
+> bu listede anlamlı bir ayrım üretmiyor."*
+
+The same student's report then opened with a list headed "En İyi 382 Eşleşme"
+whose top five were **Politecnico di Milano BSc Design, Freie Universität
+Berlin International Relations, TUM Architecture, University of Education
+Music, University of Cologne Art** — against an Akademik İlk 10 of TUM
+Computer Science, TUM Architecture, LMU Biology, RWTH Mechanical, RWTH
+Electrical, KIT Computer Science.
+
+Almost entirely different, and in a legible direction: the student's dominant
+RIASEC code is **A**, and the report's leaders are the Artistic-coded
+programmes. **The reordering the product had just declared untrustworthy was
+being used as the primary ranking everywhere else** — including the parent
+summary's financial plan, which costed those five, and the email sent to the
+parent.
+
+**Why it happened.** `report/page.tsx` rendered `results.results`, which is
+the blended ranking. The results page, since the Academic 10 / Fit 5 split,
+leads with the reconstructed academic ranking. Nobody reconciled the two
+surfaces when the split was built.
+
+**Why it matters more than an inconsistency.** The suppression rule exists
+because a 1.5-point band means rank changes carry no information. Acting on
+that judgement in one place and ignoring it in two others is worse than not
+having the rule: the student is told the inventory cannot separate these
+programmes, and the parent — the payer, the consent holder — is handed a
+shortlist produced by exactly that separation.
+
+**Fixed.** `academicOrder()` reconstructs the academic ranking from
+`assessment_climb` and is now used by the report list, the parent summary's
+top three and the email to the parent. One ordering across every surface, and
+it is the one the suppression rule says to trust.
+
+*Observed by the user: "Sonuçlar sayfasında uyum gösterilmiyor diyor ama
+raporda ve aile özetinde uyum sonuçları üst sırada çıkıyor."*
+
+**F29 — a report section for a test that does not exist.** "Kariyer Süper
+Gücü (UCAF)" rendered two progress bars at 50/100 for an aptitude battery
+that has never been written, under a claim that the scores carry 10% of the
+match weight — they carry none (F26). The panel labelled itself "Yakında:
+Test Hazırlanıyor", which made it honest about the test and dishonest about
+the weight. Removed entirely: a placeholder for an unbuilt instrument does
+not belong in a student's report, however carefully it is captioned.
