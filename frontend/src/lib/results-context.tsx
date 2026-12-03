@@ -6,7 +6,7 @@
  * in-session navigation between Explore / Choose / Prepare.
  */
 import {
-  createContext, useContext, useState, useEffect, useCallback,
+  createContext, useContext, useState, useEffect, useCallback, useRef,
   type ReactNode,
 } from "react";
 import { profileApi, matchApi } from "./api";
@@ -132,6 +132,29 @@ export function ResultsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const profileComplete = vector ? isProfileComplete(vector) : false;
+
+  // Re-run automatically when the cache was dropped but the student is still
+  // entitled to results.
+  //
+  // Clearing the cache after an inventory (see invalidateMatchCache) fixed a
+  // stale ranking but introduced a worse problem: with `results` null, the
+  // results page falls back to its pre-match gate, so finishing the inventory
+  // appeared to throw the student back to the beginning and lose the academic
+  // list they already had. Nothing had been lost — nothing had been re-fetched
+  // either, because the only thing that ran matching was a button they had
+  // already pressed once.
+  //
+  // A student whose profile is complete has asked for a ranking; invalidating
+  // a cache is our bookkeeping, not a reason to ask them again. The ref makes
+  // this fire once per mount, so a genuine failure surfaces as an error rather
+  // than a retry loop.
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (autoRan.current) return;
+    if (results || !profileComplete || loadingMatch) return;
+    autoRan.current = true;
+    void runMatch();
+  }, [results, profileComplete, loadingMatch, runMatch]);
 
   return (
     <ResultsContext.Provider

@@ -232,8 +232,8 @@ export default function AssessmentPage() {
       <h1 className="text-2xl font-bold text-slate-900 mb-1">Değerlendirme Envanterleri</h1>
       <p className="text-sm text-slate-500 mb-8">
         Eşleştirme için envanter gerekmiyor — profilin yeterli.
-        Bu envanterler listeyi keskinleştirir ve raporuna <strong>Sana Uygun 5 Program</strong>{" "}
-        bölümünü ekler.
+        Bu envanterler, akademik listede alt sıralarda kalan ama ilgi profiline
+        uyan programları ayrıca göstermemizi sağlar.
       </p>
 
       <div className="grid sm:grid-cols-3 gap-4">
@@ -281,8 +281,15 @@ export default function AssessmentPage() {
           {completed.size === BATTERIES.length ? (
             <>
               <p className="font-semibold text-brand-900">Envanterleri tamamladın 🎉</p>
+              {/* Two things were wrong with the old line. The Sana Uygun section
+                  lives on the results page, not in the report. And it opens only
+                  when the score band is wide enough for the inventory to separate
+                  anything — on a broad-eligibility profile it is withheld, with a
+                  reason. Promising it here produced a student who completed both
+                  batteries and then could not find the section anywhere. */}
               <p className="text-sm text-brand-700 mt-0.5">
-                Raporundaki <strong>Sana Uygun 5 Program</strong> bölümü açıldı.
+                Sonuçlar sayfandaki sıralama envanterinle birlikte yeniden
+                hesaplandı.
               </p>
             </>
           ) : (
@@ -290,7 +297,7 @@ export default function AssessmentPage() {
               <p className="font-semibold text-brand-900">Sonuçların hazır</p>
               <p className="text-sm text-brand-700 mt-0.5">
                 Akademik ve finansal eşleşmen profilinden hesaplandı. Envanteri
-                tamamlayınca <strong>Sana Uygun 5 Program</strong> bölümü de açılır.
+                tamamlarsan ilgi profiline uyan programları da ayrıca gösterebiliriz.
               </p>
             </>
           )}

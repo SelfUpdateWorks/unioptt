@@ -1013,3 +1013,60 @@ match weight — they carry none (F26). The panel labelled itself "Yakında:
 Test Hazırlanıyor", which made it honest about the test and dishonest about
 the weight. Removed entirely: a placeholder for an unbuilt instrument does
 not belong in a student's report, however carefully it is captioned.
+
+---
+
+## Part 14 — Two defects introduced by yesterday's own fixes (3 December)
+
+Both were caused by changes made earlier the same day. Recording them matters
+more than the fixes: a correctness fix with no thought for the state it leaves
+the interface in produces a worse experience than the bug it closed.
+
+**F30 — clearing the cache sent the student back to the start.**
+
+F11 was fixed by calling `invalidateMatchCache()` after an inventory, so a
+stale ranking could not outlive the answers that changed it. Correct, and it
+left `results` null on the next page load. The results page renders its
+pre-match gate whenever `results` is null — so finishing the inventory looked
+like losing everything: the academic list the student already had was gone and
+an "Üniversiteleri Eşleştir" button sat where their results had been.
+
+Nothing was lost and nothing was re-fetched, because the only thing that ran
+matching was a button the student had already pressed once. *The cache was
+treated as the source of truth for whether a student had asked for results.
+It is not; the profile is.*
+
+Fixed: the provider now re-runs matching automatically when the cache is empty
+but the profile is complete, guarded by a ref so a genuine failure surfaces as
+an error instead of a retry loop. **Invalidating a cache is our bookkeeping,
+not a reason to ask the student again.**
+
+*Diagnosed by the user before it was found in code: "Envanteri tamamlayıp
+sonuçlara tıkladığında süreç başa dönüyor."*
+
+**F31 — the completion message promised a section that no longer existed
+anywhere.**
+
+The assessment page said, on finishing both batteries: *"Raporundaki **Sana
+Uygun 5 Program** bölümü açıldı."* Three things were wrong with it by this
+point in the day:
+
+1. That section lives on the **results page**, not in the report.
+2. It opens only when the score band is wide enough — on a broad-eligibility
+   profile it is withheld with a stated reason (F17), so "açıldı" was not
+   something the page could know.
+3. After F28 the report follows the academic ordering, so there is no
+   inventory-ordered content in the report at all.
+
+A student who completed both batteries was therefore told to look in the
+report for a section that was on another page, might not exist, and had just
+been removed from the place named. Wording on all three strings now describes
+what the inventory does — surface programmes the academic ranking buries —
+without naming a location or promising the section will appear.
+
+### The lesson worth keeping
+
+F30 came from fixing F11; F31 came from F17 and F28 landing on copy written
+before either existed. **Interface text is state**, and it went stale the
+moment the behaviour behind it changed. Every fix in Parts 8–13 touched
+behaviour; only this one went looking for the sentences that described it.
