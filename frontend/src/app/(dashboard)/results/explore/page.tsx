@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useResultsContext } from "@/lib/results-context";
-import { categorize, CATEGORY_BY_KEY } from "@/lib/match-utils";
+import { categorize, CATEGORY_BY_KEY, LANG_LABEL } from "@/lib/match-utils";
 import { ExploreCard }       from "@/components/results/ExploreCard";
 import { ShortlistDock }     from "@/components/results/ShortlistDock";
 import { ResultsTrustStrip } from "@/components/trust/TrustLayer";
@@ -34,49 +34,49 @@ const PROFILE_TITLES: Record<string, string> = {
   SC: "Toplum Lideri",         EC: "Stratejik Organizatör",
 };
 
-const PROFILE_NARRATIVES: Record<string, string> = {
-  SE: "Envanter sonuçların, insanları ve fikirleri birleştirme konusunda doğal bir yeteneğe sahip birini ortaya koyuyor. Hem derinlemesine dinleyebiliyor hem de grubu harekete geçirebiliyorsun — bu kombinezon liderlik rollerinde çok nadir görülür.",
-  IE: "Analitik zekan ile girişimci bakış açını aynı anda kullanabilen az sayıda profil tipi var — sen bu tipin içindesin. Bir problemi hem veriyle çözebiliyor hem de çözümü hayata geçirecek stratejiyi kurabiliyorsun.",
-  IS: "Araştırma ve anlama dürtüsün, öğrendiklerini başkalarıyla paylaşma isteğiyle bir araya geliyor. Bu profil; akademik dünya, tıp, psikoloji ve kamu politikası gibi alanlarda çok güçlü bir zemin oluşturuyor.",
-  IR: "Mühendislik ve fen bilimleri senin için sadece iş değil, düşünce biçimi. Problem çözme isteğin somut, ölçülebilir sonuçlar üretme güdüsüyle birleşiyor.",
-  IA: "Sistematik düşünceni yaratıcı ifadeyle harmanlayabilen ender bir profilsin. Müzik teknolojisi, UX tasarımı, mimarlık ve dijital sanat gibi alanlarda istisnai bir potansiyelin var.",
-  ES: "Etrafındakileri motive eden ve sistemi değiştirmeye istekli biri olarak öne çıkıyorsun. Sosyal bağlantılarını stratejik bir şekilde kullanma kapasiten, liderlik ve politikada güçlü bir avantaj.",
-  EI: "Veriyi güce dönüştürme konusunda güçlü bir potansiyelin var. Analitik derinliğin sezgisel karar verme becerinle birleşiyor.",
-  EC: "Yapılandırılmış ortamlarda liderlik edebilen ve stratejiyi sayıya döken birisin. Finans, hukuk ve yönetim danışmanlığı bu profilin güçlü olduğu alanlar.",
-  SI: "İnsanları anlama ve bu anlayışı pratiğe dökme konusunda belirgin bir eğilimin var. Hem empatin hem de düşünsel merakın öne çıkıyor.",
-  SA: "Hem sanatçı hem de bağlayıcı bir ruh taşıyorsun. Yaptıklarının insanların duygusal dünyasına dokunmasını istiyorsun.",
-  AS: "İnsanları etkileyen içerik ve deneyimler yaratmak için güçlü bir motivasyonun var. İletişim, eğitim ve sahne sanatları bu profilin parladığı alanlardır.",
-  AI: "Yaratıcılığın soyut değil, yapılandırılmış bir zemine oturuyor. UX tasarımı, müzik teknolojisi ve dijital sanat için ideal profil.",
-  AE: "Yaratıcılığını katma değere dönüştürme konusunda sezgisel bir anlayışın var. Pazarlama, medya ve yaratıcı girişimcilik bu profil için uygun alanlar.",
-  EA: "Liderlik yeteneğin ile estetik duyarlılığın birleştiğinde; reklam, prodüksiyon ve sanat yönetimi gibi rollerde doğal bir otorite kuruyorsun.",
-  SC: "Sistemi anlamak ve içindeki insanlara hizmet etmek istiyorsun. Hukuk, eğitim yönetimi ve sivil toplum organizasyonları bu motivasyona anlam veriyor.",
-};
-
-function deriveStrengths(v: StudentVectorInput) {
+/** The three strongest interests, from RIASEC only.
+ *
+ *  The previous version ranked a pool of nine labels drawn from three
+ *  different instruments — RIASEC interests, Big Five traits and one MPQ
+ *  scale — against each other on a single 0–100 axis. They are not
+ *  comparable: different instruments, different meanings, no shared norm,
+ *  so "your top four strengths" was a ranking across incommensurable
+ *  scales. One of the nine (cultural_empathy) belonged to the retired
+ *  battery and sat permanently at 50.
+ *
+ *  'Realistic' was also mislabelled "Problem Çözme". Realistic is the
+ *  hands-on, practical orientation; problem solving sits closer to
+ *  Investigative.
+ */
+function deriveInterests(v: StudentVectorInput) {
   const pool = [
-    { label: "Liderlik",          emoji: "🚀", score: v.enterprising },
-    { label: "Analitik Düşünme",  emoji: "🔍", score: v.investigative },
-    { label: "Yaratıcılık",       emoji: "✨", score: v.artistic },
-    { label: "İletişim & Empati", emoji: "🗣️", score: v.social },
-    { label: "Problem Çözme",     emoji: "⚡", score: v.realistic },
-    { label: "Organizasyon",      emoji: "📋", score: v.conventional },
-    { label: "Yenilikçilik",      emoji: "💡", score: v.openness },
-    { label: "Öz Disiplin",       emoji: "🎯", score: v.conscientiousness },
-    { label: "Kültürel Zeka",     emoji: "🌍", score: v.cultural_empathy },
+    { label: "Uygulamalı / El Becerisi", emoji: "🔧", score: v.realistic },
+    { label: "Araştırma & Analiz",       emoji: "🔍", score: v.investigative },
+    { label: "Yaratıcılık",              emoji: "✨", score: v.artistic },
+    { label: "İnsanlarla Çalışma",       emoji: "🗣️", score: v.social },
+    { label: "Girişim & Liderlik",       emoji: "🚀", score: v.enterprising },
+    { label: "Düzen & Sistem",           emoji: "📋", score: v.conventional },
   ];
-  return pool.sort((a, b) => b.score - a.score).slice(0, 4);
+  return pool.sort((a, b) => b.score - a.score).slice(0, 3);
 }
 
-function deriveReadiness(v: StudentVectorInput) {
-  const mpqAvg = (v.cultural_empathy + v.social_initiative + v.open_mindedness + v.emotional_stability_mpq + v.transition_safety) / 5;
-  const langBonus = Math.min(15, v.languages.filter(l =>
-    l.language_code !== "TR" && ["B2","C1","C2"].includes(l.cefr_level)
-  ).length * 5);
-  const score = Math.min(100, Math.round(mpqAvg * 0.85 + langBonus));
-  if (score >= 80) return { score, level: "Yüksek Hazırlık",  color: "text-emerald-600" };
-  if (score >= 65) return { score, level: "İyi Hazırlık",     color: "text-brand-600"   };
-  if (score >= 50) return { score, level: "Orta Hazırlık",    color: "text-amber-500"   };
-  return               { score, level: "Geliştirilmeli",  color: "text-slate-500"   };
+/** The languages the student actually recorded, at B2 or above.
+ *
+ *  This replaces an "Uluslararası Hazırlık x/100" index that was computed
+ *  from the five MPQ-40 fields. That battery was retired in November, so
+ *  those fields are permanently 50 and the formula reduced to
+ *  `42.5 + 5 × (languages at B2+)`. Four values were reachable in the whole
+ *  system — 43, 48, 53, 58 — and two of its four interpretive bands
+ *  ("Yüksek" ≥80, "İyi" ≥65) could never be reached by anyone.
+ *
+ *  A number with no instrument behind it, presented with a band label, is
+ *  the same defect as the adaptation risk rating removed in November. The
+ *  honest replacement is the input itself.
+ */
+function recordedLanguages(v: StudentVectorInput): string[] {
+  return v.languages
+    .filter(l => l.language_code !== "TR" && ["B2", "C1", "C2"].includes(l.cefr_level))
+    .map(l => `${LANG_LABEL[l.language_code] ?? l.language_code} ${l.cefr_level}`);
 }
 
 // ─── DNA card (compact strip) ─────────────────────────────────────────────────
@@ -85,23 +85,36 @@ function DNAStrip({ v }: { v: StudentVectorInput }) {
   const top    = topCodes(v, 3);
   const key2   = top.slice(0, 2).join("");
   const revKey = [top[1], top[0]].join("");
-  const title  = PROFILE_TITLES[key2] ?? PROFILE_TITLES[revKey] ?? "Keşif Odaklı";
-  const rd     = deriveReadiness(v);
-  const str    = deriveStrengths(v);
+
+  // Only name the profile when the lookup table actually holds that pair.
+  // It holds 16 of the 30 ordered pairs, so 12 of them previously fell
+  // through to a "Keşif Odaklı" fallback that students read as a result.
+  // An unnamed combination now shows the letters themselves, which is what
+  // the inventory produced. With no inventory taken every score is 50, the
+  // sort is a tie, and the order is simply the array order — so there is no
+  // archetype to show at all.
+  const named     = PROFILE_TITLES[key2] ?? PROFILE_TITLES[revKey] ?? null;
+  const hasRiasec = Boolean(v.riasec_completed);
+  const interests = hasRiasec ? deriveInterests(v) : [];
+  const langs     = recordedLanguages(v);
 
   return (
     <div className="rounded-2xl overflow-hidden flex items-stretch bg-slate-900 min-h-[64px]">
       <div className="flex-1 px-5 py-4 min-w-0">
         <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-400 mb-0.5">
-          🧬 Kariyer & Akademik DNA
+          🧬 Profilin
         </p>
-        <p className="text-white font-bold text-base leading-snug truncate">{title}</p>
-        <p className={`text-[11px] mt-1 ${rd.color}`}>
-          Uluslararası Hazırlık: <span className="font-bold">{rd.score}/100</span> · {rd.level}
+        <p className="text-white font-bold text-base leading-snug truncate">
+          {!hasRiasec
+            ? "İlgi envanteri yapılmadı"
+            : named ?? `İlgi profili: ${top.join(" – ")}`}
+        </p>
+        <p className="text-[11px] mt-1 text-slate-400">
+          {langs.length > 0 ? langs.join(" · ") : "Kayıtlı yabancı dil yok (B2 ve üzeri)"}
         </p>
       </div>
-      <div className="flex items-center gap-1.5 px-4 py-3 flex-wrap content-center max-w-[200px]">
-        {str.map(s => (
+      <div className="flex items-center gap-1.5 px-4 py-3 flex-wrap content-center max-w-[210px]">
+        {interests.map(s => (
           <span key={s.label} className="text-[10px] px-2 py-0.5 bg-indigo-900 text-indigo-200 rounded-full whitespace-nowrap">
             {s.emoji} {s.label}
           </span>

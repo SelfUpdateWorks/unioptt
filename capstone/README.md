@@ -24,7 +24,7 @@ measure and justify it.
 | GDPR documentation | [`compliance/gdpr_documentation.md`](compliance/gdpr_documentation.md) |
 | Strategic and commercialisation plan | [`strategic_plan.md`](strategic_plan.md) |
 | Working MVP | [`../backend`](../backend), [`../frontend`](../frontend) — documented in [`mvp_documentation.md`](mvp_documentation.md) |
-| Final presentation | `presentation.pdf` |
+| Final presentation | [`presentation.pdf`](presentation.pdf) · editable source [`presentation.pptx`](presentation.pptx) |
 
 ### Round 1, kept in place
 

@@ -727,3 +727,185 @@ lists** — above the threshold, number them; below it, present the academic ten
 set of eligible options and say why. Not attempted before the defence; recorded here as the
 most important known weakness, and the one that follows directly from the unsolved
 `quality_score` gap.
+
+---
+
+## Part 9 — The engine has no concept of field of study (3 December)
+
+**How it was found.** A profile was entered describing a humanities student as unambiguously as
+the form allows: Sözel track, Turkish Literature 90, stated goal "Yazar", secondary interests
+Psychology / Art & Culture / Philosophy, values creativity and independent work, Abitur, German
+C1, Germany preferred. The resulting Academic Top 10 was: Molecular Biosciences, Computer
+Science, Architecture ×3, Mechanical Engineering, Electrical Engineering, Biology, Product
+Design. Ten of ten STEM. The catalogue contains Philosophy, Linguistics, Cultural History,
+Musicology, Ethnology, Religious Studies, English Studies and German Studies. None appeared.
+
+This is not one bug. It is five independent defects that happen to point the same way, which is
+why no single test caught it.
+
+**F18 — the declared field of study is never read.** `yks_field` appears zero times in
+`matching.py`. The student picks Sayısal / Eşit Ağırlık / Sözel / Dil on step 2 of the profile,
+the choice determines which grade fields are shown, and it is then discarded. There is no
+field-of-study filter, weight or penalty anywhere in the five stages. *The most explicit
+statement a student can make about what they want to study is collected and thrown away.*
+
+**F19 — three of the four Sözel subject keys are dead.** The frontend maps Turkish labels to
+English keys under a comment reading "must match matching.py stem_subjects" — and they do, for
+all five STEM subjects. The non-STEM table was written separately and never reconciled: it
+looks for `Literature`, `History`, `Social Studies`, `Art`, `Music`, `Mathematics`, while the
+form sends `Turkish Literature`, `Social Sciences`, `Philosophy`, `Economics`. Only `Economics`
+matches. A 90 in Turkish Literature contributes exactly nothing. *The contract was verified on
+one side of the fork and assumed on the other.*
+
+**F20 — the non-STEM bonus is keyed on programme types the catalogue does not use.** It expects
+`Business`, `Law`, `Arts`, `Social Sciences`, `Education`, `Architecture`. The humanities
+records carry types like `Philosophy`, `Linguistics`, `Cultural History`, `English Studies
+American Studies`, `Pedagogy, Educational Science`. Thirteen of 394 records could ever match.
+
+**F21 — stated goals can only lift the 94 seeded records.** Career goals, values and secondary
+interests are matched by substring against each programme's `career_tags`. All 94 seeded records
+carry tags; **all 300 harvested records have none.** So "Yazar", "Felsefe" and "Psikoloji" are
+structurally incapable of raising a harvested programme — and the harvested 300 are where almost
+every humanities option lives. The motivation term can only ever promote the seed set.
+
+**F22 — prestige is the strongest surviving signal, and it is recorded only for a STEM-heavy
+seed.** Programme quality is weighted `0.42 × 0.25 = 0.105` of the final score. A seeded TOP_50
+record scores 95; a harvested record with no tier falls to the default 65. That is a flat **+3.15
+points for being one of the 94**, before anything about the student is considered. Of those 94,
+41% are I-coded and 10% R-coded; only 14% A and 11% S. The interest term, by contrast, is
+weighted `0.25 × 0.30 = 0.075` and — after the differentiation attenuation, on a profile the
+engine itself reports as undifferentiated (band 1.2 points) — contributes almost nothing.
+
+### What this adds up to
+
+With eligibility satisfied (Abitur, German C1) and cost removed (German public universities are
+free), the only dimensions left with real variance are admission probability and programme
+quality. Quality exists for 94 records. Those 94 are mostly STEM. So the ranking reduces to
+*"eligible, affordable, and one of the ninety-four we happen to have prestige data for."*
+Subject relevance never enters it.
+
+**This is the same failure as F1 and F17, at a larger scale:** a dimension the product claims to
+match on is either absent or too weak to move anything, and the ranking is therefore driven by
+whichever field happens to carry data. It is also the clearest possible demonstration of why
+the open `quality_score` gap is not a cosmetic issue.
+
+### Not fixed before submission
+
+A field-of-study relevance term needs the catalogue tagged by discipline and a new weighted
+stage; it cannot be done responsibly in a day. The four dead subject keys and the programme-type
+table are one-line fixes, but they move the final score by under half a point, so fixing them
+would create the appearance of a resolution without the substance. **Recorded, measured, and
+carried into the presentation as the product's principal known limitation.**
+
+---
+
+## Part 10 — A hard eligibility gate with no source (3 December)
+
+**F24 — the Canada rule for vocational diplomas is unsourced, and the
+provenance checker cannot see it.**
+
+`matching.py` carries, in its opening comment and then in code:
+
+> `MESLEK_LISESI → Canada: block research universities, force applied programs`
+
+It is a **hard gate**: `_curriculum_gate()` returns `False`, so the programme
+is removed from the catalogue for that student entirely — not down-ranked,
+not flagged. The catalogue holds 11 Canadian programmes, 8 of them marked
+`is_research_university`. A Meslek Lisesi student therefore loses eight
+options outright.
+
+**Where the rule came from.** The header attributes it to "VL-KDDE Scaffold
+§5" — an internal design document of my own, not a Canadian authority. The
+sourced recognition table, `country_rules.json`, covers **DE (11 rows), NL
+(11), FR (3)** and nothing else. There is **no Canada row, and no
+MESLEK_LISESI row anywhere in it.** The rule exists only as a Python
+condition with no `source_url`, no `last_verified` and no
+`verification_status`.
+
+**Why it is probably also wrong.** The German rule it sits beside — a Meslek
+Lisesi graduate needs a YKS placement certificate — is a real anabin/KMK
+requirement. Canadian admission offices do not use anabin, assess Turkish
+diplomas under their own provincial frameworks, and make no general
+research-versus-applied distinction of this kind. The Canadian rule appears
+to be the German rule generalised by analogy.
+
+**Why the build check did not catch it.** `check_country_rules.py` compares
+the engine's hardcoded rules against the table and fails on disagreement. But
+Canada is absent from the table, so there is nothing to disagree with. *A
+consistency checker can only police the rows that exist; a rule invented for
+a country outside the table's scope is invisible to it.*
+
+**This is the most serious provenance defect found so far**, because it is
+not a weak explanation or a misleading score — it is an unsourced rule that
+silently removes real options from a real student, inside the one subsystem
+whose entire claim is that every statement carries its source.
+
+### Action
+
+Either delete the Canada branch, or add a sourced row to
+`country_rules.json` and let the gate read from the table rather than from a
+constant. Until one of those is done the rule should not be in the engine.
+Extend `check_country_rules.py` so that **any country named in engine code
+but absent from the table is itself a failure**, which is the check that
+would have caught this.
+
+---
+
+## Part 11 — F23: a readiness index with no instrument behind it (3 December)
+
+**What was on screen.** Every results page carried a dark strip reading
+*"Uluslararası Hazırlık: 53/100 · Orta Hazırlık"*, under a career archetype
+name, beside four "strength" tags.
+
+**What the number was.** `deriveReadiness()` averaged the five MPQ-40 scales
+and added a language bonus. The MPQ-40 was retired in November (F2), so those
+five fields are permanently 50 and the formula collapsed to:
+
+```
+score = 42.5 + 5 × (number of non-Turkish languages at B2 or above, capped at 3)
+```
+
+Four values were reachable in the entire system — **43, 48, 53, 58** — and of
+the four interpretive bands, *"Yüksek Hazırlık"* (≥80) and *"İyi Hazırlık"*
+(≥65) **could never be reached by any student under any circumstances.**
+
+The product's own screenshots prove it: an empty profile showed 43/100
+"Geliştirilmeli"; after two languages were added, 53/100 "Orta Hazırlık";
+after both inventories were completed, still 53/100. The assessment never
+touched it.
+
+**Two further defects in the same strip.**
+
+*The archetype was a fallback presented as a finding.* The lookup table holds
+16 of the 30 ordered RIASEC letter pairs. The other 12 fell through to a
+hardcoded `"Keşif Odaklı"`, which students read as their profile type rather
+than as "no entry". Worse, with no inventory taken all six scores are 50, the
+sort is a tie, the array order survives — R, I, A, S, E, C — and the first
+pair "RI" *is* in the table, so **a student who had answered nothing was
+given the confident archetype "Teknik Yapıcı".**
+
+*The strength tags ranked incommensurable scales against each other.* The
+pool mixed RIASEC interests, Big Five traits and one MPQ scale on a single
+0–100 axis and took the top four. Different instruments, different meanings,
+no shared norm. One member (`cultural_empathy`) belonged to the retired
+battery and sat permanently at 50. `realistic` was also mislabelled "Problem
+Çözme"; Realistic is the hands-on orientation, and problem solving is closer
+to Investigative.
+
+### Fixed by deletion, not repair
+
+- The readiness score and its bands are **gone**. In their place the strip
+  shows the languages the student actually recorded: *"Almanca C1 · İngilizce
+  C1"*. An input, not an index.
+- The archetype appears **only when the table holds that pair**. Otherwise the
+  letters themselves are shown (*"İlgi profili: R – S – E"*). With no
+  inventory taken the strip says so plainly.
+- Tags come from **RIASEC's own six scores only**, top three, and `realistic`
+  is now "Uygulamalı / El Becerisi".
+- `PROFILE_NARRATIVES` — 2,600 characters of un-normed interpretive prose
+  about personality types, referenced by nothing — deleted.
+
+**Why deletion rather than a better formula.** There is no instrument behind
+an international-readiness construct in this product. Inventing a second
+formula would repeat the original error with better arithmetic. *When the
+measurement does not exist, the honest output is the input.*
