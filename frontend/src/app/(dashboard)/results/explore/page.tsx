@@ -340,8 +340,16 @@ export default function ExplorePage() {
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {academic.map(({ result, rank }) => (
-            <ExploreCard key={`a${rank}`} result={result} rank={rank}
+          {/* Numbered and scored by the academic ranking, not the blended one.
+              Passing the blended rank here produced a section headed
+              "Akademik İlk 10" whose cards read #4, #1, #5, #10, #102, #2 —
+              ten programmes in academic order wearing their post-inventory
+              numbers. It looked exactly like the academic ranking had been
+              rearranged by the inventory, which is the one thing this
+              section promises never happens. */}
+          {academic.map(({ result, baseRank }) => (
+            <ExploreCard key={`a${baseRank}`} result={result} rank={baseRank}
+                         score={result.match_score - (result.assessment_delta ?? 0)}
                          vector={vector ?? undefined} category={CATEGORY_BY_KEY[categorize(result)]} />
           ))}
         </div>

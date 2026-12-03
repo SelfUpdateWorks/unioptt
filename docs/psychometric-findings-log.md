@@ -700,3 +700,30 @@ computes is not the same as removing it from the systems that talk about it.*
   and Alanya are missing, and a student from one of them has to select "Diğer Özel Lise",
   which discards the curriculum signal the recognition rules depend on. Not a correctness bug
   — the fallback is honest — but it silently downgrades a whole segment of the target user.
+
+**F16 — the academic section was numbered and scored by the blended ranking.**
+The section is built correctly: its ten members are the top ten of the neutralised run, and
+that reconstruction is exact (verified on all five personas, in both call orders, ranks and
+scores identical to three decimals — the engine is deterministic and order-independent). But
+each card was handed the *blended* rank and the *blended* score to display. The result was a
+panel headed "Akademik İlk 10" whose cards read #4, #1, #5, #10, #102, #2, #3, #86, #139, #99:
+ten programmes in academic order wearing their post-inventory numbers. To a student who had
+just taken the inventory it read as proof that the inventory had rearranged the academic
+ranking — the one thing that section promises never happens. Cards in the academic section now
+show the academic position and the pre-inventory score. *A section that isolates one
+calculation has to display that calculation's numbers; mixing them is not a cosmetic slip, it
+is a false claim about what the system did.*
+
+**F17 (open) — the academic ranking is not stable enough to be numbered at all.**
+F16 explains the numbering, not the whole observation. Positions 5–10 of the academic list
+also changed membership between the two runs, and that is a symptom of the open `quality_score`
+problem rather than a defect in the split: with 300 German programmes carrying no quality or
+ranking tier, the spread between the 10th and 60th programme is 2.0 points. At that density any
+small change to any input reorders dozens of places, so "5th academically" and "40th
+academically" are not distinguishable claims. The product already says this out loud when it
+suppresses the fit list; it does not yet say it about the academic list, which it still
+presents as a confident 1-to-10 ordering. **The honest fix is to apply the band test to both
+lists** — above the threshold, number them; below it, present the academic ten as an unordered
+set of eligible options and say why. Not attempted before the defence; recorded here as the
+most important known weakness, and the one that follows directly from the unsolved
+`quality_score` gap.

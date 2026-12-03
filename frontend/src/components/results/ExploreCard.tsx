@@ -11,18 +11,23 @@ import { track } from "@/lib/analytics";
 interface Props {
   result:   ProgramMatchResult;
   rank:     number;
+  /** Overrides the blended score. The academic section shows the ranking as
+   *  it stands before the inventory, so it must show that ranking's score
+   *  too — otherwise the position and the number beside it come from two
+   *  different calculations. */
+  score?:   number;
   vector?:  StudentVectorInput;
   category: Category;
 }
 
-export function ExploreCard({ result, rank, vector, category }: Props) {
+export function ExploreCard({ result, rank, score: scoreOverride, vector, category }: Props) {
   const { isInShortlist, addEntry, removeEntry, isFull } = useShortlist();
 
   const id     = toSlug(result.university_name, result.program_name);
   const inList = isInShortlist(id);
   const canAdd = !isFull || inList;
 
-  const score          = result.match_score;
+  const score          = scoreOverride ?? result.match_score;
   const differentiator = deriveUniversityDifferentiator(result);
   const reason         = deriveReasonSentence(result);
 
