@@ -1143,3 +1143,63 @@ zıt bir envanter doldurdum ama yine uyum sonuçlarını getirmedi… bu kuralı
 silelim."* The instinct was right and the measurement above is why. *A
 threshold set from five personas and never re-examined became the thing that
 silenced the feature it was meant to protect.*
+
+---
+
+## Part 16 — Why Arabic Studies (4 December)
+
+Asked after the fit list opened: *"Arabic studies? Why? How? … it feels like
+we have no algorithm and the results are random."*
+
+They are not random. The chain is short enough to write out in full.
+
+**Step 1 — the programme's Holland code came from two words.**
+`build_catalogue.py` scores each programme's title and subject tags against
+`riasec_keywords.json`, a hand-written table of about 120 keyword → letter
+weightings. For *"Intercultural Studies Arabic Studies Islamic Studies"*:
+
+| keyword matched | weights |
+|---|---|
+| `cultural` (inside "Inter**cultural**") | A 2, S 2 |
+| `studies` | A 1, I 1 |
+| **total** | **A 3, S 2, I 1 → code `ASI`** |
+
+*"Social and Cultural Anthropology"* matched `social` and `cultural` the same
+way and became `SAR`.
+
+**Step 2 — the student's profile was A 75, S 75.** Centred cosine between an
+A/S student and an A/S/I programme is near its maximum, so the interest term
+pushed both programmes up by about 5 points — against an academic band of
+3.5. They climbed from rank 275 and 300 into the twenties.
+
+**The engine did exactly what it was built to do.** The output is correct; the
+input is thin. Two keyword hits on a title is a weak basis for a claim about
+what a programme is like, and the record says so — `riasec_source:
+"mapped_from_subject (2 keyword hits)"`, `verification_status: "Inferred"`.
+
+### What this actually exposes
+
+**RIASEC describes a style of work, not a subject.** Holland codes were built
+for vocational guidance: hands-on, analytical, creative, helping, persuading,
+organising. They were never meant to choose between Arabic Studies and
+Anthropology. So the engine was right that this student belongs in
+humanities and social fields rather than mechanical engineering — a real and
+useful finding, and the opposite of random — and it had no way to choose
+*which* humanities field.
+
+**The information to choose was collected and could not be used.** The same
+student entered career goal *"Yazar"* and interests *Psychology, Art &
+Culture, Philosophy*. Those are matched against each programme's
+`career_tags`, and every one of the 300 harvested records has
+`career_tags: null` (F21). The system knew enough to say "not engineering"
+and held the data to say "writing and philosophy, not Arabic" — and could
+not connect the two. **This is F18–F22, seen from the user's side.**
+
+**F33 — a programme matching no keyword silently becomes `RIA`.** When the
+keyword table scores nothing, every letter sits at zero and the tie-break
+returns the fixed RIASEC order's first three. One catalogue record has
+`mapped_from_subject (0 keyword hits)` and therefore carries the most
+Realistic-Investigative code available, derived from alphabetical order. The
+same failure as the empty-profile archetype in F23: *no signal rendered as a
+confident value instead of as absence.* Zero hits should yield no code and a
+neutral interest score.

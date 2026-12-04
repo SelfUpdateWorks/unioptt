@@ -225,6 +225,3 @@ and the same feature works. The engine should say so rather than rank
 regardless, and that rule is the next thing to be built.
 
 ---
-
-> **Before submitting:** rewrite in your own words. Everything here is checkable
-> in the repository; the sentences should be yours.

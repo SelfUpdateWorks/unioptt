@@ -244,7 +244,3 @@ the family has already acted on it.
 
 ---
 
-> **Before submitting:** replace the ⚠️ figures with checked values and dates,
-> and rewrite in your own words. The costs, the competitor price points and the
-> risks are all taken from this repository or from sites reviewed on 1–2
-> December 2026; the sentences should be yours.

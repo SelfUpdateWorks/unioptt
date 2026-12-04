@@ -209,7 +209,3 @@ already scored a missing battery as neutral by design, so this needed almost no
 new code — only the removal of a gate that was never load-bearing.
 
 ---
-
-> **Before submitting:** rewrite in your own words. Every figure here is from
-> this repository or from sources cited in the linked documents, and all are
-> reproducible; the sentences should be yours.

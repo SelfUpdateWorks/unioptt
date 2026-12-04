@@ -237,8 +237,3 @@ with the quotes.
 - **A recognition rule found wrong in the pilot** stops everything until the verification pipeline is built. That is the one failure the product cannot absorb, because it is the one claim families will act on.
 
 ---
-
-> **Before submitting:** rewrite in your own words. The figures come from this
-> repository, from the market review of 1–2 December and from the compliance
-> analysis; the sentences should be yours — particularly §3, which is the part
-> you will be asked to defend.
