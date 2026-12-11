@@ -1203,3 +1203,40 @@ Realistic-Investigative code available, derived from alphabetical order. The
 same failure as the empty-profile archetype in F23: *no signal rendered as a
 confident value instead of as absence.* Zero hits should yield no code and a
 neutral interest score.
+
+---
+
+## Part 17 — F34: "visa" is claimed, not provided (8 December)
+
+Raised by the user reading a draft that said the product shows programmes a
+student can "enter, afford and obtain a visa for": *"do we provide any visa
+information? the visa promise is huge."*
+
+She is right, and the code is worse than the draft implied.
+
+**What the engine actually has.** Stage 5 — weight 0.20 of the final score —
+contains three things:
+
+| | What it is | Provenance |
+|---|---|---|
+| `VISA_DIFFICULTY` | A hardcoded dictionary: Germany 85, Netherlands 80, UK 65, USA 55 | **None.** No source, no date, no verification record. Twelve numbers typed into the file |
+| `financial_proof` | The sum a student must show for a residence permit — €11,208 for Germany (§20 AufenthG), €13,500 for the Netherlands (IND) | **Inferred**, confidence medium and low, `last_verified: null` |
+| `post_study_work_months` | 18 for Germany, 12 for the Netherlands | No verification record |
+
+**The problem.** `VISA_DIFFICULTY` is an unsourced judgement that carries
+one fifth of the ranking weight — the same class of defect as F24, and
+larger, because it applies to every programme rather than eleven. It is not
+visa information; it is a country-level opinion about how hard a visa is.
+
+**What may honestly be claimed.** Diploma recognition, with sources
+(anabin/KMK, Nuffic; 11 Verified, 13 Inferred, 1 Unknown). And the financial
+proof amount, labelled Inferred. Nothing else. The product does not advise on
+visas, does not estimate approval odds, and must not say it does — for a
+Turkish student applying to Germany, a visa promise is the single most
+damaging thing it could get wrong.
+
+**Action.** Remove "visa" from every outward-facing description. Either
+source `VISA_DIFFICULTY` or remove it and redistribute Stage 5's weight. Until
+then the product's own wording should read *"can enter and afford"*, and the
+financial-proof figure should be presented as the amount to prove, not as
+advice on obtaining the permit.

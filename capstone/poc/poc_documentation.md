@@ -194,7 +194,20 @@ with empty values.
 
 ---
 
-> **Before submitting:** rewrite in your own words, and record the demo against
-> a live run rather than the saved reports. The failure modes in §6 are the
-> most valuable part of this document — a POC that reports only what worked
+> **Before submitting:** rewrite in your own words. The failure modes in §6 are
+> the most valuable part of this document — a POC that reports only what worked
 > teaches the reader nothing.
+
+> **On reproducing this.** Of the four services the agent uses, three —
+> Tavily, Jina Reader and Pinecone — run on my own accounts and are
+> unaffected. The **OpenAI** key was provided by the bootcamp and expired on
+> 6 December 2026, and it is the one every model call depends on: extraction,
+> the two RAG answers, and the embeddings that query the reference library. So
+> search, page fetching, the four verification checks and report writing all
+> still run; the extraction step does not. Supplying any OpenAI key in `.env`
+> restores the agent — at the €0.10–0.30 per programme measured in §6.
+>
+> The evidence here does not depend on re-running it. Both reports, their JSON
+> and the n8n screenshots are committed, and every fact carries the page and
+> the sentence it came from — so each claim can be checked against the live
+> university page without running anything at all.
