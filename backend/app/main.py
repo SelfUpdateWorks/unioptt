@@ -15,7 +15,7 @@ import app.models.consent_otp # noqa: F401
 
 from app.routers import (
     auth, profile, assessment, match, report,
-    feedback, analytics, admin, shortlist,
+    feedback, analytics, admin, shortlist, requirements,
 )
 
 settings = get_settings()
@@ -57,6 +57,7 @@ app.include_router(shortlist.router,  prefix="/shortlist",  tags=["Shortlist"])
 app.include_router(feedback.router,   prefix="/feedback",   tags=["Alpha Feedback"])
 app.include_router(analytics.router,  prefix="/analytics",  tags=["Analytics Ingest"])
 app.include_router(admin.router,      prefix="/admin",      tags=["Founder Mode"])
+app.include_router(requirements.router, prefix="/requirements", tags=["Verified Requirements"])
 
 
 @app.get("/health")

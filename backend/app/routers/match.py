@@ -18,6 +18,7 @@ from app.services.matching import (
 from app.services.culture_map import generate_culture_clash_report
 from app.services.prediction_log import log_prediction
 from app.services.prepare_builder import build_prepare_response, to_slug
+from app.services import requirements_store
 
 router = APIRouter()
 
@@ -155,7 +156,13 @@ async def get_prepare_plan(
             detail="Bu program mevcut eşleşme sonuçlarında bulunamadı.",
         )
 
-    return build_prepare_response(student, target, program_slug)
+    # Serve checked facts when the research agent has been run on this
+    # programme, and country-level inference when it has not. `load` returns
+    # None for anything unverified, which is what build_prepare_response has
+    # always expected — so an unverified programme behaves exactly as before.
+    stored = requirements_store.load(program_slug)
+
+    return build_prepare_response(student, target, program_slug, requirements=stored)
 
 
 class CultureMapRequest(BaseModel):
