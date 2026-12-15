@@ -49,15 +49,22 @@ except ImportError:
 
 BASE = "https://www.daad.de/en/studying-in-germany/universities/all-degree-programmes/"
 PARAMS = {"hec-degreeType": "24", "hec-studyType": "v", "hec-limit": "100"}
-#          Bachelor            full time             100 per page
+#          Bachelor            full time             overwritten by --per-page
 
 SOURCE_NAME = "HRK Hochschulkompass via DAAD"
 OUT = Path(__file__).resolve().parent.parent / "app/data/daad_harvest.csv"
 RAW = Path(__file__).resolve().parent.parent / "app/data/_daad_raw"
 
-# A courtesy delay between requests. Do not remove it: this is someone else's
-# server, and a harvester that hammers it is both rude and likely to be blocked.
-DELAY_S = 1.5
+# The delay between requests. Do not lower it: this is someone else's server,
+# and a harvester that hammers it is both rude and likely to be blocked.
+#
+# 3.0 s is DAAD's own stated crawl rate. Note what that does and does not mean:
+# it governs how FAST the site may be read, not HOW MUCH of the database may be
+# extracted. Those are separate questions, and the second one is the licensing
+# note at the top of this file. Obeying the crawl delay is necessary, not
+# sufficient.
+MIN_DELAY_S = 3.0
+DELAY_S = MIN_DELAY_S
 
 HEADERS = {
     "User-Agent": "Unioptt-research/0.1 (student capstone project; contact via github.com/SelfUpdateWorks/unioptt)",
@@ -319,6 +326,16 @@ def main() -> None:
                          "103 pages is what gives the interest matching something to "
                          "work with. Try --stride 7.")
     ap.add_argument("--start-page", type=int, default=1)
+    ap.add_argument("--per-page", type=int, default=100,
+                    help="records to request per listing page (default 100). Lower it "
+                         "to spread the sample across more pages: DAAD groups a "
+                         "university's entries together, so 100 from one page can mean "
+                         "half the sample comes from one institution. --per-page 20 "
+                         "--stride 4 --limit 120 reads six different pages instead of "
+                         "one and a fragment.")
+    ap.add_argument("--delay", type=float, default=MIN_DELAY_S,
+                    help=f"seconds between requests (minimum and default "
+                         f"{MIN_DELAY_S}; lower values are refused)")
     ap.add_argument("--url", default="",
                     help="a full DAAD search URL copied from the browser, with its "
                          "filters and sorting already set. Build the search by "
@@ -328,17 +345,23 @@ def main() -> None:
                          "overwritten; everything else is kept.")
     args = ap.parse_args()
 
+    global DELAY_S
+    if args.delay < MIN_DELAY_S:
+        sys.exit(f"Refusing: --delay below {MIN_DELAY_S}s. That is the rate DAAD asks for.")
+    DELAY_S = args.delay
+
     base, params = BASE, dict(PARAMS)
     if args.url:
         parsed = urlparse(args.url)
         base = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
         params = {k: v[0] for k, v in parse_qs(parsed.query).items()}
-        params["hec-limit"] = "100"
         print(f"using your search: {len(params)} filter(s) from the pasted URL")
 
     if args.limit > 500:
         sys.exit("Refusing: a sample above 500 is not what the licensing note allows.\n"
                  "Read the note at the top of this file and settle permission first.")
+
+    params["hec-limit"] = str(args.per_page)
 
     RAW.mkdir(exist_ok=True)
     records: list[dict] = []

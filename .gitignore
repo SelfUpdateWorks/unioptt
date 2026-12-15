@@ -37,3 +37,8 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Third-party datasets downloaded under their own terms (Discover Uni, College
+# Scorecard, and so on). Large, redistributable only under the source's licence,
+# and rebuildable from the download page — so they stay out of the repo.
+backend/app/data/_external/

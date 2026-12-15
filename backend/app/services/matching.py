@@ -638,7 +638,7 @@ def _stage3_university_match(
     admission_prob = max(5.0, min(100.0, adm_base - lang_penalty))
 
     # ── Program Quality ───────────────────────────────────────────────────────
-    quality_score = float(prog.get("quality_score", 0.0))
+    quality_score = float(prog.get("quality_score") or 0.0)
     if not quality_score:
         tier_map = {
             "TOP_50": 95.0, "TOP_100": 85.0, "TOP_200": 75.0,
@@ -647,8 +647,23 @@ def _stage3_university_match(
         quality_score = tier_map.get(prog.get("ranking_tier", ""), 65.0)
 
     # ── Financial Fit ─────────────────────────────────────────────────────────
+    #
+    # `tuition_unknown` marks a record whose international fee no source states.
+    # Some registers publish the course but not the price — Discover Uni is one.
+    # Scoring those as 0 would read as "free" and float them above genuinely
+    # affordable programmes; the student would be shown a cheap-looking option
+    # that may cost £30,000. Neither is a guess acceptable. So the term is held
+    # at neutral and the gap is told to the student, which is the same rule the
+    # catalogue follows elsewhere: an empty field is the truth, an invented
+    # number only looks like knowledge.
     max_budget = student.max_annual_budget_usd or 0.0
-    if max_budget <= 0:
+    if prog.get("tuition_unknown"):
+        financial_fit = 50.0
+        remediation.append(
+            "Bu programın uluslararası öğrenci harcı doğrulanmadı — "
+            "maliyet puanlamaya katılmadı. Üniversitenin ücret sayfasından teyit et."
+        )
+    elif max_budget <= 0:
         financial_fit = 50.0
     elif total_annual <= max_budget:
         financial_fit = 100.0
@@ -714,10 +729,14 @@ def _stage3_university_match(
 def _stage4_city_match(student: StudentVectorInput, prog: dict, monthly_living: float) -> float:
     """Stage 4: City Match (0–100) — cost, climate, safety, transit."""
     max_budget    = student.max_annual_budget_usd or 0.0
-    tuition_est   = prog.get("base_tuition_international", 0.0)
+    tuition_est   = prog.get("base_tuition_international") or 0.0
     monthly_budget = (max_budget - tuition_est) / 12.0 if max_budget > 0 else 0.0
 
-    if monthly_budget <= 0:
+    if prog.get("tuition_unknown"):
+        # Unknown fee: the money left for living costs cannot be computed, so
+        # the cost component is held neutral rather than assuming a fee of zero.
+        cost_score = 50.0
+    elif monthly_budget <= 0:
         cost_score = 50.0
     elif monthly_living <= monthly_budget:
         cost_score = 100.0
@@ -961,7 +980,7 @@ def _build_rationale(
     city         = prog.get("city", "")
     budget       = student.max_annual_budget_usd or 0.0
     psw_months   = POST_STUDY_WORK.get(country, 0)
-    quality_sc   = float(prog.get("quality_score", 0.0))
+    quality_sc   = float(prog.get("quality_score") or 0.0)
 
     # RIASEC — check both the explicit completion flag AND the sentinel value.
     # riasec_not_done is True when: (a) the explicit flag says not completed, OR
@@ -1667,8 +1686,8 @@ def _comparison_vs_top(
     my_min_cefr  = my_prog.get("min_language_cefr", "B2")
     my_prog_type = my_prog.get("program_type", "")
     my_city      = my_prog.get("city", "")
-    my_qual      = float(my_prog.get("quality_score", 0.0))
-    top_qual     = float(top_prog.get("quality_score", 0.0))
+    my_qual      = float(my_prog.get("quality_score") or 0.0)
+    top_qual     = float(top_prog.get("quality_score") or 0.0)
     my_psw       = POST_STUDY_WORK.get(my_country, 0)
     top_psw      = POST_STUDY_WORK.get(top_country, 0)
 
@@ -1933,7 +1952,8 @@ async def run_matching(student: StudentVectorInput) -> MatchResponse:
         if country in ("Germany", "Austria") and is_eu:
             gross_tuition = prog.get("base_tuition_domestic", 0.0)
         elif country in ("Italy", "Netherlands") and is_eu:
-            gross_tuition = prog.get("base_tuition_domestic", prog["base_tuition_international"])
+            gross_tuition = prog.get("base_tuition_domestic",
+                                     prog.get("base_tuition_international", 0.0))
         else:
             gross_tuition = prog["base_tuition_international"]
 
