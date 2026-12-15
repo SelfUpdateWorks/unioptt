@@ -35,7 +35,7 @@ exactly the `quality_score` gap in our German records.
 
 → https://www.hesa.ac.uk/data-and-analysis/discover-uni-dataset
 
-### 🇳🇱 Netherlands — licensed API, free. **Apply now; pilot scope.**
+### 🇳🇱 Netherlands — APPLIED 15 December 2026 ✅
 
 **Studiekeuzedatabase**, run by Studiekeuze123 (an initiative of the Ministry
 of OCW). Programme list comes from DUO's RIO register — every NVAO-accredited
@@ -48,10 +48,34 @@ programme in Dutch higher education.
 | Updates | Database nine times a year; some fields daily |
 | Documentation | REST-API handbook (PDF), tables: Instellingen, Vestiging, Opleiding, Opleidingsvorm |
 
-We have **9 Dutch records** and the Netherlands is half the pilot. This is the
-highest-priority application.
+We have **9 Dutch records** and the Netherlands is half the pilot.
 
-→ https://www.studiekeuze123.nl/studiekeuzedatabase
+**Application record**
+
+| | |
+|---|---|
+| Submitted | **15 December 2026**, via the LCSK contact form |
+| Subject | Studiekeuzedatabase → Aanvraag toegang Studiekeuzedatabase |
+| Applied as | Studie(keuze) Adviseur, not employed by an education institution |
+| Requested | Accredited **bachelor** programmes (hbo + wo), voltijd, NL. Entry requirements, language of instruction, non-EEA tuition, accreditation, numerus fixus, deadlines, and student/labour-market figures where published |
+| Method asked for | REST API, synced after each of the seven annual releases; full download acceptable for the initial load |
+| Expected reply | within **5 working days** → around **22 December 2026** |
+| Then | a personal registration link by e-mail; account valid **one year**, so renew by **December 2027** |
+
+**One question was asked in the application and is still open:** we compute
+derived fields from programme descriptions (a subject-interest
+classification). The source values are stored and shown unchanged and derived
+fields are labelled as ours, but LCSK was asked to confirm this needs nothing
+further. Wait for that answer before building anything on top of their data —
+the HRK experience is why: their partner terms require data be taken over
+unchanged, and that only came to light after the fact.
+
+**Note:** the page moved. Studiekeuze123 now redirects to **LCSK.nl**
+(Landelijk Centrum Studiekeuze), which runs both the database and
+Studiekeuze123. Around 100 organisations already take this data, and the list
+of them is public.
+
+→ https://lcsk.nl/studiekeuzedatabase/zelf-aan-de-slag/ · portal: https://portal.skdb.nl/
 
 ### 🇺🇸 United States — open API and bulk download, free key
 
@@ -133,8 +157,8 @@ outcome-based quality signal. One afternoon of work could multiply our 14 UK
 records and give us the first properly sourced `quality_score` in the
 catalogue.
 
-**2. Netherlands application today.** Free, but an agreement takes time, and
-NL is pilot scope with 9 records.
+**2. ~~Netherlands application today.~~ DONE — submitted 15 December 2026.**
+Reply expected around 22 December. Nothing to do until it arrives.
 
 **3. Germany partner application.** Converts our weakest compliance position
 into a signed agreement, and settles the 300-record cap honestly.
