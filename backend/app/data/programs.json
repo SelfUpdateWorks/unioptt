@@ -42,7 +42,9 @@
     "high_workload": true,
     "is_research_university": true,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_002",
@@ -95,7 +97,9 @@
     "high_workload": true,
     "is_research_university": true,
     "min_language_cefr": "C1",
-    "accepts_studienkolleg": true
+    "accepts_studienkolleg": true,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_003",
@@ -141,7 +145,9 @@
     "high_workload": false,
     "is_research_university": false,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_004",
@@ -187,7 +193,9 @@
     "high_workload": false,
     "is_research_university": true,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_005",
@@ -228,7 +236,9 @@
     "high_workload": false,
     "is_research_university": false,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_006",
@@ -293,7 +303,9 @@
     "high_workload": false,
     "is_research_university": false,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_007",
@@ -352,7 +364,9 @@
     "high_workload": true,
     "is_research_university": true,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_008",
@@ -421,7 +435,9 @@
     "high_workload": true,
     "is_research_university": false,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_009",
@@ -488,7 +504,9 @@
     "high_workload": false,
     "is_research_university": false,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Arts & Design",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_010",
@@ -552,7 +570,9 @@
     "high_workload": true,
     "is_research_university": false,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_011",
@@ -615,7 +635,9 @@
     "high_workload": true,
     "is_research_university": false,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_012",
@@ -679,7 +701,9 @@
     "high_workload": true,
     "is_research_university": false,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_013",
@@ -731,7 +755,9 @@
     "high_workload": true,
     "is_research_university": true,
     "min_language_cefr": "C1",
-    "accepts_studienkolleg": true
+    "accepts_studienkolleg": true,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_014",
@@ -782,7 +808,9 @@
     "high_workload": true,
     "is_research_university": true,
     "min_language_cefr": "C1",
-    "accepts_studienkolleg": true
+    "accepts_studienkolleg": true,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_015",
@@ -833,7 +861,9 @@
     "high_workload": false,
     "is_research_university": true,
     "min_language_cefr": "C1",
-    "accepts_studienkolleg": true
+    "accepts_studienkolleg": true,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_016",
@@ -885,7 +915,9 @@
     "high_workload": false,
     "is_research_university": true,
     "min_language_cefr": "C1",
-    "accepts_studienkolleg": true
+    "accepts_studienkolleg": true,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_017",
@@ -936,7 +968,9 @@
     "high_workload": true,
     "is_research_university": true,
     "min_language_cefr": "C1",
-    "accepts_studienkolleg": true
+    "accepts_studienkolleg": true,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_018",
@@ -994,7 +1028,9 @@
     "high_workload": false,
     "is_research_university": true,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_019",
@@ -1047,7 +1083,9 @@
     "high_workload": false,
     "is_research_university": true,
     "min_language_cefr": "C1",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program (keyword rule)"
   },
   {
     "id": "prog_020",
@@ -1098,7 +1136,9 @@
     "high_workload": true,
     "is_research_university": true,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_021",
@@ -1151,7 +1191,9 @@
     "high_workload": true,
     "is_research_university": true,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_022",
@@ -1196,7 +1238,9 @@
     "high_workload": true,
     "is_research_university": true,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_023",
@@ -1248,7 +1292,9 @@
     "high_workload": true,
     "is_research_university": true,
     "min_language_cefr": "C1",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_024",
@@ -1300,7 +1346,9 @@
     "high_workload": true,
     "is_research_university": true,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "prog_025",
@@ -1351,7 +1399,9 @@
     "high_workload": true,
     "is_research_university": true,
     "min_language_cefr": "B2",
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ca-stclair-esports",
@@ -1407,7 +1457,9 @@
     "city_small": false,
     "high_workload": false,
     "is_research_university": false,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ca-windsor-esports",
@@ -1463,7 +1515,9 @@
     "city_small": false,
     "high_workload": true,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ca-durham-esports",
@@ -1520,7 +1574,9 @@
     "city_small": false,
     "high_workload": false,
     "is_research_university": false,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ca-sfu-esports",
@@ -1577,7 +1633,9 @@
     "city_small": false,
     "high_workload": true,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "au-usyd-global",
@@ -1634,7 +1692,9 @@
     "city_small": false,
     "high_workload": true,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "au-umelb-global",
@@ -1691,7 +1751,9 @@
     "city_small": false,
     "high_workload": false,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-manchester-cs",
@@ -1748,7 +1810,9 @@
     "city_small": false,
     "high_workload": true,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-cambridge-postgrad",
@@ -1805,7 +1869,9 @@
     "city_small": true,
     "high_workload": true,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-imperial-engineering",
@@ -1862,7 +1928,9 @@
     "city_small": false,
     "high_workload": true,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "hk-hku-business",
@@ -1919,7 +1987,9 @@
     "city_small": false,
     "high_workload": true,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "hk-hkust-stem",
@@ -1976,7 +2046,9 @@
     "city_small": false,
     "high_workload": true,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "sg-nus-computing",
@@ -2033,7 +2105,9 @@
     "city_small": false,
     "high_workload": true,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "sg-ntu-engineering",
@@ -2090,7 +2164,9 @@
     "city_small": false,
     "high_workload": true,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "jp-waseda-politics",
@@ -2147,7 +2223,9 @@
     "city_small": false,
     "high_workload": false,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "fr-ecole-polytechnique",
@@ -2201,7 +2279,9 @@
     "city_small": true,
     "high_workload": true,
     "is_research_university": true,
-    "accepts_studienkolleg": false
+    "accepts_studienkolleg": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-kit-cs",
@@ -2252,7 +2332,9 @@
         "amount_usd": 28000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-stuttgart-engineering",
@@ -2304,7 +2386,9 @@
         "amount_usd": 28000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-mannheim-business",
@@ -2356,7 +2440,9 @@
         "amount_usd": 28000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-cologne-social",
@@ -2409,7 +2495,9 @@
         "amount_usd": 25000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-htw-berlin-cs",
@@ -2454,7 +2542,9 @@
     "is_research_university": false,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": true,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-hm-munich-engineering",
@@ -2499,7 +2589,9 @@
     "is_research_university": false,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": true,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-frankfurt-finance",
@@ -2551,7 +2643,9 @@
         "amount_usd": 28000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-tud-dresden-engineering",
@@ -2596,7 +2690,9 @@
     "is_research_university": true,
     "min_language_cefr": "C1",
     "accepts_studienkolleg": true,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-heidelberg-medicine",
@@ -2647,7 +2743,9 @@
         "amount_usd": 28000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-bonn-law-social",
@@ -2698,7 +2796,9 @@
         "amount_usd": 25000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-edinburgh-cs",
@@ -2752,7 +2852,9 @@
         "notes": "Co-funded postgrad; any accredited UK university",
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-warwick-business",
@@ -2805,7 +2907,9 @@
         "amount_usd": 55000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-bristol-engineering",
@@ -2858,7 +2962,9 @@
         "amount_usd": 55000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-birmingham-business",
@@ -2910,7 +3016,9 @@
         "amount_usd": 55000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-bath-engineering",
@@ -2962,7 +3070,9 @@
         "amount_usd": 55000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-leeds-cs",
@@ -3014,7 +3124,9 @@
         "amount_usd": 55000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-nottingham-pharmacy",
@@ -3067,7 +3179,9 @@
         "amount_usd": 55000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-glasgow-social",
@@ -3120,7 +3234,9 @@
         "amount_usd": 55000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ca-uoft-cs",
@@ -3175,7 +3291,9 @@
         "notes": "Merit-based; highly competitive",
         "degree_level": "UNDERGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ca-waterloo-cs",
@@ -3229,7 +3347,9 @@
         "amount_usd": 5000.0,
         "degree_level": "UNDERGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ca-mcgill-engineering",
@@ -3282,7 +3402,9 @@
         "amount_usd": 3000.0,
         "degree_level": "UNDERGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ca-ubc-science",
@@ -3336,7 +3458,9 @@
         "notes": "Merit based; Lise avg ≥90%",
         "degree_level": "UNDERGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ca-queens-business",
@@ -3381,7 +3505,9 @@
     "is_research_university": true,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ca-ottawa-social",
@@ -3427,7 +3553,9 @@
     "is_research_university": true,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ca-tmu-media",
@@ -3474,7 +3602,9 @@
     "is_research_university": false,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "nl-uva-economics",
@@ -3527,7 +3657,9 @@
         "amount_usd": 25000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "nl-leiden-social",
@@ -3580,7 +3712,9 @@
         "amount_usd": 25000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "nl-groningen-cs",
@@ -3626,7 +3760,9 @@
     "is_research_university": true,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "nl-eindhoven-engineering",
@@ -3672,7 +3808,9 @@
     "is_research_university": true,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "nl-maastricht-pbl",
@@ -3718,7 +3856,9 @@
     "is_research_university": true,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ie-tcd-cs",
@@ -3773,7 +3913,9 @@
         "notes": "Merit-based; open to Turkish students",
         "degree_level": "UNDERGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ie-ucd-business",
@@ -3819,7 +3961,9 @@
     "is_research_university": true,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ie-ucc-engineering",
@@ -3865,7 +4009,9 @@
     "is_research_university": true,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "ie-dcu-media",
@@ -3911,7 +4057,9 @@
     "is_research_university": false,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "it-bologna-law",
@@ -3965,7 +4113,9 @@
         "amount_usd": 10000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "it-sapienza-engineering",
@@ -4011,7 +4161,9 @@
     "is_research_university": true,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "it-trento-cs",
@@ -4057,7 +4209,9 @@
     "is_research_university": true,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "us-purdue-engineering",
@@ -4110,7 +4264,9 @@
         "amount_usd": 6000.0,
         "degree_level": "UNDERGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "us-asu-cs",
@@ -4164,7 +4320,9 @@
         "amount_usd": 10000.0,
         "degree_level": "UNDERGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "us-indiana-business",
@@ -4210,7 +4368,9 @@
     "is_research_university": true,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "au-anu-science",
@@ -4266,7 +4426,9 @@
         "notes": "Competitive merit award for international students; GPA ≥ 85%",
         "degree_level": "UNDERGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "au-monash-engineering",
@@ -4321,7 +4483,9 @@
         "amount_usd": 10000.0,
         "degree_level": "UNDERGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-tu-berlin-architecture",
@@ -4374,7 +4538,9 @@
         "amount_usd": 28000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-tum-architecture",
@@ -4426,7 +4592,9 @@
         "amount_usd": 28000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-rwth-architecture",
@@ -4479,7 +4647,9 @@
         "amount_usd": 28000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-bauhaus-weimar-architecture",
@@ -4526,7 +4696,9 @@
     "is_research_university": true,
     "min_language_cefr": "C1",
     "accepts_studienkolleg": true,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "nl-tudelft-architecture",
@@ -4580,7 +4752,9 @@
         "amount_usd": 25000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "it-polimi-architecture",
@@ -4635,7 +4809,9 @@
         "notes": "Income-based; covers tuition + housing for eligible students",
         "degree_level": "UNDERGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-ucl-bartlett-architecture",
@@ -4689,7 +4865,9 @@
         "amount_usd": 55000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "it-polimi-design",
@@ -4744,7 +4922,9 @@
         "amount_usd": 8000.0,
         "degree_level": "UNDERGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Arts & Design",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "nl-tue-design",
@@ -4792,7 +4972,9 @@
     "is_research_university": true,
     "min_language_cefr": "B2",
     "accepts_studienkolleg": false,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Arts & Design",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "de-bauhaus-weimar-design",
@@ -4839,7 +5021,9 @@
     "is_research_university": true,
     "min_language_cefr": "C1",
     "accepts_studienkolleg": true,
-    "scholarships": []
+    "scholarships": [],
+    "discipline_broad": "Arts & Design",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "nl-uva-communication",
@@ -4893,7 +5077,9 @@
         "amount_usd": 25000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "uk-kcl-media",
@@ -4947,7 +5133,9 @@
         "amount_usd": 55000.0,
         "degree_level": "POSTGRADUATE"
       }
-    ]
+    ],
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2755914",
@@ -4975,7 +5163,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10575",
@@ -5003,7 +5193,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g142909",
@@ -5031,7 +5223,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (14 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g142911",
@@ -5059,7 +5253,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g591279",
@@ -5087,7 +5283,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g899812",
@@ -5115,7 +5313,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (13 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g9379",
@@ -5143,7 +5343,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (13 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Law",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2758942",
@@ -5171,7 +5373,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10053",
@@ -5199,7 +5403,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10199",
@@ -5227,7 +5433,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11153",
@@ -5255,7 +5463,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (10 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12311",
@@ -5283,7 +5493,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (12 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12426",
@@ -5317,7 +5529,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1349870",
@@ -5345,7 +5559,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (13 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1355110",
@@ -5373,7 +5589,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1355112",
@@ -5401,7 +5619,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1355116",
@@ -5429,7 +5649,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1378810",
@@ -5457,7 +5679,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g142331",
@@ -5485,7 +5709,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g156387",
@@ -5513,7 +5739,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g156413",
@@ -5541,7 +5769,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Arts & Design",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g156452",
@@ -5569,7 +5799,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g159103",
@@ -5597,7 +5829,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1596364",
@@ -5625,7 +5859,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1596365",
@@ -5653,7 +5889,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1596366",
@@ -5681,7 +5919,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1596499",
@@ -5709,7 +5949,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1599705",
@@ -5737,7 +5979,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1599708",
@@ -5765,7 +6009,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g180595",
@@ -5793,7 +6039,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1858168",
@@ -5821,7 +6069,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g23057",
@@ -5849,7 +6099,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (13 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2422980",
@@ -5877,7 +6129,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2442319",
@@ -5905,7 +6159,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2688348",
@@ -5933,7 +6189,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g269460",
@@ -5989,7 +6247,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g620129",
@@ -6017,7 +6277,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g646503",
@@ -6045,7 +6307,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g7144",
@@ -6073,7 +6337,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g7160",
@@ -6101,7 +6367,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g791383",
@@ -6129,7 +6397,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (13 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g7996",
@@ -6157,7 +6427,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g8008",
@@ -6185,7 +6457,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Arts & Design",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g82774",
@@ -6213,7 +6487,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g8367",
@@ -6241,7 +6517,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Agriculture & Environment",
+    "discipline_source": "mapped_from_program (keyword rule)"
   },
   {
     "id": "daad_g880124",
@@ -6275,7 +6553,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Arts & Design",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g880129",
@@ -6309,7 +6589,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g9098",
@@ -6337,7 +6619,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Arts & Design",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g954",
@@ -6365,7 +6649,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2752078",
@@ -6393,7 +6679,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2752169",
@@ -6421,7 +6709,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2752737",
@@ -6449,7 +6739,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2752738",
@@ -6477,7 +6769,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Agriculture & Environment",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2752739",
@@ -6505,7 +6799,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2752911",
@@ -6533,7 +6829,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2753472",
@@ -6561,7 +6859,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2754355",
@@ -6589,7 +6889,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2754628",
@@ -6623,7 +6925,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2759407",
@@ -6651,7 +6955,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (13 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2759801",
@@ -6679,7 +6985,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2760922",
@@ -6707,7 +7015,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2760923",
@@ -6735,7 +7045,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2762066",
@@ -6763,7 +7075,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2763902",
@@ -6791,7 +7105,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2767432",
@@ -6819,7 +7135,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2819",
@@ -6847,7 +7165,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g336117",
@@ -6881,7 +7201,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g338228",
@@ -6915,7 +7237,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Law",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g342917",
@@ -6943,7 +7267,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g343590",
@@ -6971,7 +7297,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g463",
@@ -6999,7 +7327,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (14 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g476853",
@@ -7027,7 +7357,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g476856",
@@ -7055,7 +7387,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g476857",
@@ -7083,7 +7417,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g51725",
@@ -7111,7 +7447,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1311663",
@@ -7145,7 +7483,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g143145",
@@ -7179,7 +7519,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g143166",
@@ -7213,7 +7555,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g143167",
@@ -7247,7 +7591,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g19952",
@@ -7281,7 +7627,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2750110",
@@ -7315,7 +7663,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g72418",
@@ -7349,7 +7699,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2757343",
@@ -7383,7 +7735,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2758336",
@@ -7451,7 +7805,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11886",
@@ -7485,7 +7841,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1217029",
@@ -7519,7 +7877,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12202",
@@ -7553,7 +7913,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12203",
@@ -7587,7 +7949,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13284",
@@ -7621,7 +7985,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13285",
@@ -7655,7 +8021,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g151719",
@@ -7689,7 +8057,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Law",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g19947",
@@ -7717,7 +8087,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2362569",
@@ -7751,7 +8123,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2454935",
@@ -7785,7 +8159,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g6133",
@@ -7819,7 +8195,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g617832",
@@ -7847,7 +8225,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g6195",
@@ -7881,7 +8261,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g6503",
@@ -7915,7 +8297,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g7011",
@@ -7949,7 +8333,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g7214",
@@ -7983,7 +8369,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g9015",
@@ -8017,7 +8405,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2752950",
@@ -8051,7 +8441,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2753161",
@@ -8085,7 +8477,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2753356",
@@ -8119,7 +8513,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2757426",
@@ -8153,7 +8549,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2762104",
@@ -8181,7 +8579,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (10 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2762106",
@@ -8209,7 +8609,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g430301",
@@ -8237,7 +8639,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g398231",
@@ -8265,7 +8669,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10023",
@@ -8293,7 +8699,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Law",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g101099",
@@ -8321,7 +8729,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10149",
@@ -8349,7 +8759,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10171",
@@ -8383,7 +8795,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10192",
@@ -8417,7 +8831,9 @@
     "city_transit_score": 85,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1021051",
@@ -8445,7 +8861,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10213",
@@ -8473,7 +8891,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (19 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1024085",
@@ -8501,7 +8921,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10271",
@@ -8529,7 +8951,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10273",
@@ -8557,7 +8981,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10301",
@@ -8585,7 +9011,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1030449",
@@ -8613,7 +9041,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1035",
@@ -8641,7 +9071,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1044437",
@@ -8669,7 +9101,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1044440",
@@ -8697,7 +9131,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1047572",
@@ -8725,7 +9161,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10483",
@@ -8753,7 +9191,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (12 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1050239",
@@ -8781,7 +9221,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (14 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1050749",
@@ -8809,7 +9251,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10545",
@@ -8843,7 +9287,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1059799",
@@ -8871,7 +9317,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10676",
@@ -8899,7 +9347,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1073698",
@@ -8933,7 +9383,9 @@
     "city_transit_score": 85,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1075647",
@@ -8961,7 +9413,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (10 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10801",
@@ -8989,7 +9443,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10803",
@@ -9017,7 +9473,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program (keyword rule)"
   },
   {
     "id": "daad_g1081191",
@@ -9045,7 +9503,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10820",
@@ -9079,7 +9539,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10883",
@@ -9107,7 +9569,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g10985",
@@ -9135,7 +9599,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11003",
@@ -9163,7 +9629,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11014",
@@ -9191,7 +9659,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Law",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11024",
@@ -9219,7 +9689,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g110333",
@@ -9247,7 +9719,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11101",
@@ -9275,7 +9749,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (15 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g111032",
@@ -9303,7 +9779,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11176",
@@ -9331,7 +9809,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118841",
@@ -9359,7 +9839,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118843",
@@ -9387,7 +9869,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118844",
@@ -9415,7 +9899,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118845",
@@ -9443,7 +9929,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118846",
@@ -9471,7 +9959,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118851",
@@ -9499,7 +9989,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118852",
@@ -9527,7 +10019,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118858",
@@ -9555,7 +10049,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118860",
@@ -9583,7 +10079,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (12 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118862",
@@ -9611,7 +10109,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118865",
@@ -9639,7 +10139,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118869",
@@ -9667,7 +10169,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1118874",
@@ -9695,7 +10199,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (10 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1119451",
@@ -9723,7 +10229,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1121062",
@@ -9751,7 +10259,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11243",
@@ -9779,7 +10289,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (0 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11423",
@@ -9807,7 +10319,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11590",
@@ -9835,7 +10349,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11591",
@@ -9863,7 +10379,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11592",
@@ -9891,7 +10409,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1163034",
@@ -9919,7 +10439,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11884",
@@ -9947,7 +10469,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g11936",
@@ -9975,7 +10499,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (12 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1203721",
@@ -10003,7 +10529,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12049",
@@ -10031,7 +10559,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12096",
@@ -10059,7 +10589,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Law",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12110",
@@ -10087,7 +10619,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1213392",
@@ -10121,7 +10655,9 @@
     "city_transit_score": 85,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1221961",
@@ -10155,7 +10691,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12226",
@@ -10183,7 +10721,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12405",
@@ -10211,7 +10751,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12414",
@@ -10239,7 +10781,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12488",
@@ -10267,7 +10811,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12489",
@@ -10295,7 +10841,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12490",
@@ -10323,7 +10871,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (12 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12567",
@@ -10357,7 +10907,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12601",
@@ -10385,7 +10937,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12628",
@@ -10413,7 +10967,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12791",
@@ -10441,7 +10997,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Law",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12903",
@@ -10469,7 +11027,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (10 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12927",
@@ -10497,7 +11057,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (10 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1294863",
@@ -10531,7 +11093,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Arts & Design",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g12984",
@@ -10559,7 +11123,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13044",
@@ -10587,7 +11153,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13081",
@@ -10615,7 +11183,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13087",
@@ -10643,7 +11213,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13263",
@@ -10671,7 +11243,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13286",
@@ -10699,7 +11273,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13289",
@@ -10727,7 +11303,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13294",
@@ -10755,7 +11333,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13295",
@@ -10783,7 +11363,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13296",
@@ -10811,7 +11393,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (14 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13297",
@@ -10839,7 +11423,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (12 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13298",
@@ -10867,7 +11453,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13299",
@@ -10895,7 +11483,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (13 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13312",
@@ -10923,7 +11513,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13388",
@@ -10951,7 +11543,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (16 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1339645",
@@ -10979,7 +11573,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g13439",
@@ -11007,7 +11603,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1352013",
@@ -11035,7 +11633,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1353962",
@@ -11063,7 +11663,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1356868",
@@ -11097,7 +11699,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g136685",
@@ -11125,7 +11729,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g140171",
@@ -11153,7 +11759,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g14028",
@@ -11181,7 +11789,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g14029",
@@ -11209,7 +11819,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g14036",
@@ -11237,7 +11849,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g14219",
@@ -11265,7 +11879,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g14221",
@@ -11293,7 +11909,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1473183",
@@ -11327,7 +11945,9 @@
     "city_transit_score": 85,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1473184",
@@ -11361,7 +11981,9 @@
     "city_transit_score": 85,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1473185",
@@ -11395,7 +12017,9 @@
     "city_transit_score": 85,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g148472",
@@ -11423,7 +12047,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g148870",
@@ -11451,7 +12077,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g149108",
@@ -11479,7 +12107,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g149364",
@@ -11507,7 +12137,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g149365",
@@ -11541,7 +12173,9 @@
     "city_transit_score": 85,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g149960",
@@ -11569,7 +12203,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g150596",
@@ -11597,7 +12233,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g15150",
@@ -11659,7 +12297,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g151501",
@@ -11693,7 +12333,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g152098",
@@ -11721,7 +12363,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (14 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1521",
@@ -11749,7 +12393,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g153195",
@@ -11777,7 +12423,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (10 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g153825",
@@ -11805,7 +12453,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (12 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g153826",
@@ -11833,7 +12483,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (14 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g153828",
@@ -11861,7 +12513,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (10 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g153829",
@@ -11889,7 +12543,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g153830",
@@ -11917,7 +12573,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g153831",
@@ -11945,7 +12603,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g153832",
@@ -11973,7 +12633,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1545026",
@@ -12001,7 +12663,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g154517",
@@ -12029,7 +12693,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Law",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g155603",
@@ -12057,7 +12723,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g155605",
@@ -12085,7 +12753,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g155855",
@@ -12113,7 +12783,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1558788",
@@ -12141,7 +12813,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Architecture & Planning",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g156066",
@@ -12169,7 +12843,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g156068",
@@ -12197,7 +12873,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g156069",
@@ -12225,7 +12903,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1577343",
@@ -12253,7 +12933,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Law",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1588",
@@ -12287,7 +12969,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Agriculture & Environment",
+    "discipline_source": "mapped_from_program (keyword rule)"
   },
   {
     "id": "daad_g1590011",
@@ -12315,7 +12999,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1590021",
@@ -12343,7 +13029,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g15915",
@@ -12371,7 +13059,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g15973",
@@ -12405,7 +13095,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g15977",
@@ -12439,7 +13131,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1602277",
@@ -12467,7 +13161,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1638449",
@@ -12495,7 +13191,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1639287",
@@ -12523,7 +13221,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (10 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1640992",
@@ -12551,7 +13251,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1641528",
@@ -12579,7 +13281,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1680099",
@@ -12607,7 +13311,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1687539",
@@ -12641,7 +13347,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g16983",
@@ -12669,7 +13377,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g170719",
@@ -12697,7 +13407,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1777728",
@@ -12731,7 +13443,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g17948",
@@ -12759,7 +13473,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1811180",
@@ -12787,7 +13503,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g181138",
@@ -12821,7 +13539,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1812953",
@@ -12877,7 +13597,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1812956",
@@ -12933,7 +13655,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1812958",
@@ -12961,7 +13685,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g181670",
@@ -12989,7 +13715,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g181671",
@@ -13017,7 +13745,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g181675",
@@ -13073,7 +13803,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (14 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1834103",
@@ -13101,7 +13833,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g18467",
@@ -13129,7 +13863,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1852740",
@@ -13157,7 +13893,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g185556",
@@ -13185,7 +13923,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g186725",
@@ -13213,7 +13953,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g186779",
@@ -13241,7 +13983,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g186891",
@@ -13269,7 +14013,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1870182",
@@ -13297,7 +14043,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1870960",
@@ -13325,7 +14073,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g18935",
@@ -13359,7 +14109,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1897510",
@@ -13387,7 +14139,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Computer Science & IT",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1949240",
@@ -13415,7 +14169,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g1954307",
@@ -13443,7 +14199,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Education",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g19547",
@@ -13477,7 +14235,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g19628",
@@ -13511,7 +14271,9 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "city_cost_known": true
+    "city_cost_known": true,
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g20230",
@@ -13545,7 +14307,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2024153",
@@ -13573,7 +14337,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (10 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2034864",
@@ -13601,7 +14367,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2067950",
@@ -13629,7 +14397,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2070283",
@@ -13657,7 +14427,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2078138",
@@ -13691,7 +14463,9 @@
     "city_transit_score": 82,
     "city_urban": true,
     "city_warm_climate": false,
-    "city_small": false
+    "city_small": false,
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "daad_g2085172",
@@ -13719,7 +14493,9 @@
     "last_verified": "2026-12-02",
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
-    "city_cost_known": false
+    "city_cost_known": false,
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword rule)"
   },
   {
     "id": "duk_10007784_UBSMDS000118",
