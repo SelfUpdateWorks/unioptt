@@ -1,0 +1,152 @@
+# Official programme registers — API and bulk-download options
+
+**Researched:** 15 December 2026
+**Purpose:** replace scraping with licensed or open sources, country by country.
+
+Ordered by value to us: how much of our catalogue the country represents, and
+how easy the data is to get. Catalogue today: Germany 321 · UK 14 · USA 12 ·
+Canada 11 · Netherlands 9 · Italy 8 · France 4 · Australia 4 · Ireland 4 ·
+Hong Kong 2 · Singapore 2 · Denmark 1 · Japan 1 · Türkiye 1.
+
+---
+
+## Verified — confirmed this week
+
+### 🇬🇧 United Kingdom — fully open, no agreement needed. **Start here.**
+
+**Discover Uni dataset** (formerly Unistats), published by HESA, jointly owned
+by the Office for Students, Medr (Wales), the Scottish Funding Council and the
+Department for the Economy NI.
+
+| | |
+|---|---|
+| Access | Direct download from HESA, no application |
+| Licence | **Free to copy, use, share and adapt for any purpose** |
+| Updates | Weekly, Wednesday mornings |
+| Documentation | Coding manual, XSD schema, file-structure description per year |
+| Contents | Course-level data drawn from the HESA Student record, Graduate Outcomes Survey, NSS, OfS and UCAS |
+| Caveat | Suppression thresholds — an item needs ≥10 students to be published; NSS and Graduate Outcomes need ≥50% response |
+
+**Why this is the best single opportunity:** it is the only source found with
+no agreement, no key and an explicit "adapt for any purpose" licence — and it
+carries **outcome** data (graduate earnings via LEO, satisfaction via NSS)
+that nobody else publishes. That is a real quality signal, sourced, which is
+exactly the `quality_score` gap in our German records.
+
+→ https://www.hesa.ac.uk/data-and-analysis/discover-uni-dataset
+
+### 🇳🇱 Netherlands — licensed API, free. **Apply now; pilot scope.**
+
+**Studiekeuzedatabase**, run by Studiekeuze123 (an initiative of the Ministry
+of OCW). Programme list comes from DUO's RIO register — every NVAO-accredited
+programme in Dutch higher education.
+
+| | |
+|---|---|
+| Access | REST API (OData) at `api.studiekeuzedatabase.nl`, **or full database download** |
+| Licence | **Free of charge after signing an agreement** |
+| Updates | Database nine times a year; some fields daily |
+| Documentation | REST-API handbook (PDF), tables: Instellingen, Vestiging, Opleiding, Opleidingsvorm |
+
+We have **9 Dutch records** and the Netherlands is half the pilot. This is the
+highest-priority application.
+
+→ https://www.studiekeuze123.nl/studiekeuzedatabase
+
+### 🇺🇸 United States — open API and bulk download, free key
+
+**College Scorecard**, US Department of Education.
+
+| | |
+|---|---|
+| Access | GET API at `api.data.gov/v1/schools` (free key), **plus bulk zips** |
+| Downloads | All data ~470 MB · institution-level 23 MB · **by field of study 17 MB** |
+| Programme granularity | Keyed on institution + **4-digit CIP code** + credential level |
+| Extras | Graduate earnings per field of study |
+| Last updated | 10 June 2026 |
+
+The field-of-study file is the interesting one: it gives a standard subject
+taxonomy (CIP) **and** earnings by programme. CIP is also a candidate backbone
+for our `discipline_broad` problem — an international standard beats a list I
+invented.
+
+→ https://collegescorecard.ed.gov/data/
+
+### 🇩🇪 Germany — partner agreement, free to publish
+
+**Hochschulkompass**, run by the HRK. This is where our 300 scraped records
+come from.
+
+| | |
+|---|---|
+| Access | **Cooperation-partner data interface** — regularly updated data |
+| Licence | Free to publish on the partner's own site |
+| Conditions | Use **only for the purpose named in the agreement**; data must be taken over **unchanged**, alterations need HRK's prior consent |
+| Maintained by | The universities themselves, authorised by them |
+
+Becoming a *Kooperationspartner* is the "permission reply" our own 300-record
+cap rule requires. The unchanged-data condition needs declaring up front: we
+derive `primary_riasec` from subject text, which is a new field computed from
+their data rather than an alteration of it — say so in the application.
+
+→ https://www.hochschulkompass.de/ueber-uns/kooperationspartner.html
+
+### 🇫🇮 Finland — public API, licence unconfirmed
+
+**Opintopolku / Studyinfo**, Finnish National Agency for Education;
+institutions maintain their own entries.
+
+A public `konfo-backend` API exists and is used by third-party projects — one
+documents ~75 requests per run with a **3-second pause**, the same courtesy
+rate DAAD asks for. **I could not find an explicit licence or official API
+documentation.** Treat as promising, not cleared: check with OPH before use.
+
+→ https://opintopolku.fi
+
+---
+
+## Not yet checked
+
+Plausible but **unverified** — do not plan around these until confirmed:
+
+**Sweden** (UHR / antagning.se) · **Norway** (DBH / Samordna opptak) ·
+**Denmark** (UddannelsesGuiden) · **Ireland** (CAO / HEA) ·
+**Italy** (Universitaly, MIUR) · **France** (Parcoursup open data on
+data.gouv.fr) · **Austria** (studienwahl.at) · **Poland** (POL-on) ·
+**Flanders** (Hogeronderwijsregister) · **Australia** (CourseSeeker) ·
+**Canada** (provincial, no national register found) · **Spain**, **Portugal**
+
+A single search covering several at once returned nothing useful — each needs
+its own targeted search by service name. Ask me per country when one becomes
+relevant.
+
+**Note on Canada:** education is provincial, so there is likely no single
+national register. Our 11 Canadian records are also the ones affected by the
+unsourced Meslek Lisesi gate (F24) — worth resolving together.
+
+---
+
+## What to do with this
+
+**1. UK first.** No agreement, no waiting, open licence, and it brings an
+outcome-based quality signal. One afternoon of work could multiply our 14 UK
+records and give us the first properly sourced `quality_score` in the
+catalogue.
+
+**2. Netherlands application today.** Free, but an agreement takes time, and
+NL is pilot scope with 9 records.
+
+**3. Germany partner application.** Converts our weakest compliance position
+into a signed agreement, and settles the 300-record cap honestly.
+
+**4. Consider CIP as the subject taxonomy.** Before we hand-tag 394 records
+with my invented `discipline_broad` list, look at whether CIP (US) or ISCED-F
+(international) can do the job. A standard taxonomy means other datasets join
+to ours without a mapping table, and it is defensible to an examiner in a way
+that "twelve categories Claude suggested" is not.
+
+**5. The pattern worth noticing.** Every source here is maintained by the
+institutions themselves and published by a public body. That is the same
+provenance logic as our verification agent — go to the party who actually
+knows, and record where it came from. Registers give breadth with authority;
+the agent gives depth with evidence. Neither replaces the other.
