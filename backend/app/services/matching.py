@@ -27,6 +27,7 @@ Curriculum Routing (VL-KDDE Scaffold §5):
 from __future__ import annotations
 import json
 import math
+from functools import lru_cache
 from pathlib import Path
 from app.schemas.student import StudentVectorInput
 from app.schemas.matching import ProgramMatchResult, MatchResponse
@@ -84,6 +85,64 @@ ESPORTS_JUNIOR_RANKS = {"Champion", "Diamond", "Masters", "Grand Champion", "Imm
 
 # ─── CEFR hierarchy ───────────────────────────────────────────────────────────
 CEFR_RANK = {"A1": 1, "A2": 2, "B1": 3, "B2": 4, "C1": 5, "C2": 6}
+
+# ─── School-based language exemption ─────────────────────────────────────────
+#
+# app/data/high_schools_turkey.json records, per school, which languages it
+# teaches in and whether its diploma exempts the holder from a language test.
+# A DSD II certificate from Cağaloğlu Anadolu Lisesi certifies German at the
+# level German universities require; an Abitur from Özel Alman Lisesi likewise;
+# a French Baccalauréat from Lycée Galatasaray does the same for French.
+#
+# Until 16 December 2026 the engine never opened that file. It read only the
+# student's self-reported CEFR level, so a DSD II holder who ticked "German B1"
+# — which is what the form invites, since it asks for a self-assessment and
+# nothing cross-checks it against the diploma — was penalised 15 points on
+# German-taught programmes and shown a warning icon, while holding the exact
+# document that removes the requirement. The strongest card in her hand was
+# sitting in our own data file, unread.
+#
+# Note the AP5_TRACK schools are recorded as *not* exempt: Robert College and
+# Koç teach in English but their graduates still sit IELTS or TOEFL. The data
+# makes that distinction and so does this code.
+
+_LANGUAGE_NAME_TO_CODE = {
+    "german": "DE", "french": "FR", "english": "EN", "turkish": "TR",
+    "italian": "IT", "spanish": "ES", "dutch": "NL",
+}
+
+
+@lru_cache(maxsize=1)
+def _load_high_schools() -> dict[str, dict]:
+    """School name → record. Cached: the file is small and never changes at runtime."""
+    path = Path(__file__).resolve().parent.parent / "data/high_schools_turkey.json"
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    rows = rows if isinstance(rows, list) else rows.get("schools", [])
+    return {str(r.get("name", "")): r for r in rows if r.get("name")}
+
+
+def _exempt_language_codes(student: StudentVectorInput) -> set[str]:
+    """Languages this student's diploma exempts them from proving.
+
+    Empty when the school is unknown or its diploma carries no exemption, which
+    is the safe direction: an unrecognised school never gains an advantage.
+    """
+    name = (student.high_school_name or "").strip()
+    if not name:
+        return set()
+    school = _load_high_schools().get(name)
+    if not school or not school.get("language_test_exempt"):
+        return set()
+    codes = set()
+    for part in str(school.get("language", "")).split(","):
+        code = _LANGUAGE_NAME_TO_CODE.get(part.strip().lower())
+        if code:
+            codes.add(code)
+    codes.discard("TR")          # a Turkish diploma proves nothing abroad
+    return codes
 
 # ─── Canonical curriculum sets ────────────────────────────────────────────────
 # H+ = direct admission eligible for German universities
@@ -641,7 +700,14 @@ def _stage3_university_match(
     min_cefr_rank = CEFR_RANK.get(min_cefr, 4)
     lang_penalty  = 0.0
 
-    if target_lang in lang_map:
+    exempt_langs = _exempt_language_codes(student)
+
+    if target_lang in exempt_langs:
+        # The diploma itself satisfies the requirement, whatever the student
+        # typed into the self-assessment. No bonus either: being exempt means
+        # the condition is met, not exceeded.
+        pass
+    elif target_lang in lang_map:
         lang = lang_map[target_lang]
         gap  = CEFR_RANK.get(lang.cefr_level, 0) - min_cefr_rank
         if gap >= 1:
@@ -2071,9 +2137,35 @@ async def run_matching(student: StudentVectorInput) -> MatchResponse:
             _blocked_by_curriculum += 1
             continue
 
-        # ── Hard gate: German language for non-H+ curricula ───────────────────
-        if target_lang == "DE" and target_lang not in lang_map:
-            if student.curriculum_type not in GERMAN_H_PLUS_CURRICULA:
+        # ── Hard gate: the language of instruction ────────────────────────────
+        #
+        # Until 16 December 2026 this gate fired for German only. Every other
+        # language passed: a student with no French at all was shown Sciences
+        # Po Paris among her five recommended programmes, and nothing in the
+        # ranking stopped it — the language term is a penalty of at most 20
+        # points on one component, which is about four points of the final
+        # score and never enough to remove a programme from a list.
+        #
+        # A three-year degree taught in a language the student does not speak
+        # is not a weaker recommendation. It is not a recommendation. The gate
+        # now applies to every language, and blocked programmes are counted so
+        # the student is told how many and why rather than simply not seeing
+        # them.
+        #
+        # Two ways through: the diploma exempts them (DSD II, Abitur, French
+        # Bac — read from the school record), or the curriculum is one that
+        # implies the language. Knowing the language at *any* level also
+        # passes, because a gap is something a student can close before
+        # entry, and the penalty above already reflects the work involved.
+        # English is not carved out. It is the route most students take, so an
+        # exemption here would be tempting — and it would mean recommending
+        # English-taught degrees to someone who never listed English. If that
+        # empties a list, the honest reading is that the profile is incomplete,
+        # and the blocked-programme message says so.
+        if target_lang not in lang_map:
+            if (target_lang not in _exempt_language_codes(student)
+                    and not (target_lang == "DE"
+                             and student.curriculum_type in GERMAN_H_PLUS_CURRICULA)):
                 ineligible += 1
                 _blocked_by_lang += 1
                 continue

@@ -1370,3 +1370,103 @@ Netherlands and the UK were checked.
 - City data: 14.6% across lifestyle, climate, safety and transit, on 156
 - `POST_STUDY_WORK` is checkable published policy but carries no source record
   in the code
+
+---
+
+## Part 19 — F35, F36: the language gate, found by a real profile (16 December)
+
+A verbal/creative profile entered by hand: Cağaloğlu Anadolu Lisesi, DSD II,
+GPA 3.6, Turkish C2 / English B2 / **German B1**, YKS Sözel, Turkish Literature
+90, History 90, career goal "Yazar", RIASEC **ASE** (A 75, S 75, E 75, I 35,
+C 35, R 25), budget $20,000.
+
+### F35 — The diploma that the engine never read
+
+`app/data/high_schools_turkey.json` records, per school, the languages it
+teaches in and whether its diploma exempts the holder from a language test:
+
+```
+Cağaloğlu Anadolu Lisesi · DSD_TRACK · language "German, Turkish"
+language_test_exempt: true
+german_entry_status: "Conditional H+ (DSD II + YKS placement or Studienkolleg)"
+```
+
+**The engine never opened that file.** `language_test_exempt` and
+`studienkolleg_exempt` return zero matches across `app/services` and
+`app/routers`.
+
+So the student was scored on her self-reported "German B1": a 15-point
+penalty on every German-taught programme and a warning icon in the interface,
+while holding the exact certificate that German universities accept in place
+of a language test. The strongest document in her file was in our own data,
+unread.
+
+The form compounds it. It accepts DSD_TRACK and "German B1" together without
+a word, although DSD II certifies German at the level required for university
+entry. Either the student misread the self-assessment or she does not hold the
+diploma, and the form should ask which.
+
+Fixed: `_exempt_language_codes()` reads the school record and the Stage 3
+language block honours it. Verified per school — DSD and Abitur schools return
+DE, the French lycées return FR, and the AP5_TRACK schools return nothing,
+because the data says their graduates still sit IELTS. An unknown school
+returns nothing, so no school can gain an advantage by not being in the list.
+
+### F36 — The language gate existed for German only
+
+The README describes a hard gate on "missing required language". The code had
+one, and it read:
+
+```python
+if target_lang == "DE" and target_lang not in lang_map:
+```
+
+German only. Every other language passed through to scoring, where the
+penalty is at most 20 points on `adm_base` — roughly four points of the final
+score, never enough to remove a programme from a list of ten.
+
+The consequence, in this student's own results: **Sciences Po Paris —
+International Affairs & European Studies**, taught in French, appeared among
+her five recommended programmes. She lists no French at all.
+
+A three-year degree taught in a language the student does not speak is not a
+weaker recommendation. It is not a recommendation.
+
+The gate now applies to every language, with two ways through: a diploma
+exemption, or the German H+ curriculum carve-out that already existed.
+Knowing the language at any level still passes — a CEFR gap is something a
+student can close before entry, and the penalty reflects the work.
+
+English was deliberately not carved out. It is the route most students take,
+so an exemption would have been tempting, and it would have meant
+recommending English-taught degrees to someone who never listed English.
+
+Blocked counts across the six personas: 313, 321, 4, 4, 18, 313. The two large
+figures are the students with no German, and the German-taught share of the
+catalogue is 309 — which is what persona P1's own test description says should
+happen: *"Almanca yok → DE dilli programlar hard gate ile elenmeli."* The
+expectation had been written down and never held.
+
+### Still open from the same session
+
+Found in this profile, not yet fixed:
+
+- **Field of study is still not scored.** Top 10 for a student who wants to be
+  a writer: four Computer Science programmes, Sustainable Engineering,
+  Molecular Biosciences, two Business. The inventory list returns exactly the
+  right programmes — KCL Culture & Media, Goldsmiths Anthropology & Media,
+  Schwäbisch Gmünd Music — at academic ranks **665, 649 and 265**. The engine
+  knows; the ranking buries it. `discipline_broad` is on all 994 records and
+  still not read. Task #14
+- **The report states something false.** "Baskın kodunuz ASE — bu profile en
+  uygun programlar eşleştirme listesinde yukarıda yer alır." They are at rank
+  380 and below. `report/page.tsx:499`
+- **Removed signals survive in the interface.** "vize açısından uygun" in two
+  places; "+3 puan katkı" and "+2 puan katkı" as fixed strings in
+  `report/page.tsx:243,253`; `PRESTIGE_KEYWORDS`, a list of 30 university
+  names hardcoded in `match-utils.ts`, driving both the "QS Prestij" badge and
+  `categorize()`; and `RANKING_LABELS` in matching.py still producing "QS
+  top-100" in card rationales
+- **Budget is absent from the fit list.** Against a $20,000 budget it returned
+  Albright $57.8k, KCL $44.7k, Goldsmiths $44.4k — three of five above budget,
+  labelled "Güvenli Seçenekler", with "Güven: Çok Yüksek"
