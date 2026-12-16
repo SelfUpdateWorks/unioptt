@@ -285,7 +285,6 @@ export default function ProfilePage() {
   // ── Step 2: Subject Grades & Academic Confidence ──────────────────────────
   const [highSchoolTrack, setHighSchoolTrack] = useState<"sayisal" | "ea" | "sozel" | "dil" | "">("");
   const [subjectGrades, setSubjectGrades] = useState<Record<string, string>>({});
-  const [rigorTolerance, setRigorTolerance] = useState<"LOW" | "MEDIUM" | "HIGH">("MEDIUM");
 
   // ── Step 3: Motivation Profile ────────────────────────────────────────────
   const [selectedValues, setSelectedValues] = useState<string[]>([]);
@@ -296,7 +295,6 @@ export default function ProfilePage() {
   // ── Step 4: Lifestyle & Future Vision ────────────────────────────────────
   const [prefersUrban, setPrefersUrban] = useState<boolean | null>(null);
   const [prefersWarm, setPrefersWarm] = useState<boolean | null>(null);
-  const [prefersSmall, setPrefersSmall] = useState<boolean | null>(null);
   const [stayAbroad, setStayAbroad] = useState<boolean | null>(null);
   const [wantsEntrepreneurship, setWantsEntrepreneurship] = useState<boolean | null>(null);
   const [preferredCountries, setPreferredCountries] = useState<string>("");
@@ -347,7 +345,6 @@ export default function ProfilePage() {
         })));
       }
       // Step 2
-      if (v.academic_rigor_tolerance) setRigorTolerance(v.academic_rigor_tolerance as "LOW" | "MEDIUM" | "HIGH");
       if (v.subject_grades && Object.keys(v.subject_grades).length > 0) {
         const reversed: Record<string, string> = {};
         Object.entries(v.subject_grades as Record<string, number>).forEach(([enKey, val]) => {
@@ -366,11 +363,10 @@ export default function ProfilePage() {
       if ((v.secondary_interests as string[] | null | undefined)?.length)
         setSecondaryInterests(v.secondary_interests as string[]);
       // Step 4
-      const ls = v.lifestyle as { urban?: boolean | null; warm_climate?: boolean | null; prefers_small_city?: boolean | null; preferred_countries?: string[]; excluded_countries?: string[] } | null;
+      const ls = v.lifestyle as { urban?: boolean | null; warm_climate?: boolean | null; preferred_countries?: string[]; excluded_countries?: string[] } | null;
       if (ls) {
         if (ls.urban != null) setPrefersUrban(ls.urban);
         if (ls.warm_climate != null) setPrefersWarm(ls.warm_climate);
-        if (ls.prefers_small_city != null) setPrefersSmall(ls.prefers_small_city);
         if (ls.preferred_countries?.length) setPreferredCountries(ls.preferred_countries.join(", "));
         if (ls.excluded_countries?.length) setExcludedCountries(ls.excluded_countries.join(", "));
       }
@@ -462,7 +458,6 @@ export default function ProfilePage() {
     const lifestyle = {
       urban: prefersUrban,
       warm_climate: prefersWarm,
-      prefers_small_city: prefersSmall,
       preferred_countries: preferredCountries
         ? preferredCountries.split(",").map((c) => c.trim()).filter(Boolean)
         : [],
@@ -508,7 +503,6 @@ export default function ProfilePage() {
         prior_applications: priorApps.filter((a) => a.university_name.trim()),
         secondary_interests,
         subject_grades: Object.keys(subjectGradesClean).length ? subjectGradesClean : undefined,
-        academic_rigor_tolerance: rigorTolerance,
         motivations,
         lifestyle,
         future_vision: futureVision,
@@ -784,33 +778,14 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-3">
-            <h3 className="font-semibold text-slate-700 text-sm">Akademik Yoğunluk Toleransı</h3>
-            <p className="text-xs text-slate-400">
-              Seçtiğin program zorlu ve yoğun olursa nasıl hissedersin?
-            </p>
-            <div className="flex flex-col gap-2">
-              {[
-                { v: "LOW", label: "Düşük — Dengeli, sosyal hayata vakit bırakmalı", emoji: "🌿" },
-                { v: "MEDIUM", label: "Orta — Çalışmayı seven ama bunalmak istemem", emoji: "⚖️" },
-                { v: "HIGH", label: "Yüksek — Zorlu olanı severim, performans odaklıyım", emoji: "🔥" },
-              ].map(({ v, label, emoji }) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setRigorTolerance(v as "LOW" | "MEDIUM" | "HIGH")}
-                  className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
-                    rigorTolerance === v
-                      ? "bg-brand-50 border-brand-500 text-brand-800"
-                      : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"
-                  }`}
-                >
-                  <span className="text-xl">{emoji}</span>
-                  <span className="text-sm">{label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+          {/* "Akademik Yoğunluk Toleransı" was removed on 16 December 2026.
+              It was compared against a programme field called `high_workload`,
+              which build_catalogue.py sets as `inst == "UNIVERSITAET"` — it is
+              institution type under another name, and it is absent entirely on
+              the 600 UK records. A student who said they could not cope with
+              intensity lost up to 25 points on that basis. The question is a
+              fair one; there is nothing on the programme side to compare it
+              against. See docs/psychometric-findings-log.md Part 18. */}
 
           <div className="flex gap-3 justify-between">
             <button type="button" onClick={prev} className="btn-secondary">
@@ -833,6 +808,23 @@ export default function ProfilePage() {
             title="Motivasyon Profili"
             subtitle="Seni ne harekete geçiriyor? En fazla 3 değer seç."
           />
+
+          {/* The motivation term was removed from scoring on 16 December 2026:
+              it matched against `career_tags`, a field present on 94 of 994
+              records, so these answers could only ever lift the ninety-four
+              programmes we wrote by hand (F21). The questions stay because the
+              answers are shown back in the student's report, and the notice
+              below says so plainly. Asking for something and letting the
+              student believe it moves their ranking would be the dishonest
+              version of keeping it. */}
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p className="text-xs text-slate-500 leading-relaxed">
+              <span className="font-semibold text-slate-600">Bu bölüm raporun için.</span>{" "}
+              Cevapların program sıralamanı etkilemiyor — raporunda kendi
+              profilini okuyabilmen için saklanıyor. Sıralama akademik
+              uygunluk, maliyet, dil ve ilgi profiline göre hesaplanıyor.
+            </p>
+          </div>
 
           <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-3">
             <div className="flex items-center justify-between">
@@ -965,20 +957,11 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* Small preference */}
-            <div>
-              <Label>Sakin bir kampüs şehri mi istersin?</Label>
-              <div className="flex gap-2 mt-1">
-                {[
-                  { val: true, label: "Evet, küçük ve huzurlu" },
-                  { val: false, label: "Hayır, merkezi ve kalabalık" },
-                ].map(({ val, label }) => (
-                  <ToggleChip key={String(val)} selected={prefersSmall === val} onClick={() => setPrefersSmall(val)}>
-                    {label}
-                  </ToggleChip>
-                ))}
-              </div>
-            </div>
+            {/* "Sakin bir kampüs şehri mi istersin?" was removed on 16 December
+                2026. It compared against `city_small`, which exists on 156 of 994
+                records, and it duplicated the city-size question directly above
+                it. Asking a student something the catalogue cannot answer is a
+                question that costs them time and returns nothing. */}
           </div>
 
           <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-5">
