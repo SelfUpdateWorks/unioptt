@@ -58,10 +58,17 @@ W_S5 = 0.10
 # itself rather than its country.
 
 # Stage 1 sub-weights
-W_PERSONALITY     = 0.29
-W_INTEREST        = 0.35
-W_SKILLS          = 0.24
-W_INDUSTRY_DEMAND = 0.12
+W_PERSONALITY     = 0.22
+W_INTEREST        = 0.26
+W_SKILLS          = 0.18
+W_DISCIPLINE_FIT  = 0.25
+W_INDUSTRY_DEMAND = 0.09
+# W_DISCIPLINE_FIT added 16 December 2026 — field of study, findings F18-F22.
+# It takes 0.25 of Stage 1, the four existing terms giving up weight in
+# proportion. That makes it 7% of the final score: enough to move a programme
+# out of a top ten it does not belong in, not enough to override admission
+# odds or cost. The term that lost most is industry demand, which has data on
+# 94 of 994 records.
 # W_MOTIVATION was 0.15 until 16 December 2026 — removed, see below. Its weight
 # is spread over the four survivors in their original proportions.
 
@@ -85,6 +92,122 @@ ESPORTS_JUNIOR_RANKS = {"Champion", "Diamond", "Masters", "Grand Champion", "Imm
 
 # ─── CEFR hierarchy ───────────────────────────────────────────────────────────
 CEFR_RANK = {"A1": 1, "A2": 2, "B1": 3, "B2": 4, "C1": 5, "C2": 6}
+
+# ─── Field of study ──────────────────────────────────────────────────────────
+#
+# Findings F18–F22, open since 3 December, closed here on 16 December.
+#
+# The engine had no concept of subject. A student on the Sözel track, 90 in
+# Turkish Literature and 90 in History, career goal "Yazar", RIASEC ASE, was
+# shown four Computer Science programmes in her academic top ten. The
+# programmes that actually suited her — Culture & Media at King's, Anthropology
+# & Media at Goldsmiths, Music at Schwäbisch Gmünd — sat at ranks 665, 649 and
+# 265, and surfaced only through the optional inventory. The engine knew; the
+# ranking buried it.
+#
+# WHAT THE STUDENT TELLS US, AND WHAT SURVIVES THE JOURNEY
+# The form asks for the YKS track. That answer never leaves the browser:
+# `highSchoolTrack` in profile/page.tsx decides which grade boxes to show and
+# is not in the payload, not in the schema, not in the database. Adding it
+# properly needs a column and a migration, and tables here are created with
+# `create_all`, which does not alter existing ones. So the track is inferred
+# from the subject grades, which *are* sent — the subject sets per track are
+# nearly disjoint, so a student with Literature and History and no Mathematics
+# or Physics is Sözel whether or not anyone recorded the word.
+#
+# That is a workaround and it is written down as one. The right fix is to
+# persist the answer the student already gave.
+#
+# WHY THE PENALTY IS SMALLER THAN THE BONUS
+# `discipline_broad` is on all 994 records, but not equally well: 600 from CAH
+# codes published with the UK data, 384 from keyword rules over program_type,
+# 6 by hand. A wrong label costs more when it subtracts than when it fails to
+# add, so a mismatch removes less than a match grants. Being wrong about what
+# someone would enjoy is recoverable; pushing a programme out of sight because
+# a keyword misfired is not.
+
+_DISCIPLINE_BY_SUBJECT = {
+    "Matematik":                {"Natural Sciences & Mathematics", "Engineering & Technology",
+                                 "Computer Science & IT", "Business & Economics"},
+    "Fizik":                    {"Natural Sciences & Mathematics", "Engineering & Technology"},
+    "Kimya":                    {"Natural Sciences & Mathematics", "Life Sciences & Medicine",
+                                 "Agriculture & Environment"},
+    "Biyoloji":                 {"Life Sciences & Medicine", "Agriculture & Environment",
+                                 "Natural Sciences & Mathematics"},
+    "Bilişim / Programlama":    {"Computer Science & IT", "Engineering & Technology"},
+    "Türk Dili ve Edebiyatı":   {"Humanities", "Arts & Design", "Education", "Social Sciences"},
+    "Tarih / Sosyal Bilimler":  {"Humanities", "Social Sciences", "Law", "Education"},
+    "Felsefe":                  {"Humanities", "Social Sciences", "Law"},
+    "Ekonomi":                  {"Business & Economics", "Social Sciences"},
+}
+
+# Holland letter → the disciplines that letter is usually expressed through.
+# Judgement, not measurement — the same standing caveat as riasec_keywords.json.
+_DISCIPLINE_BY_RIASEC = {
+    "R": {"Engineering & Technology", "Agriculture & Environment", "Architecture & Planning"},
+    "I": {"Natural Sciences & Mathematics", "Life Sciences & Medicine", "Computer Science & IT"},
+    "A": {"Arts & Design", "Humanities", "Architecture & Planning"},
+    # "Life Sciences & Medicine" sits under I, not here. Health careers are
+    # Investigative-and-Social in Holland's own coding (ISR, SIR) — they need
+    # both letters, not the social one alone. Leaving it under S meant a
+    # student with high Social and low Investigative, whose strong subjects
+    # were Literature and History, was offered Applied Health Sciences first.
+    "S": {"Social Sciences", "Education"},
+    "E": {"Business & Economics", "Law", "Social Sciences"},
+    "C": {"Business & Economics", "Computer Science & IT", "Law"},
+}
+
+GRADE_STRONG = 80.0     # a subject only speaks for the student when it is a strength
+
+
+def _expected_disciplines(student: StudentVectorInput,
+                          riasec_scores: dict) -> tuple[set[str], set[str]]:
+    """Return (from grades, from interests). Kept apart so agreement can count.
+
+    Either set may be empty — no grades entered, or no inventory taken — and an
+    empty set means "no claim", never "no match".
+    """
+    from_grades: set[str] = set()
+    for subject, grade in (student.subject_grades or {}).items():
+        try:
+            if float(grade) >= GRADE_STRONG:
+                from_grades |= _DISCIPLINE_BY_SUBJECT.get(subject, set())
+        except (TypeError, ValueError):
+            continue
+
+    from_interests: set[str] = set()
+    if riasec_scores:
+        ranked = sorted(riasec_scores, key=lambda c: -float(riasec_scores.get(c, 0)))
+        spread = float(riasec_scores.get(ranked[0], 0)) - float(riasec_scores.get(ranked[-1], 0))
+        # A flat profile says nothing about field. The same guard the interest
+        # term uses: undifferentiated answers are response style, not interest.
+        if spread >= 15:
+            for letter in ranked[:2]:
+                from_interests |= _DISCIPLINE_BY_RIASEC.get(letter, set())
+
+    return from_grades, from_interests
+
+
+def _discipline_fit(student: StudentVectorInput, prog: dict, riasec_scores: dict) -> float:
+    """0–100. Neutral 50 whenever the student has told us nothing usable."""
+    disc = prog.get("discipline_broad")
+    if not disc:
+        return 50.0
+
+    from_grades, from_interests = _expected_disciplines(student, riasec_scores)
+    if not from_grades and not from_interests:
+        return 50.0
+
+    in_grades    = disc in from_grades
+    in_interests = disc in from_interests
+
+    if in_grades and in_interests:
+        return 100.0            # grades and interests agree
+    if in_grades or in_interests:
+        return 78.0             # one of the two
+    # Neither. The floor is 35 rather than 0: a mislabelled programme should
+    # fall, not vanish, and a seventeen-year-old is allowed to change direction.
+    return 35.0
 
 # ─── School-based language exemption ─────────────────────────────────────────
 #
@@ -334,7 +457,8 @@ def _stage1_career_match(
 ) -> float:
     """
     Stage 1: Career Match (0–100)
-    = 0.25×Personality + 0.30×Interest + 0.20×Skills + 0.15×Motivation + 0.10×IndustryDemand
+    = 0.22×Personality + 0.26×Interest + 0.18×Skills + 0.25×DisciplineFit
+      + 0.09×IndustryDemand
     """
     # ── Personality (conscientiousness + emotional_stability OFFPP + openness) ─
     conscientiousness   = getattr(student, "conscientiousness", 50.0)
@@ -519,10 +643,13 @@ def _stage1_career_match(
     industry_demand = float(prog.get("industry_demand_score",
                         INDUSTRY_DEMAND_DEFAULTS.get(prog_type, 70.0)))
 
+    discipline_fit = _discipline_fit(student, prog, riasec_scores)
+
     s1 = (
         W_PERSONALITY     * personality
         + W_INTEREST      * interest
         + W_SKILLS        * skills
+        + W_DISCIPLINE_FIT * discipline_fit
         + W_INDUSTRY_DEMAND * industry_demand
     )
     return round(min(100.0, s1), 1)
@@ -1181,7 +1308,6 @@ def _build_rationale(
     # ── Evidence extraction ────────────────────────────────────────────────────
     gpa          = student.gpa_unweighted or 0.0
     prog_type    = prog.get("program_type", "")
-    ranking_tier = prog.get("ranking_tier", "")
     prog_riasec  = prog.get("primary_riasec", "")   # e.g. "IR", "SE", "EI"
     country      = prog.get("country", "")
     target_lang  = prog.get("language", "EN")
@@ -1236,31 +1362,32 @@ def _build_rationale(
     # read it as a deficit. Both the average and the sentence were removed with
     # the battery. See docs/psychometric-findings-log.md, F6 and F9b.
 
-    # Ranking label
-    RANKING_LABELS = {
-        "TOP_50":  "QS top-50",  "TOP_100": "QS top-100",
-        "TOP_200": "QS top-200", "TOP_500": "QS top-500",
-        "REGIONAL": "bölgesel lider",
-    }
-    rank_label = RANKING_LABELS.get(ranking_tier, "")
+    # RANKING_LABELS turned `ranking_tier` into "QS top-50" / "QS top-100" and
+    # three rationale sentences were gated on it, telling the student their GPA
+    # "met the QS top-100 admission threshold". No QS data was ever in the
+    # catalogue: ranking_tier was hand-assigned on 94 of 994 records with no
+    # source and no year, and the score it fed (quality_score) was removed on
+    # 16 December 2025. The sentences below keep the evidence that is real —
+    # the interest-code distance, the GPA, the career-tag match — and assert
+    # nothing about where the university sits in any ranking table.
 
     # ── Sentence 0: Why this university fits this student ──────────────────────
-    # Evidence priority: RIASEC × GPA × ranking > career tags × ranking > financial
-    if not riasec_not_done and riasec_gap <= 1 and gpa >= 3.0 and rank_label:
+    # Evidence priority: RIASEC × GPA > career tags > financial
+    if not riasec_not_done and riasec_gap <= 1 and gpa >= 3.0:
         sentences.append(
             f"'{top1}' ilgi kodun {prog_riasec[0]}-ağırlıklı {prog_type} programıyla "
-            f"1 hexagon adımı içinde; {gpa:.1f}/4.0 GPA {rank_label} kabul eşiğini karşılıyor."
+            f"1 hexagon adımı içinde; {gpa:.1f}/4.0 GPA akademik eşiği karşılıyor."
         )
-    elif not riasec_not_done and riasec_gap == 0 and rank_label:
+    elif not riasec_not_done and riasec_gap == 0:
         sentences.append(
             f"Baskın ilgi kodun '{top1}' bu {prog_type} programının birincil meslek "
-            f"koduyla tam örtüşüyor — {rank_label} üniversitesinde kariyer vektörü hizalı."
+            f"koduyla tam örtüşüyor — kariyer vektörü hizalı."
         )
-    elif matched_tags and rank_label:
+    elif matched_tags:
         tag = matched_tags[0]
         sentences.append(
             f"Belirttiğin '{tag}' hedefi bu programın kariyer çıktı etiketleriyle "
-            f"doğrudan örtüşüyor; {rank_label} mezunları bu alanda tanınıyor."
+            f"doğrudan örtüşüyor."
         )
     elif net_tuition == 0 and within_budget:
         sentences.append(
@@ -2097,6 +2224,7 @@ async def run_matching(student: StudentVectorInput) -> MatchResponse:
     _blocked_by_rejection  = 0
     _blocked_by_lang       = 0
     _blocked_by_curriculum = 0
+    _blocked_by_vocation   = 0
 
     # Prior application strategic patterns — computed once per student, injected
     # into each eligible program's remediation_steps as advisory guidance.
@@ -2135,6 +2263,34 @@ async def run_matching(student: StudentVectorInput) -> MatchResponse:
         if not _curriculum_gate(student, prog, remediation):
             ineligible += 1
             _blocked_by_curriculum += 1
+            continue
+
+        # ── Hard gate: confessional training ──────────────────────────────────
+        #
+        # A handful of degrees train for a ministry and normally require
+        # membership of that church to enter. We do not know a student's
+        # religion, we do not ask, and we will not infer it: under GDPR
+        # Article 9 it is special-category data, and inferring it from a
+        # passport or a school would be the same collection by other means —
+        # a Muslim student may come from an Italian lycée, a Christian one
+        # from Istanbul.
+        #
+        # So the exclusion is uniform. These programmes are out of the default
+        # ranked lists for every student, because of a condition the programme
+        # sets on entry, not because of anything we believe about the person
+        # reading the screen. They stay in the catalogue and stay findable.
+        #
+        # Recommending Protestant Theology to a Turkish seventeen-year-old is
+        # not a small ranking error. It is the kind of result that ends a
+        # product's credibility in its own market, and it happened in testing
+        # on 16 December before this gate existed.
+        #
+        # The academic study of religion is not affected: Religious Studies,
+        # Islamic Studies, Arabic Studies and Oriental Studies carry no
+        # confessional entry condition and remain in the lists.
+        if prog.get("vocational_track") == "confessional":
+            ineligible += 1
+            _blocked_by_vocation += 1
             continue
 
         # ── Hard gate: the language of instruction ────────────────────────────

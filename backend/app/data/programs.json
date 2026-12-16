@@ -5164,8 +5164,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Computer Science & IT",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g10575",
@@ -5344,8 +5344,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (13 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Law",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g2758942",
@@ -5891,7 +5891,9 @@
     "riasec_source": "mapped_from_subject (2 keyword hits)",
     "city_cost_known": false,
     "discipline_broad": "Humanities",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_source": "mapped_from_program_type (keyword rule)",
+    "vocational_track": "confessional",
+    "vocational_track_reason": "trains for a ministry; entry normally requires church membership"
   },
   {
     "id": "daad_g1596366",
@@ -5951,7 +5953,9 @@
     "riasec_source": "mapped_from_subject (2 keyword hits)",
     "city_cost_known": false,
     "discipline_broad": "Humanities",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_source": "mapped_from_program_type (keyword rule)",
+    "vocational_track": "confessional",
+    "vocational_track_reason": "trains for a ministry; entry normally requires church membership"
   },
   {
     "id": "daad_g1599705",
@@ -6040,8 +6044,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g1858168",
@@ -6190,8 +6194,10 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword count)",
+    "vocational_track": "state_teaching",
+    "vocational_track_reason": "Staatsexamen route to a German civil-service teaching post"
   },
   {
     "id": "daad_g269460",
@@ -6251,7 +6257,9 @@
     "riasec_source": "mapped_from_subject (5 keyword hits)",
     "city_cost_known": false,
     "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_source": "mapped_from_program_type (keyword rule)",
+    "vocational_track": "state_teaching",
+    "vocational_track_reason": "Staatsexamen route to a German civil-service teaching post"
   },
   {
     "id": "daad_g620129",
@@ -6430,8 +6438,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (7 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Architecture & Planning",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Arts & Design",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g8008",
@@ -7108,8 +7116,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Computer Science & IT",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g2767432",
@@ -8554,8 +8562,8 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "discipline_broad": "Computer Science & IT",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Agriculture & Environment",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g2762104",
@@ -8764,8 +8772,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (9 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Natural Sciences & Mathematics",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g10171",
@@ -8836,8 +8844,8 @@
     "city_urban": true,
     "city_warm_climate": false,
     "city_small": false,
-    "discipline_broad": "Computer Science & IT",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g1021051",
@@ -9076,8 +9084,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (4 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Computer Science & IT",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g1044437",
@@ -9137,7 +9145,9 @@
     "riasec_source": "mapped_from_subject (3 keyword hits)",
     "city_cost_known": false,
     "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_source": "mapped_from_program_type (keyword rule)",
+    "vocational_track": "state_teaching",
+    "vocational_track_reason": "Staatsexamen route to a German civil-service teaching post"
   },
   {
     "id": "daad_g1047572",
@@ -9196,8 +9206,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (12 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Computer Science & IT",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g1050239",
@@ -9508,8 +9518,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (8 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Life Sciences & Medicine",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g10820",
@@ -9814,8 +9824,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (5 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Computer Science & IT",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g1118841",
@@ -9845,7 +9855,9 @@
     "riasec_source": "mapped_from_subject (8 keyword hits)",
     "city_cost_known": false,
     "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_source": "mapped_from_program_type (keyword rule)",
+    "vocational_track": "state_teaching",
+    "vocational_track_reason": "Staatsexamen route to a German civil-service teaching post"
   },
   {
     "id": "daad_g1118843",
@@ -9875,7 +9887,9 @@
     "riasec_source": "mapped_from_subject (7 keyword hits)",
     "city_cost_known": false,
     "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_source": "mapped_from_program_type (keyword rule)",
+    "vocational_track": "state_teaching",
+    "vocational_track_reason": "Staatsexamen route to a German civil-service teaching post"
   },
   {
     "id": "daad_g1118844",
@@ -9905,7 +9919,9 @@
     "riasec_source": "mapped_from_subject (6 keyword hits)",
     "city_cost_known": false,
     "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_source": "mapped_from_program_type (keyword rule)",
+    "vocational_track": "state_teaching",
+    "vocational_track_reason": "Staatsexamen route to a German civil-service teaching post"
   },
   {
     "id": "daad_g1118845",
@@ -9965,7 +9981,9 @@
     "riasec_source": "mapped_from_subject (9 keyword hits)",
     "city_cost_known": false,
     "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_source": "mapped_from_program_type (keyword rule)",
+    "vocational_track": "state_teaching",
+    "vocational_track_reason": "Staatsexamen route to a German civil-service teaching post"
   },
   {
     "id": "daad_g1118851",
@@ -9994,8 +10012,10 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (6 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword count)",
+    "vocational_track": "confessional",
+    "vocational_track_reason": "trains for a ministry; entry normally requires church membership"
   },
   {
     "id": "daad_g1118852",
@@ -10025,7 +10045,9 @@
     "riasec_source": "mapped_from_subject (6 keyword hits)",
     "city_cost_known": false,
     "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_source": "mapped_from_program_type (keyword rule)",
+    "vocational_track": "state_teaching",
+    "vocational_track_reason": "Staatsexamen route to a German civil-service teaching post"
   },
   {
     "id": "daad_g1118858",
@@ -10055,7 +10077,9 @@
     "riasec_source": "mapped_from_subject (7 keyword hits)",
     "city_cost_known": false,
     "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_source": "mapped_from_program_type (keyword rule)",
+    "vocational_track": "confessional",
+    "vocational_track_reason": "trains for a ministry; entry normally requires church membership"
   },
   {
     "id": "daad_g1118860",
@@ -10204,8 +10228,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (10 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g1119451",
@@ -10474,8 +10498,10 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Humanities",
+    "discipline_source": "mapped_from_program_type (keyword count)",
+    "vocational_track": "state_teaching",
+    "vocational_track_reason": "Staatsexamen route to a German civil-service teaching post"
   },
   {
     "id": "daad_g11936",
@@ -10697,7 +10723,9 @@
     "city_warm_climate": false,
     "city_small": false,
     "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_source": "mapped_from_program_type (keyword rule)",
+    "vocational_track": "state_teaching",
+    "vocational_track_reason": "Staatsexamen route to a German civil-service teaching post"
   },
   {
     "id": "daad_g12226",
@@ -10727,7 +10755,9 @@
     "riasec_source": "mapped_from_subject (3 keyword hits)",
     "city_cost_known": false,
     "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_source": "mapped_from_program_type (keyword rule)",
+    "vocational_track": "state_teaching",
+    "vocational_track_reason": "Staatsexamen route to a German civil-service teaching post"
   },
   {
     "id": "daad_g12405",
@@ -10876,8 +10906,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (12 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Computer Science & IT",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Engineering & Technology",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g12567",
@@ -11794,8 +11824,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (11 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Computer Science & IT",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g14029",
@@ -12760,8 +12790,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (3 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Social Sciences",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g155855",
@@ -13510,8 +13540,10 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (2 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Natural Sciences & Mathematics",
+    "discipline_source": "mapped_from_program_type (keyword count)",
+    "vocational_track": "state_teaching",
+    "vocational_track_reason": "Staatsexamen route to a German civil-service teaching post"
   },
   {
     "id": "daad_g181138",
@@ -13816,8 +13848,8 @@
     "verification_status": "Inferred",
     "riasec_source": "mapped_from_subject (14 keyword hits)",
     "city_cost_known": false,
-    "discipline_broad": "Education",
-    "discipline_source": "mapped_from_program_type (keyword rule)"
+    "discipline_broad": "Business & Economics",
+    "discipline_source": "mapped_from_program_type (keyword count)"
   },
   {
     "id": "daad_g1834103",
@@ -41195,7 +41227,9 @@
     "primary_riasec": "SAR",
     "riasec_source": "mapped_from_subject (1 keyword hits)",
     "ucas_tariff_mean": 120.0,
-    "ucas_tariff_source": "Discover Uni TARIFF table, entrant distribution across UCAS bands"
+    "ucas_tariff_source": "Discover Uni TARIFF table, entrant distribution across UCAS bands",
+    "vocational_track": "confessional",
+    "vocational_track_reason": "trains for a ministry; entry normally requires church membership"
   },
   {
     "id": "duk_10000571_BAEDEDUSIN",

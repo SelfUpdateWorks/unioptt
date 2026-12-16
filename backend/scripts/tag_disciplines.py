@@ -116,15 +116,32 @@ COMPILED = [(name, re.compile(pat, re.I)) for name, pat in RULES]
 
 
 def classify(record: dict) -> tuple[str | None, str | None]:
-    """Return (discipline, which field matched), or (None, None)."""
+    """Return (discipline, which field matched), or (None, None).
+
+    The first version took the first discipline whose pattern matched, in the
+    precedence order above. That is wrong for the compound subject strings the
+    German register uses: "Health Management Health Economics Health Pedagogy
+    Health Sciences" matched Education on the single word "Pedagogy" and was
+    filed there, because Education is tested before Life Sciences. One
+    sub-stream out of four decided the whole record, and the result reached a
+    student as a top recommendation.
+
+    So count instead. Every discipline is scored by how many of its keywords
+    appear, and the highest count wins; precedence only breaks ties. A string
+    naming health four times is health, whatever else it mentions once.
+    """
     ptype = str(record.get("program_type") or "")
     pname = str(record.get("program") or "")
     for field, label in ((ptype, "program_type"), (pname, "program")):
         if not field:
             continue
-        for name, rx in COMPILED:
-            if rx.search(field):
-                return name, label
+        best, best_n = None, 0
+        for name, rx in COMPILED:          # COMPILED is in precedence order
+            n = len(rx.findall(field))
+            if n > best_n:                 # strictly greater → earlier wins ties
+                best, best_n = name, n
+        if best:
+            return best, label
     return None, None
 
 

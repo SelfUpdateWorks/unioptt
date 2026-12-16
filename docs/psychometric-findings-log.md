@@ -1470,3 +1470,100 @@ Found in this profile, not yet fixed:
 - **Budget is absent from the fit list.** Against a $20,000 budget it returned
   Albright $57.8k, KCL $44.7k, Goldsmiths $44.4k — three of five above budget,
   labelled "Güvenli Seçenekler", with "Güven: Çok Yüksek"
+
+---
+
+## Part 20 — F37: the removed signals were still speaking (16 December)
+
+Parts 18 and 19 took six unsourced signals out of the scoring path. They did
+not take them out of what the product *says*. A student reading the report
+this morning was still told why a programme ranked where it did by terms that
+no longer rank anything, and in two places by numbers that never existed.
+
+### What was still being claimed
+
+**Three false quantities.** `report/page.tsx` told the student that high
+self-discipline was worth "**+3 puan**" and high openness "**+2 puan**" on the
+match score. No such constants were ever in the engine — not before the audit,
+not after. They were written as encouragement and read as fact. The same block
+claimed that a low self-discipline score caused "proje bazlı ve fleksible
+müfredatlar **önceliklendirildi**", a prioritisation that was never implemented
+and whose nearest relative — the academic-rigour penalty — was deleted this
+morning for comparing against `high_workload`, a field that only records
+whether an institution calls itself a Universität.
+
+**The visa claim, twice.** `report/page.tsx` and `explore/page.tsx` both
+described the academic list as "girebileceğin, bütçene uyan ve **vize açısından
+uygun** programlar". `VISA_DIFFICULTY` went this morning (F34) and the IHK PDF
+had every visa claim removed on 10 December, but these two sentences survived
+both passes. A third string still advertised "**394 program**", a count the
+catalogue left behind when the UK import took it to 994.
+
+**A prestige list in four files.** `quality_score` was removed from the engine
+this morning as unsourced. The frontend had its own, independent copy of the
+same idea: a hardcoded list of ~30 university names — TU Munich, ETH, UCL,
+LSE, Bocconi, Sciences Po, Heidelberg, EPFL and the rest — duplicated across
+`lib/match-utils.ts`, `lib/evidence.ts`, `results/DecisionDashboard.tsx` and
+`results/ComparePanel.tsx`, each with its own slightly different spelling of
+the list. It drove:
+
+- the **"QS Prestij"** chip on programme cards, with no QS data anywhere in the
+  system and no ranking position, year or source behind the word
+- the **"dream"** category (a named university qualified on its own; the gem
+  category explicitly excluded one)
+- **+8 points** added to the match score in `scoreDream`, and −8 in
+  `scoreSafest` — a re-ranking performed in the browser, after the engine had
+  finished, on top of a score the engine documents
+- **+12 / +10 / −12** adjustments to the employability, international-exposure
+  and admission dimensions in `evidence.ts` and `ComparePanel.tsx`
+- a signal card reading "**Prestijli üniversite** — güçlü mezun ağı ve işveren
+  tanınırlığı", strength 65, whose stated evidence was
+  `university_name = "..."` — the name itself, offered as proof
+- career-outcome claims: "global işverenler tarafından tanınan prestijli
+  derece", "kurumun mezun ağı ve sektör bağlantıları kariyer avantajı
+  sağlıyor"
+
+And in the backend, `RANKING_LABELS` was still turning `ranking_tier` into
+"QS top-50" and "QS top-100", gating three rationale sentences on it, one of
+which told a student that their "3.6/4.0 GPA **QS top-100 kabul eşiğini
+karşılıyor**".
+
+### What was done
+
+Every false quantity removed; the self-discipline and openness blocks now
+describe a tendency without pricing it. The visa phrase is gone from both
+pages, and the stale count corrected. `isPrestige` and all four copies of the
+keyword list deleted, with every badge, category condition, score adjustment,
+signal card and career claim that depended on them. `RANKING_LABELS` removed
+and the three rationale sentences rewritten to keep the evidence that is real —
+interest-code distance, GPA, career-tag overlap — and assert nothing about a
+ranking table. `ranking_tier` is no longer read anywhere in the engine; it
+stays in the data, unused, until a sourced ranking exists.
+
+`npx tsc --noEmit` clean. All six personas pass.
+
+### What this cost, and the lesson
+
+The same one as `quality_score`: the product now says less about institutional
+standing than it did this morning, and for a student with the budget for UCL
+the five fit cards no longer distinguish it from Fulda. That gap is real and
+it is item #19 — a licensed ranking signal with `ranking_name`,
+`ranking_position` and `ranking_url`.
+
+The lesson is narrower and worth stating plainly, because it is the second
+time in one day the same shape of mistake appeared: **removing a signal from
+the scoring path is half the job.** A deleted term leaves behind every
+sentence, badge, category and browser-side adjustment that was built on it,
+and those keep running. Worse, the frontend had reimplemented the engine's own
+discarded idea independently — four times — so deleting it once in Python
+changed nothing a student could see. After any signal is removed, grep the
+whole repository for its name, its concept, and anything that reads the field
+it used.
+
+### Still open from the 16 December profile test
+
+- **Budget is absent from the fit list** (Albright $57.8k against a $20,000
+  budget, labelled "Güven: Çok Yüksek"). The confidence label is computed from
+  match distance alone and takes no account of budget or language.
+- The language warning icon is inconsistent between a known-but-insufficient
+  level and an unknown one.
