@@ -395,17 +395,13 @@ const CEFR_LABELS: Record<string, string> = {
 const STRONG_MARKET_COUNTRIES = new Set(["DE", "NL", "CH", "GB", "SE", "DK", "AT", "BE"]);
 
 /** University name fragments (lowercase) that indicate high-prestige institutions */
-const PRESTIGE_FRAGMENTS = [
-  "tu munich", "technical university of munich", "eth zurich", "eth zürich",
-  "imperial college", "ucl", "university college london", "king's college",
-  "london school of economics", "lse", "politecnico di milano", "tu delft",
-  "ku leuven", "bocconi", "sciences po", "university of warwick",
-  "university of bristol", "university of edinburgh", "university of manchester",
-  "rwth aachen", "lmu munich", "ludwig-maximilian", "heidelberg university",
-  "freie universität berlin", "humboldt-universität", "trinity college dublin",
-  "university of amsterdam", "leiden university", "erasmus university",
-  "university of zurich", "epfl",
-];
+// A hardcoded list of 30 university names used to drive a "QS Prestij" badge,
+// a "dream" category, career-outcome claims and several score adjustments was
+// removed on 16 December 2025 along with the engine's quality_score. The list
+// had no source, no date and no ranking position behind it — it was typed from
+// memory. A sourced ranking signal (ranking_name + ranking_position +
+// ranking_url) is the replacement when one is licensed; until then the product
+// says nothing about prestige rather than asserting it.
 
 /** Canonical dimension weights — must sum to 1.0 */
 const DIMENSION_WEIGHTS: Record<DimensionId, number> = {
@@ -437,11 +433,6 @@ function studentCEFR(vector: StudentVectorInput, langCode: string): string | nul
   return vector.languages.find(
     l => l.language_code.toUpperCase() === langCode.toUpperCase()
   )?.cefr_level ?? null;
-}
-
-function isPrestige(universityName: string): boolean {
-  const lower = universityName.toLowerCase();
-  return PRESTIGE_FRAGMENTS.some(f => lower.includes(f));
 }
 
 function allEqual(vals: number[], target: number): boolean {
@@ -747,15 +738,6 @@ function buildSignals(
       source_fields: ["result.is_dual_degree"],
     });
   }
-  if (isPrestige(r.university_name)) {
-    signals.push({
-      id: "prestige_institution",
-      label: "Prestijli üniversite — güçlü mezun ağı ve işveren tanınırlığı",
-      category: "program", polarity: "positive", strength: 65,
-      evidence: `university_name = "${r.university_name}"`,
-      source_fields: ["result.university_name"],
-    });
-  }
   if (STRONG_MARKET_COUNTRIES.has(r.country?.toUpperCase())) {
     signals.push({
       id: "strong_employment_market",
@@ -787,7 +769,6 @@ function buildDimensions(
 ): Record<DimensionId, DimensionScore> {
   const base = r.match_score;
   const remCount  = r.remediation_steps.length;
-  const pres      = isPrestige(r.university_name);
   const schol     = autoScholarships(r);
   const instrLang = r.language_of_instruction?.toUpperCase() ?? "";
   const isEN      = /^EN(GLISH)?$/.test(instrLang);
@@ -941,15 +922,14 @@ function buildDimensions(
 
   // ── employability ─────────────────────────────────────────────────────────
   let empScore = base * 0.82;
-  if (pres)                                         empScore += 12;
   if (STRONG_MARKET_COUNTRIES.has(r.country?.toUpperCase())) empScore += 8;
   if (isEN)                                         empScore += 5;
   const employability: DimensionScore = {
     id: "employability", score: clamp(empScore, 30, 98), weight: DIMENSION_WEIGHTS.employability,
     data_quality: "inferred",
     contributing_signal_ids: signals.filter(s => s.id === "prestige_institution" || s.id === "strong_employment_market").map(s => s.id),
-    explanation: `${pres ? "Prestijli üniversite" : "Standart üniversite"} · ${r.country} iş piyasası${STRONG_MARKET_COUNTRIES.has(r.country?.toUpperCase()) ? " (güçlü)" : ""}`,
-    data_points: [`prestige=${pres}`, `country=${r.country}`, `en_medium=${isEN}`],
+    explanation: `${r.country} iş piyasası${STRONG_MARKET_COUNTRIES.has(r.country?.toUpperCase()) ? " (güçlü)" : ""}`,
+    data_points: [`country=${r.country}`, `en_medium=${isEN}`],
   };
 
   // ── international ─────────────────────────────────────────────────────────
@@ -957,7 +937,6 @@ function buildDimensions(
   if (r.country !== "TR")    intlScore += 45;
   if (isEN)                  intlScore += 20;
   if (r.is_dual_degree)      intlScore += 18;
-  if (pres)                  intlScore += 10;
   const international: DimensionScore = {
     id: "international", score: clamp(intlScore, 5, 100), weight: DIMENSION_WEIGHTS.international,
     data_quality: "complete",
@@ -967,14 +946,13 @@ function buildDimensions(
       : r.country !== "TR"
       ? `${r.country}'de uluslararası eğitim ortamı`
       : "Yerel program — uluslararası deneyim sınırlı",
-    data_points: [`country=${r.country}`, `dual_degree=${r.is_dual_degree}`, `en_medium=${isEN}`, `prestige=${pres}`],
+    data_points: [`country=${r.country}`, `dual_degree=${r.is_dual_degree}`, `en_medium=${isEN}`],
   };
 
   // ── admission ─────────────────────────────────────────────────────────────
   let admScore = base * 0.90;
   admScore -= remCount * 12;
   if (r.requires_portfolio) admScore -= 10;
-  if (pres)                 admScore -= 12;
   const enMetForAdm = v && isEN
     ? (cefrRank(studentCEFR(v, "en") ?? "A1") >= cefrRank("B2"))
     : true;
@@ -986,7 +964,7 @@ function buildDimensions(
     explanation: remCount === 0
       ? "Doğrudan başvuru — tüm giriş koşulları karşılandı"
       : `${remCount} hazırlık adımı gerekiyor — kabul olasılığı düşüyor`,
-    data_points: [`rem_count=${remCount}`, `requires_portfolio=${r.requires_portfolio}`, `prestige=${pres}`, `lang_met=${enMetForAdm}`],
+    data_points: [`rem_count=${remCount}`, `requires_portfolio=${r.requires_portfolio}`, `lang_met=${enMetForAdm}`],
   };
 
   return { career, academic, language, financial, lifestyle, employability, international, admission };

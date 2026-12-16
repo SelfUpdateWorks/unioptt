@@ -240,9 +240,9 @@ function InterestMajorFit({ vector, results }: { vector: StudentVectorInput; res
           <p className="text-xs font-semibold text-cyan-800 mb-1">📐 Öz-Disiplin ({c.toFixed(0)}/100 — {cLabel})</p>
           <p className="text-xs text-cyan-700 leading-relaxed">
             {c >= 55
-              ? "Yüksek öz-disiplin ağır ders yükü olan programlarda (Mühendislik, Tıp, Hukuk) akademik süreklilik sağlar. Eşleşme skorunuza +3 puan katkı."
+              ? "Yüksek öz-disiplin, yoğun müfredatlı programlarda akademik sürekliliği destekler."
               : c < 45
-              ? "Öz-disiplin gelişim alanınız. Sıkı yapılandırılmış programlarda zorluk yaşanabilir — proje bazlı ve fleksible müfredatlar önceliklendirildi."
+              ? "Öz-disiplin gelişim alanınız. Sıkı yapılandırılmış programlarda zorluk yaşanabilir; proje bazlı ve esnek müfredatlı programlar daha uyumlu gelebilir."
               : "Orta düzey öz-disiplin geniş bir program yelpazesine uyumludur."}
           </p>
         </div>
@@ -250,7 +250,7 @@ function InterestMajorFit({ vector, results }: { vector: StudentVectorInput; res
           <p className="text-xs font-semibold text-violet-800 mb-1">🌀 Deneyime Açıklık ({o.toFixed(0)}/100 — {oLabel})</p>
           <p className="text-xs text-violet-700 leading-relaxed">
             {o >= 55
-              ? "Yüksek açıklık, Sanatsal (A) ve Araştırmacı (I) RIASEC profilleriyle birleşince yaratıcı–analitik programlarda üst sıralamaya taşır. Eşleşme skorunuza +2 puan katkı."
+              ? "Yüksek açıklık, Sanatsal ve Araştırmacı ilgi profilleriyle birlikte yaratıcı–analitik alanlara yatkınlık gösterir."
               : o < 45
               ? "Açıklık skoru düşük: Girişimci (E) ve Geleneksel (C) programlar daha uyumlu çıkabilir."
               : "Orta düzey açıklık çok yönlü program eşleşmesine olanak tanır."}
@@ -548,7 +548,7 @@ export default function ReportPage() {
                   this line the report's order looks inexplicably different from
                   the Akademik İlk 10 the student saw a moment earlier. */}
               <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                Girebileceğin, bütçene uyan ve vize açısından uygun programlar —
+                Girebileceğin, bütçene uyan ve alanına yakın programlar —
                 Sonuçlar sayfasındaki Akademik İlk 10 ile aynı sıralama.
                 {results.fit_list_available
                   ? " Envanterin öne çıkardığı programlar Sonuçlar sayfasındaki Sana Uygun bölümünde ayrıca listeleniyor."

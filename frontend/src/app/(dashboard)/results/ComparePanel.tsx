@@ -61,16 +61,13 @@ function cefrScore(level: string): number {
   return i >= 0 ? CEFR_SCORES[i] : 15;
 }
 
-const PRESTIGE_KW = [
-  "tu munich", "eth", "imperial college", "ucl", "lse", "politecnico",
-  "tu delft", "ku leuven", "bocconi", "sciences po", "warwick", "bristol",
-  "edinburgh", "manchester", "rwth", "lmu", "heidelberg", "freie universität",
-  "humboldt", "trinity college dublin", "amsterdam", "leiden", "erasmus", "epfl",
-];
-function isPrestige(name: string): boolean {
-  const l = name.toLowerCase();
-  return PRESTIGE_KW.some(k => l.includes(k));
-}
+// A hardcoded list of 30 university names used to drive a "QS Prestij" badge,
+// a "dream" category, career-outcome claims and several score adjustments was
+// removed on 16 December 2025 along with the engine's quality_score. The list
+// had no source, no date and no ranking position behind it — it was typed from
+// memory. A sourced ranking signal (ranking_name + ranking_position +
+// ranking_url) is the replacement when one is licensed; until then the product
+// says nothing about prestige rather than asserting it.
 
 const STRONG_EMPLOYMENT = ["DE", "NL", "CH", "GB", "SE", "DK", "AT", "BE"];
 function countryCode(country: string): string {
@@ -132,7 +129,6 @@ export function computeProgramDimensions(
 ): Omit<ProgramDimensions, never> {
   const base     = r.match_score;
   const remCount = r.remediation_steps.length;
-  const pres     = isPrestige(r.university_name);
   const eng      = isEnglishMedium(r.language_of_instruction);
   const lc       = langCompat(r, vector);
   const cCode    = countryCode(r.country);
@@ -148,12 +144,11 @@ export function computeProgramDimensions(
   ).length;
   const academic = clamp(90 - acRem * 20 - (remCount - acRem) * 6, 35, 95);
 
-  // Admission probability — base, remediation, portfolio, prestige
+  // Admission probability — base, remediation, portfolio
   const admission = clamp(
     base * 0.90
     - remCount * 12
-    - (r.requires_portfolio ? 10 : 0)
-    - (pres ? 12 : 0),
+    - (r.requires_portfolio ? 10 : 0),
     25, 92
   );
 
@@ -174,22 +169,20 @@ export function computeProgramDimensions(
   const highLiving = r.monthly_living_cost_usd > 1_600;
   const lifestyle  = clamp(base * 0.88 - (highLiving ? 10 : 0) + (r.is_dual_degree ? 6 : 0), 30, 95);
 
-  // Employability — match + prestige + strong employment market + English
+  // Employability — match + strong employment market + English
   const strongMkt     = STRONG_EMPLOYMENT.includes(cCode);
   const employability = clamp(
     base * 0.82
-    + (pres      ? 12 : 0)
     + (strongMkt ? 8  : 0)
     + (eng       ? 5  : 0),
     30, 98
   );
 
-  // International exposure — abroad flag, English medium, dual degree, prestige
+  // International exposure — abroad flag, English medium, dual degree
   const international = clamp(
     (abroad          ? 45 : 5)
     + (eng           ? 20 : 0)
-    + (r.is_dual_degree ? 18 : 0)
-    + (pres          ? 10 : 0),
+    + (r.is_dual_degree ? 18 : 0),
     5, 100
   );
 

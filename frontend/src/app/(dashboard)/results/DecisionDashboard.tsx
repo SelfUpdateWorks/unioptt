@@ -49,16 +49,13 @@ function stddev(vals: number[]): number {
   return Math.sqrt(vals.reduce((s, v) => s + (v - mean) ** 2, 0) / vals.length);
 }
 
-const PRESTIGE_KW = [
-  "tu munich", "eth", "imperial college", "ucl", "lse", "politecnico",
-  "tu delft", "ku leuven", "bocconi", "sciences po", "warwick", "bristol",
-  "edinburgh", "manchester", "rwth", "lmu", "heidelberg", "freie universität",
-  "humboldt", "trinity college dublin", "amsterdam", "leiden", "erasmus", "epfl",
-];
-function isPrestige(name: string) {
-  const l = name.toLowerCase();
-  return PRESTIGE_KW.some(k => l.includes(k));
-}
+// A hardcoded list of 30 university names used to drive a "QS Prestij" badge,
+// a "dream" category, career-outcome claims and several score adjustments was
+// removed on 16 December 2025 along with the engine's quality_score. The list
+// had no source, no date and no ranking position behind it — it was typed from
+// memory. A sourced ranking signal (ranking_name + ranking_position +
+// ranking_url) is the replacement when one is licensed; until then the product
+// says nothing about prestige rather than asserting it.
 
 const STRONG_EMP = ["DE", "NL", "CH", "GB", "SE", "DK", "AT", "BE"];
 function empCountryCode(country: string): string {
@@ -133,8 +130,6 @@ function buildTradeoffs(
         r.total_annual_cost_usd - vector.max_annual_budget_usd
       ).toLocaleString("tr-TR")} üzerinde`
     );
-  if (isPrestige(r.university_name))
-    out.push("Rekabetçi kabul süreci — ek hazırlık gerekebilir");
   if (r.monthly_living_cost_usd > 1_600)
     out.push(`Yüksek yaşam maliyeti ($${r.monthly_living_cost_usd.toLocaleString("tr-TR")}/ay)`);
   if (!languageMet(r, vector) && isEnglishMedium(r.language_of_instruction))
@@ -160,7 +155,7 @@ function scoreOverall(r: ProgramMatchResult, d: AllDims, v?: StudentVectorInput)
 }
 
 function scoreDream(r: ProgramMatchResult): number {
-  return r.match_score + (isPrestige(r.university_name) ? 8 : 0);
+  return r.match_score;
 }
 
 function scoreSafest(r: ProgramMatchResult, d: AllDims, v?: StudentVectorInput): number {
@@ -168,7 +163,6 @@ function scoreSafest(r: ProgramMatchResult, d: AllDims, v?: StudentVectorInput):
     d.admission.score * 0.50
     - r.remediation_steps.length * 8
     - (r.requires_portfolio ? 10 : 0)
-    - (isPrestige(r.university_name) ? 8 : 0)
     + (languageMet(r, v) ? 10 : 0)
   );
 }
@@ -233,8 +227,6 @@ function buildWhy(
 
   if (id === "dream") {
     why.push(`En yüksek genel eşleşme skoru: ${r.match_score}/100`);
-    if (isPrestige(r.university_name))
-      why.push("Küresel tanınırlığı yüksek araştırma üniversitesi");
     if (d.career.score >= 80)
       why.push(`Güçlü kariyer uyumu — skor: ${d.career.score}/100`);
   }
@@ -265,9 +257,7 @@ function buildWhy(
     const cCode = empCountryCode(r.country);
     if (STRONG_EMP.includes(cCode))
       why.push(`${r.country} güçlü bir istihdam pazarı — mezun istihdam oranları yüksek`);
-    if (isPrestige(r.university_name))
-      why.push("Kurumun mezun ağı ve sektör bağlantıları kariyer avantajı sağlıyor");
-    else if (isEnglishMedium(r.language_of_instruction))
+    if (isEnglishMedium(r.language_of_instruction))
       why.push("İngilizce eğitim uluslararası iş piyasasına erişimi artırıyor");
   }
 

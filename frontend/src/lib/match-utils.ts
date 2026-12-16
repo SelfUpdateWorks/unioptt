@@ -62,39 +62,27 @@ export const LANG_LABEL: Record<string, string> = {
 
 export const CEFR_ARR = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
-// ─── Prestige detection ───────────────────────────────────────────────────────
-
-const PRESTIGE_KEYWORDS = [
-  "tu munich", "technical university of munich", "eth zurich", "eth zürich",
-  "imperial college", "ucl", "university college london", "king's college",
-  "london school of economics", "lse", "politecnico di milano", "tu delft",
-  "ku leuven", "bocconi", "sciences po", "university of warwick",
-  "university of bristol", "university of edinburgh", "university of manchester",
-  "rwth aachen", "lmu munich", "ludwig-maximilian", "heidelberg university",
-  "freie universität berlin", "humboldt-universität", "trinity college dublin",
-  "university of amsterdam", "leiden university", "erasmus university",
-  "university of zurich", "epfl",
-];
-
-export function isPrestige(name: string): boolean {
-  const lower = name.toLowerCase();
-  return PRESTIGE_KEYWORDS.some(k => lower.includes(k));
-}
+// A hardcoded list of 30 university names used to drive a "QS Prestij" badge,
+// a "dream" category, career-outcome claims and several score adjustments was
+// removed on 16 December 2025 along with the engine's quality_score. The list
+// had no source, no date and no ranking position behind it — it was typed from
+// memory. A sourced ranking signal (ranking_name + ranking_position +
+// ranking_url) is the replacement when one is licensed; until then the product
+// says nothing about prestige rather than asserting it.
 
 // ─── Categorization ───────────────────────────────────────────────────────────
 
 export function categorize(r: ProgramMatchResult): CategoryKey {
   const s          = r.match_score;
-  const pres       = isPrestige(r.university_name);
   const highReq    = r.remediation_steps.length >= 2;
   const affordable = r.net_tuition_usd < 6000;
   const expensive  = r.gross_tuition_usd > 18000;
 
-  if (s >= 68 && (pres || (highReq && s >= 70) || (r.requires_portfolio && s >= 70) || (expensive && s >= 72)))
+  if (s >= 68 && ((highReq && s >= 70) || (r.requires_portfolio && s >= 70) || (expensive && s >= 72)))
     return "dream";
   if (s >= 73 && r.remediation_steps.length <= 1)
     return "best";
-  if (s >= 63 && affordable && !pres)
+  if (s >= 63 && affordable)
     return "gem";
   if (s >= 58 && r.remediation_steps.length <= 1)
     return "safe";
@@ -136,7 +124,6 @@ export function deriveUniversityDifferentiator(r: ProgramMatchResult): string | 
   const autoSchol = r.scholarships_awarded.filter(s => !s.startsWith("🏅")).length;
   if (autoSchol >= 2) return `${autoSchol} Burs Uygulandı`;
   if (r.is_dual_degree) return "Çift Diploma";
-  if (isPrestige(r.university_name)) return "QS Prestij";
   if (r.monthly_living_cost_usd < 700) return "Düşük Maliyet Şehri";
   if (autoSchol === 1) return "Burs Uygulandı";
   return null;
@@ -181,8 +168,6 @@ export function deriveChallenges(r: ProgramMatchResult): string[] {
 export function deriveCareerOutcomes(r: ProgramMatchResult): string[] {
   const out: string[] = [];
   const co = (r.country ?? "").toUpperCase();
-  if (isPrestige(r.university_name))
-    out.push("Global işverenler tarafından tanınan prestijli derece");
   if (co === "DE")
     out.push("Almanya mezuniyet sonrası arama yılı vizesi (STEM için güçlü piyasa)");
   if (co === "NL")

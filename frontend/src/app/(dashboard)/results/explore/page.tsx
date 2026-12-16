@@ -187,7 +187,7 @@ function PreMatchView({
         </button>
         <p className="text-xs text-slate-400 mt-2">
           {profileComplete
-            ? "394 program · akademik, finansal ve vize uygunluğu · Numbeo yaşam maliyeti verisi"
+            ? "994 program · akademik uygunluk, maliyet ve dil şartı · Numbeo yaşam maliyeti verisi"
             : "Profilini tamamladığında bu düğme açılacak."}
         </p>
       </div>
@@ -347,8 +347,8 @@ export default function ExplorePage() {
               </span>
             </div>
             <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-              Girebileceğin, bütçene uyan ve vize açısından uygun programlar.
-              Diploma tanınırlığı, maliyet ve dil şartına göre sıralandı.
+              Girebileceğin, bütçene uyan ve alanına yakın programlar.
+              Diploma tanınırlığı, maliyet, dil şartı ve alan uyumuna göre sıralandı.
             </p>
           </div>
         </div>
