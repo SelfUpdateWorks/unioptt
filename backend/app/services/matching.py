@@ -38,25 +38,44 @@ DATA_DIR = Path(__file__).parent.parent / "data"
 # Audit 2026-07-01: S2 disabled (outputs constant 55/80 — program_type now enriched
 # but S2 still adds no signal beyond career match; re-enable when major-syllabus
 # coverage is validated in QA. S3/S5 boosted to redistribute weight.
-W_S1 = 0.25
+W_S1 = 0.28
 W_S2 = 0.00
-W_S3 = 0.42
+W_S3 = 0.49
 W_S4 = 0.13
-W_S5 = 0.20
+W_S5 = 0.10
+# Stage 5 fell from 0.20 to 0.10 on 16 December 2026.
+#
+# What remains in it is financial proof — sourced for three countries, neutral
+# for the rest — and the post-study work window, which is a country constant.
+# 95% of the catalogue sits in three countries, so Stage 5 returns one of
+# three values for almost every record and cannot separate two German
+# programmes from each other. Inside the pilot, which is Germany and the
+# Netherlands, it returns two. A fifth of the score was being spent on a
+# dimension that does not discriminate where the product is actually used.
+#
+# The released weight went to Stage 1 and Stage 3, which score the programme
+# itself rather than its country.
 
 # Stage 1 sub-weights
-W_PERSONALITY     = 0.25
-W_INTEREST        = 0.30
-W_SKILLS          = 0.20
-W_MOTIVATION      = 0.15
-W_INDUSTRY_DEMAND = 0.10
+W_PERSONALITY     = 0.29
+W_INTEREST        = 0.35
+W_SKILLS          = 0.24
+W_INDUSTRY_DEMAND = 0.12
+# W_MOTIVATION was 0.15 until 16 December 2026 — removed, see below. Its weight
+# is spread over the four survivors in their original proportions.
 
 # Stage 3 sub-weights
-W_ADMISSION_PROB  = 0.25
-W_PROGRAM_QUALITY = 0.25
-W_FINANCIAL_FIT   = 0.20
-W_CULTURAL_FIT    = 0.15
-W_LIFESTYLE_FIT   = 0.15
+W_ADMISSION_PROB  = 0.44
+W_FINANCIAL_FIT   = 0.42
+W_LIFESTYLE_FIT   = 0.14
+# W_PROGRAM_QUALITY (0.26) removed 16 December 2026 — the field behind it was
+# unsourced and present on 94 of 994 records. Its weight went to the two
+# dimensions with data on every record. Lifestyle rose only slightly: city
+# data covers 156.
+# W_CULTURAL_FIT (0.15) removed 16 December 2026 — the MPQ-40 behind it is
+# retired, so the term was a constant. Its weight went to the two dimensions
+# with data on all 994 records (admission probability, financial fit) rather
+# than to lifestyle, which has city data on 156.
 
 # ─── Esports rank tiers ───────────────────────────────────────────────────────
 ESPORTS_ELITE_RANKS  = {"Radiant", "Grandmaster", "Immortal", "Grand Champion",
@@ -418,14 +437,24 @@ def _stage1_career_match(
     vision_tags = [tag for key, tags in _VISION_TAGS.items()
                    if future_vision.get(key) for tag in tags]
 
-    all_signals      = career_goals + career_values + sec_interests + vision_tags
-    prog_career_tags = [t.lower() for t in prog.get("career_tags", [])]
-
-    if all_signals and prog_career_tags:
-        matched    = sum(1 for g in all_signals if any(g in t or t in g for t in prog_career_tags))
-        motivation = min(100.0, 50.0 + matched * 15.0)
-    else:
-        motivation = 65.0
+    # The motivation term was removed on 16 December 2026.
+    #
+    # It matched the student's stated career goals and values against each
+    # programme's `career_tags` — and `career_tags` exists on 94 of 994
+    # records, all of them the hand-authored seed set. The other 900 returned
+    # a flat 65, so a student's answers about what they want from a career
+    # could only ever raise the ninety-four programmes we wrote ourselves.
+    #
+    # That is finding F21, and importing the UK catalogue made it worse rather
+    # than better: the share went from 94-in-394 to 94-in-994. A term that can
+    # move a tenth of the catalogue, and exactly the tenth with the least
+    # provenance, is not a matching signal. It is the seed set's thumb on the
+    # scale.
+    #
+    # The student's answers are still collected and still shown in the report.
+    # They are not scored until there is a career-outcome field on every
+    # record — the Discover Uni LEO and Graduate Outcomes data is the first
+    # real candidate, and it covers 584 of the UK 600.
 
     # ── Industry Demand ────────────────────────────────────────────────────────
     industry_demand = float(prog.get("industry_demand_score",
@@ -435,7 +464,6 @@ def _stage1_career_match(
         W_PERSONALITY     * personality
         + W_INTEREST      * interest
         + W_SKILLS        * skills
-        + W_MOTIVATION    * motivation
         + W_INDUSTRY_DEMAND * industry_demand
     )
     return round(min(100.0, s1), 1)
@@ -450,7 +478,7 @@ def _stage2_major_syllabus_match(
 ) -> float:
     """
     Stage 2: Major Syllabus Match (0–100)
-    Top RIASEC code → expected major type alignment + academic_rigor_tolerance gate.
+    Top RIASEC code → expected major type alignment.
     """
     top_code  = max(RIASEC_ORDER, key=lambda c: riasec_scores.get(c, 0))
     prog_type = prog.get("program_type", "")
@@ -465,15 +493,22 @@ def _stage2_major_syllabus_match(
     }
     base_score = 80.0 if prog_type in riasec_major_map.get(top_code, set()) else 55.0
 
-    rigor     = student.academic_rigor_tolerance or "MEDIUM"
-    high_load = prog.get("high_workload", False) or prog_type in {
-        "Medicine", "Engineering", "Computer Science", "Mathematics", "Law"
-    }
-    if high_load:
-        if rigor == "LOW":
-            base_score = max(30.0, base_score - 25.0)
-        elif rigor == "MEDIUM":
-            base_score = max(50.0, base_score - 8.0)
+    # The academic-rigor penalty was removed on 16 December 2026.
+    #
+    # It compared the student's stated tolerance for intensity against a
+    # programme field called `high_workload`. That field was never a measure of
+    # workload. build_catalogue.py set it as `inst == "UNIVERSITAET"` — it is
+    # institution type under another name, so 150 of the 300 German records
+    # were "high workload" for being a university rather than a university of
+    # applied sciences. The 94 seed records had it asserted by hand with no
+    # source, and the 600 UK records do not have the field at all. It was then
+    # OR'd with a hand-typed list of subject names.
+    #
+    # A student who said they could not cope with intensity lost 25 points on
+    # that basis. The question is a reasonable one; there is simply nothing on
+    # the programme side to compare it against. If a source ever appears — a
+    # stated contact-hour load, an ECTS density, a published attrition rate —
+    # the term can come back with that behind it.
 
     # Subject grade alignment bonus (Sprint C): real grade evidence reinforces academic fit.
     # Max +8 pts.  Applied even while W_S2 = 0 so the value is correct when re-enabled.
@@ -635,16 +670,80 @@ def _stage3_university_match(
                 "'onaylı okul' listesindeki mezunlara doğrudan başvuru hakkı tanıyor."
             )
 
-    admission_prob = max(5.0, min(100.0, adm_base - lang_penalty))
+    # ── Programme-side admission difficulty ───────────────────────────────────
+    #
+    # Added 16 December 2026. Until today `admission_prob` was almost entirely
+    # a function of the student: the GPA ladder above returns the same number
+    # for all 994 programmes, and only the language check and a small subject
+    # bonus varied. A term named "admission probability" that cannot tell one
+    # programme from another is not estimating admission to a programme; it is
+    # restating the student's GPA. That mattered because the term carries 21.6%
+    # of the final score.
+    #
+    # Two sourced signals already sat unused in the catalogue:
+    #
+    #   admission_mode    — DAAD/HRK states whether a German programme is
+    #                       capped (numerus clausus) or open to all qualified
+    #                       applicants. 300 records.
+    #   ucas_tariff_mean  — the mean UCAS tariff of entrants, computed from
+    #                       Discover Uni's published band distribution.
+    #                       598 records; national median 116, quartiles 99/149.
+    #
+    # Each is applied only inside its own system. A German "Local admission
+    # restriction" and a UCAS tariff of 144 are not on a common scale, and
+    # converting between them would be an invention. What is comparable is the
+    # direction: both say "this programme is harder to enter than its national
+    # average", and both are bounded to a similar range so neither country
+    # gains an advantage from having better data.
+    #
+    # The signals are sourced; the magnitudes below are model parameters, the
+    # same as every weight in this file. The distinction matters: a parameter
+    # can be tuned against pilot outcomes, an unsourced input cannot.
+    adm_difficulty = 0.0
 
-    # ── Program Quality ───────────────────────────────────────────────────────
-    quality_score = float(prog.get("quality_score") or 0.0)
-    if not quality_score:
-        tier_map = {
-            "TOP_50": 95.0, "TOP_100": 85.0, "TOP_200": 75.0,
-            "TOP_500": 65.0, "REGIONAL": 55.0,
-        }
-        quality_score = tier_map.get(prog.get("ranking_tier", ""), 65.0)
+    mode = str(prog.get("admission_mode") or "")
+    if mode.startswith("Local admission restriction"):
+        adm_difficulty = 8.0
+    elif mode.startswith("Selection procedure"):
+        adm_difficulty = 12.0
+    elif mode.startswith("Without admission restriction"):
+        adm_difficulty = -6.0
+
+    tariff = prog.get("ucas_tariff_mean")
+    if tariff:
+        # Centred on the national median and scaled so the interquartile range
+        # maps to roughly ±8, with hard bounds either side.
+        adm_difficulty = max(-10.0, min(14.0, (float(tariff) - 116.0) / 4.0))
+
+    admission_prob = max(5.0, min(100.0, adm_base - lang_penalty - adm_difficulty))
+
+    # Programme quality was removed as a scored dimension on 16 December 2026.
+    #
+    # It read `quality_score`, falling back to a band in `ranking_tier`. Both
+    # exist on 94 of 994 records — the hand-authored seed set — and neither
+    # carries a source: no ranking is named, no year, no link. The values were
+    # six numbers (52, 55, 62, 72, 82, 92) assigned by hand from a tier the
+    # same hand chose.
+    #
+    # That is the defect removed from VISA_DIFFICULTY this morning, and worse
+    # on every axis: more weight, and an advantage rather than a distortion,
+    # because the other 900 records fell to a default. A seeded TOP_50 programme
+    # collected 3.82 points over a harvested one before anything about the
+    # student was considered. This is finding F22.
+    #
+    # Nothing replaces it yet, and that is the honest position: the catalogue
+    # holds no ranking position anywhere. The only sourced quality-adjacent
+    # data we have is the UK outcome set — LEO and Graduate Outcomes earnings
+    # on 584 records — and earnings are not quality. Mapping them to a quality
+    # score would push medicine and economics above music and education at
+    # every institution, which is a statement about labour markets, not about
+    # how good a programme is.
+    #
+    # When a ranking signal returns it should be named, dated and linked
+    # (ranking_name / ranking_position / ranking_url, as in
+    # docs/catalogue-data-spec.md), shown to the student as that named thing,
+    # and scored only where it exists. Note that QS and THE are commercial
+    # products: licensing comes before engineering.
 
     # ── Financial Fit ─────────────────────────────────────────────────────────
     #
@@ -684,20 +783,19 @@ def _stage3_university_match(
     elif scholarship_level == "PREFERRED" and not scholarships:
         financial_fit = max(10.0, financial_fit - 15.0)
 
-    # ── Cultural Fit — MPQ-40 average ────────────────────────────────────────
-    # Graceful degradation: when MPQ-40 is not completed all values default to 50.0,
-    # which already averages to 50.0 — technically neutral.  We enforce this explicitly
-    # via the mpq_completed flag so the engine's intent is unambiguous and the rationale
-    # builder can suppress MPQ-based sentences when assessment is not done.
-    mpq_done = getattr(student, "mpq_completed", False)
-    if not mpq_done:
-        cultural_fit = 50.0  # No completed MPQ-40 → explicit neutral, not inferred
-    else:
-        cultural_fit = (
-            student.cultural_empathy + student.social_initiative
-            + student.open_mindedness + student.emotional_stability_mpq
-            + student.transition_safety
-        ) / 5.0
+    # Cultural fit was removed on 16 December 2026.
+    #
+    # It averaged five MPQ-40 scales. The MPQ-40 was withdrawn at the start of
+    # December (F2: it could not change any ranking; F10: it classified minors
+    # as adaptation risks on un-normed scores), so `mpq_completed` has been
+    # permanently False ever since and the term returned a constant 50 for
+    # every programme in the catalogue.
+    #
+    # A term that returns the same number for all 994 records cannot reorder
+    # anything, but it still held 0.15 of Stage 3 — 6.3% of the final score
+    # reserved for an instrument that no longer exists. Removing it is not a
+    # change of behaviour; it is making the weights describe what the engine
+    # actually does.
 
     # ── Lifestyle Fit ─────────────────────────────────────────────────────────
     # Graceful degradation: empty lifestyle dict → 0 mismatches → old code returned 80.0.
@@ -710,15 +808,19 @@ def _stage3_university_match(
         mismatches = sum([
             lifestyle.get("urban") is not None and lifestyle["urban"] != prog.get("city_urban", True),
             lifestyle.get("warm_climate") is not None and lifestyle["warm_climate"] != prog.get("city_warm_climate", False),
-            lifestyle.get("prefers_small_city") is not None and lifestyle["prefers_small_city"] != prog.get("city_small", False),
+            # `prefers_small_city` was dropped on 16 December 2026. `city_small`
+            # exists on 156 of 994 records, so for 838 programmes the comparison
+            # was against a default rather than a fact — and the question
+            # duplicated `urban`, which asks the same thing from the other side.
+            # Campus atmosphere is something the research agent could read from
+            # a university's own page; it is not something to infer from a
+            # missing boolean.
         ])
         lifestyle_fit = max(30.0, 80.0 - mismatches * 15.0)
 
     s3 = (
         W_ADMISSION_PROB  * admission_prob
-        + W_PROGRAM_QUALITY * quality_score
         + W_FINANCIAL_FIT   * financial_fit
-        + W_CULTURAL_FIT    * cultural_fit
         + W_LIFESTYLE_FIT   * lifestyle_fit
     )
     return round(min(100.0, s3), 1)
@@ -778,27 +880,68 @@ POST_STUDY_WORK: dict[str, int] = {
     "France":      24,   "Australia":   24,
 }
 
-VISA_DIFFICULTY: dict[str, float] = {
-    "Germany": 85.0, "Netherlands": 80.0, "Canada": 70.0, "France": 78.0,
-    "Italy":   82.0, "UK":          65.0, "USA":    55.0, "Australia": 68.0,
-    "Belgium": 78.0, "Denmark":     75.0, "Sweden": 75.0, "Finland": 80.0,
-}
+# VISA_DIFFICULTY was removed on 16 December 2026 — finding F34.
+#
+# It was twelve numbers typed into this file (Germany 85, Netherlands 80,
+# UK 65, USA 55…) with no source, no date and no verification record, and it
+# carried 0.45 of Stage 5, which is 9% of the final score on every programme.
+#
+# It was never visa information. It was a country-level opinion about how hard
+# a visa is to get, expressed to two significant figures. There is no published
+# index these numbers correspond to, so they could not be sourced after the
+# fact — and a product whose claim is that every statement carries its source
+# cannot keep its single largest unsourced input because removing it is
+# inconvenient. For a Turkish student applying to Germany, a wrong signal about
+# visa odds is the most damaging thing this engine could emit.
+#
+# Stage 5's remaining weight is redistributed over the two components that do
+# have published sources behind them: the financial proof a residence permit
+# requires, and the post-study work window. Both keep their original ratio
+# (0.25 : 0.30 → 0.45 : 0.55).
+#
+# What the product may still say about entry: diploma recognition, with its
+# source, and the sum a student must prove, labelled Inferred. Nothing about
+# visa approval. See docs/psychometric-findings-log.md Part 17.
 
 EU_COUNTRIES = {"Germany", "France", "Netherlands", "Italy", "Belgium",
                 "Austria", "Denmark", "Finland", "Sweden", "Spain"}
 
 
 def _stage5_country_match(student: StudentVectorInput, prog: dict, is_eu: bool) -> float:
-    """Stage 5: Country Match (0–100) — visa, Sperrkonto, post-study work."""
-    country    = prog.get("country", "")
-    visa_score = 100.0 if (is_eu and country in EU_COUNTRIES) else VISA_DIFFICULTY.get(country, 65.0)
+    """Stage 5: Country Match (0–100) — financial proof and post-study work.
 
-    sperrkonto_req = SPERRKONTO_LIMITS.get(country, 0.0)
-    budget_eur     = (student.max_annual_budget_usd or 0.0) * 0.92
-    if sperrkonto_req > 0 and budget_eur < sperrkonto_req:
-        sperrkonto_score = max(30.0, 80.0 * (budget_eur / sperrkonto_req))
+    Visa difficulty used to be 45% of this stage. It was unsourced and is gone
+    (F34); the note above VISA_DIFFICULTY's old home explains why.
+    """
+    country    = prog.get("country", "")
+
+    # Financial proof — the sum a student must show to be granted residence.
+    #
+    # Until 16 December 2026 a country missing from SPERRKONTO_LIMITS scored
+    # 100: the table holds Germany, Austria and the Netherlands, so 664 of 994
+    # programmes were handed full marks on this dimension, while the 330 that
+    # *are* in the table could fall to 30. The ranking inverted — a
+    # budget-constrained student saw tuition-free German programmes pushed
+    # below GBP 21,500 British ones, on a measure of affordability.
+    #
+    # The table being short is not evidence that those countries ask for
+    # nothing. The UK Student visa has a maintenance requirement, Canada has
+    # the GIC, Australia and the US have their own thresholds. We simply have
+    # not sourced them. So an absent country is now *unknown*, scored neutral,
+    # exactly as an unsourced tuition is (see tuition_unknown in Stage 3).
+    #
+    # Known-and-affordable still beats unknown, which is the right order: we
+    # can say a student meets Germany's EUR 11,208; we cannot say anything
+    # about the UK until someone sources it.
+    budget_eur = (student.max_annual_budget_usd or 0.0) * 0.92
+    if country not in SPERRKONTO_LIMITS:
+        sperrkonto_score = 50.0
     else:
-        sperrkonto_score = 100.0
+        sperrkonto_req = SPERRKONTO_LIMITS[country]
+        if budget_eur < sperrkonto_req:
+            sperrkonto_score = max(30.0, 80.0 * (budget_eur / sperrkonto_req))
+        else:
+            sperrkonto_score = 100.0
 
     months = POST_STUDY_WORK.get(country, 0)
     if   months >= 36: post_score = 100.0
@@ -825,7 +968,7 @@ def _stage5_country_match(student: StudentVectorInput, prog: dict, is_eu: bool) 
         if country in {"Canada", "UK", "USA", "Netherlands"}:
             post_score = min(100.0, post_score + 5.0)
 
-    s5 = 0.45 * visa_score + 0.25 * sperrkonto_score + 0.30 * post_score
+    s5 = 0.45 * sperrkonto_score + 0.55 * post_score
     return round(min(100.0, s5), 1)
 
 
@@ -980,7 +1123,6 @@ def _build_rationale(
     city         = prog.get("city", "")
     budget       = student.max_annual_budget_usd or 0.0
     psw_months   = POST_STUDY_WORK.get(country, 0)
-    quality_sc   = float(prog.get("quality_score") or 0.0)
 
     # RIASEC — check both the explicit completion flag AND the sentinel value.
     # riasec_not_done is True when: (a) the explicit flag says not completed, OR
@@ -1137,11 +1279,6 @@ def _build_rationale(
             rank_sent = (
                 f"Ücretsiz öğrenim ve ${monthly_living:,.0f}/ay yaşam maliyeti "
                 f"bu programın finansal açıdan öne çıkmasını sağlayan iki etken."
-            )
-        elif quality_sc >= 85:
-            rank_sent = (
-                f"Program kalite skoru {quality_sc:.0f}/100 ve {gpa:.1f}/4.0 GPA "
-                f"kabul eşiği benzer alternatifler arasında bu programı öne taşıyor."
             )
         else:
             rank_sent = (
@@ -1686,8 +1823,6 @@ def _comparison_vs_top(
     my_min_cefr  = my_prog.get("min_language_cefr", "B2")
     my_prog_type = my_prog.get("program_type", "")
     my_city      = my_prog.get("city", "")
-    my_qual      = float(my_prog.get("quality_score") or 0.0)
-    top_qual     = float(top_prog.get("quality_score") or 0.0)
     my_psw       = POST_STUDY_WORK.get(my_country, 0)
     top_psw      = POST_STUDY_WORK.get(top_country, 0)
 
@@ -1718,11 +1853,6 @@ def _comparison_vs_top(
             return (
                 f"Net öğrenim ücreti 1. sıradan ${diff:,.0f} daha yüksek "
                 f"— finansal erişim farkı sıralamayı belirliyor."
-            )
-        elif top_qual > my_qual + 5:
-            return (
-                f"1. sıranın program kalite skoru ({top_qual:.0f}) bu programdan "
-                f"({my_qual:.0f}) yüksek — bu fark üniversite uyumunu {top_s3 - my_s3:.0f} puan geri taşıyor."
             )
         else:
             return (
