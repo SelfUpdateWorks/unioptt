@@ -1240,3 +1240,133 @@ source `VISA_DIFFICULTY` or remove it and redistribute Stage 5's weight. Until
 then the product's own wording should read *"can enter and afford"*, and the
 financial-proof figure should be presented as the amount to prove, not as
 advice on obtaining the permit.
+
+---
+
+## Part 18 — The weight audit: six unsourced signals removed (16 December)
+
+A day spent asking one question of every input in the scoring engine: *where
+does this number come from, and how many records actually have it?* The answer
+was worse than expected, and two of the problems were introduced by fixes made
+earlier the same day.
+
+### What was removed, and why
+
+| Signal | Weight it held | Why it went |
+|---|---|---|
+| **F34 · `VISA_DIFFICULTY`** | 9.0% | Twelve numbers typed into the file (Germany 85, UK 65, USA 55). No source, no date, no published index they correspond to. It was never visa information — it was an opinion about how hard a visa is, to two significant figures |
+| **Motivation** | 3.75% | Matched the student's career goals against `career_tags`, present on **94 of 994** records. The other 900 returned a flat 65. A student's answers could only ever lift the ninety-four programmes we wrote ourselves — F21, made worse by the UK import (94-in-394 became 94-in-994) |
+| **Academic rigour penalty** | up to −25 points | Compared the student's tolerance for intensity against `high_workload`. That field is set in build_catalogue.py as `inst == "UNIVERSITAET"` — it is institution type renamed. Absent entirely on the 600 UK records |
+| **`prefers_small_city`** | part of 6.3% | `city_small` exists on **156 of 994**, and the question duplicated `urban`, which asks the same thing from the other side |
+| **Cultural fit** | 6.3% | Averaged five MPQ-40 scales. The MPQ-40 was withdrawn on 3 December (F2, F10), so `mpq_completed` has been permanently False and the term returned a constant 50 for every record |
+| **F22 · `quality_score` / `ranking_tier`** | 12.7% | Six numbers (52, 55, 62, 72, 82, 92) assigned by hand from a tier the same hand chose. **94 of 994**, no source — no ranking named, no year, no link. A seeded TOP_50 programme collected **3.82 points** before anything about the student was considered |
+
+### Two defects found in the same day's own fixes
+
+**Sperrkonto ran backwards.** `SPERRKONTO_LIMITS` holds three countries, and a
+country missing from it scored **100**. So 664 of 994 programmes were handed
+full marks on financial proof while the 330 that *are* in the table could fall
+to 30. A budget-constrained student saw tuition-free German programmes pushed
+below £21,500 British ones, on a measure of affordability. An absent country
+is now scored neutral, as an unsourced tuition is.
+
+Worse: removing `VISA_DIFFICULTY` that morning redistributed its weight and
+raised this broken term from 5% to 9% before anyone checked it worked.
+
+**Admission probability does not vary by programme.** The GPA ladder returns
+the same number for all 994 records; only a small subject bonus and the
+language check differed. A term named "admission probability" that cannot tell
+one programme from another is restating the student's GPA — and the
+redistribution that morning had just raised it to **21.6%**, the largest single
+term in the engine.
+
+Two sourced signals were sitting unused in the catalogue: `admission_mode`
+(DAAD/HRK, whether a German programme is capped — 300 records) and the UCAS
+tariff distribution in Discover Uni's TARIFF table, from which a mean entrant
+tariff can be computed (598 records; national median 116, quartiles 99/149).
+Both are now read, each only inside its own system, because a German *numerus
+clausus* and a UCAS tariff of 144 are not on a common scale.
+
+Note that `ucas_tariff_population` had been stored as if it meant difficulty.
+It is TARPOP — a headcount. The field was removed and replaced with the
+computed mean.
+
+### Two coverage gaps closed
+
+`discipline_broad` existed on the 600 UK records (from CAH codes) and on none
+of the other 394. Build the field-of-study term on that and it would have
+worked for the UK and nowhere else. Now 994 of 994, each recording its method
+in `discipline_source`.
+
+`primary_riasec` existed on 393 records and on **none** of the 600 UK imports —
+so the interest term, 9.8% of the score, returned a flat 50 for 60% of the
+catalogue. Now 994 of 994, by the same keyword table and the same provenance
+string the German records use. UK codes rest on a median of 3 keyword hits
+against the German median of 6; the asymmetry is structural (a short course
+title against a full subject description) and is recorded per record rather
+than papered over.
+
+Both gaps were introduced by the UK import itself, four days earlier.
+
+### Final weights
+
+Stage weights: S1 0.28 · S2 0.00 · S3 0.49 · S4 0.13 · S5 0.10.
+Stage 5 fell from 0.20 because what remains in it — financial proof and the
+post-study work window — is country-constant, and 95% of the catalogue sits in
+three countries.
+
+| Dimension | % of final score | Records with data |
+|---|---|---|
+| Admission probability | 21.6% | 994 (programme-side signal on 898) |
+| Financial fit (tuition) | 20.6% | 994 |
+| Interest (RIASEC) | 9.8% | 994 |
+| Personality | 8.1% | 994 |
+| Lifestyle (city) | 6.9% | 156 |
+| Skills | 6.7% | 994 |
+| Post-study work | 5.5% | country constant |
+| Cost of living | 5.2% | 994 |
+| Financial proof | 4.5% | 3 countries + neutral |
+| Industry demand | 3.4% | 94 |
+| Climate / safety / transit | 7.7% | 156 |
+
+Weight resting on fields present in all 994 records: **46% → 72%.**
+
+### The measure that was wrong
+
+72% is coverage, not discriminative power, and celebrating it was a mistake.
+A term can have data on every record and still return the same value for all
+of them — which is exactly what admission probability did before today, and
+what post-study work still does. The question worth asking is not "how many
+records have this field" but **"can this weight separate one programme from
+another"**. On that measure roughly 36% of the score currently discriminates
+on complete data.
+
+### What this cost, honestly
+
+Removing the prestige term changed the rankings visibly. A high-budget student
+now sees Fulda University of Applied Sciences and UCL at the same score,
+because with cost and admission both non-binding there is nothing left to
+separate them. The engine is no longer asserting a judgement it could not
+source — and it also can no longer answer "is this a well-regarded
+university", which students will ask.
+
+The catalogue holds **no ranking position anywhere**. The only sourced
+quality-adjacent data is the UK outcome set — LEO and Graduate Outcomes
+earnings on 584 records — and earnings are not quality: mapping them would
+push medicine and economics above music and education at every institution,
+which is a statement about labour markets.
+
+A sourced ranking signal is now the largest open gap. QS and THE are
+commercial products, so licensing comes before engineering; U-Multirank,
+CWTS Leiden and ARWU are the candidates to check, one at a time, the way the
+Netherlands and the UK were checked.
+
+### Still open after this pass
+
+- 96 seed records have no admission-difficulty signal — and they include TUM
+  and Politecnico di Milano, which are genuinely hard to enter. An open-access
+  German Fachhochschule currently gets a −6 bonus where TUM gets nothing
+- Industry demand: 3.4% on 94 records
+- City data: 14.6% across lifestyle, climate, safety and transit, on 156
+- `POST_STUDY_WORK` is checkable published policy but carries no source record
+  in the code
