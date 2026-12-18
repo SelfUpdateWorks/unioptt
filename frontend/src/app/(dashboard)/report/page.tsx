@@ -44,6 +44,12 @@ function academicOrder(results: MatchResponse): ProgramMatchResult[] {
 
 function dialogueGuide(v: StudentVectorInput, name: string): string[] {
   const s: string[] = [];
+  // With no completed battery every score here is the engine's neutral 50,
+  // and the fallback below would praise a "strong readiness profile" that was
+  // never measured. Give practical advice only.
+  if (!v.offpp_completed && !v.mpq_completed) {
+    return [`Okul seçimi kesinleştikten sonra üniversitenin uluslararası öğrenci ofisi ve Türk öğrenci dernekleriyle erken iletişim kurun.`];
+  }
   if (v.flexibility < 45)
     s.push(`${name}, organize ortamlarda en iyi performansını gösterir. Gitmeden 3 ay önce bir kültürel oryantasyon programına başlamasını öneririz.`);
   if (v.social_initiative < 45)
@@ -386,6 +392,8 @@ export default function ReportPage() {
   const ranked = academicOrder(results);
 
   const top3 = ranked.slice(0, 3);
+  const riasecDone = Boolean(vector.riasec_completed);
+  const offppDone  = Boolean(vector.offpp_completed);
   const riasecSorted = (["R","I","A","S","E","C"] as const)
     .map(c => ({ code: c, val: (vector as unknown as Record<string, number>)[c.toLowerCase() === "r" ? "realistic" : c.toLowerCase() === "i" ? "investigative" : c.toLowerCase() === "a" ? "artistic" : c.toLowerCase() === "s" ? "social" : c.toLowerCase() === "e" ? "enterprising" : "conventional"] }))
     .sort((a, b) => b.val - a.val);
@@ -478,48 +486,74 @@ export default function ReportPage() {
             </div>
           </div>
 
-          {/* §2 — RIASEC Profile */}
-          <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-slate-800">Kariyer İlgi Profili (RIASEC)</h3>
-              <span className="text-xs font-bold px-2.5 py-1 bg-brand-50 text-brand-700 rounded-full">
-                Baskın kod: {topCode}
-              </span>
+          {/* §2 — Assessment sections.
+              Until 18 December 2026 these rendered unconditionally. A student
+              who had taken no inventory got six RIASEC bars at 50, "Baskın kod:
+              RIA" (the first three letters of a six-way tie), five personality
+              bars at 50 and an interpretation of them — the engine's neutral
+              placeholders presented as a measured profile. Each section now
+              renders only when its battery was actually completed. */}
+          {!riasecDone && !offppDone && (
+            <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-2">
+              <h3 className="font-semibold text-slate-800">İlgi ve Kişilik Profili</h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Henüz envanter yapılmadı, bu yüzden raporda ilgi ve kişilik analizi yok.
+                Eşleşmeler yalnızca akademik bilgilerine, bütçene ve dillerine göre sıralandı.
+              </p>
+              <a href="/assessment" className="inline-block text-xs font-semibold text-brand-600 hover:text-brand-700">
+                Envanteri yap →
+              </a>
             </div>
-            {riasecSorted.map(({ code, val }) => (
-              <ScoreBar
-                key={code}
-                label={RIASEC_META[code].tr}
-                value={val}
-                color={RIASEC_META[code].color}
-                desc={RIASEC_META[code].desc}
-              />
-            ))}
-            <p className="text-xs text-slate-400 pt-1">
-              Baskın kodunuz <strong>{topCode}</strong> — bu profile en uygun programlar
-              eşleştirme listesinde yukarıda yer alır.
-            </p>
-          </div>
+          )}
+
+          {/* §2 — RIASEC Profile */}
+          {riasecDone && (
+            <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-slate-800">Kariyer İlgi Profili (RIASEC)</h3>
+                <span className="text-xs font-bold px-2.5 py-1 bg-brand-50 text-brand-700 rounded-full">
+                  Baskın kod: {topCode}
+                </span>
+              </div>
+              {riasecSorted.map(({ code, val }) => (
+                <ScoreBar
+                  key={code}
+                  label={RIASEC_META[code].tr}
+                  value={val}
+                  color={RIASEC_META[code].color}
+                  desc={RIASEC_META[code].desc}
+                />
+              ))}
+              <p className="text-xs text-slate-400 pt-1">
+                Baskın kodunuz <strong>{topCode}</strong> — bu profile en uygun programlar
+                eşleştirme listesinde yukarıda yer alır.
+              </p>
+            </div>
+          )}
 
           {/* §2b — IPIP/OFFPP Big Five Profile */}
-          <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-3">
-            <h3 className="font-semibold text-slate-800">Kişilik Profili (OFFPP-37)</h3>
-            <p className="text-xs text-slate-400">
-              Unioptt kişilik ölçeği — akademik uyum, sınıf katılımı ve yurt dışı adaptasyonunu etkiler.
-            </p>
-            {OFFPP_META.map(({ key, tr, desc, color }) => (
-              <ScoreBar
-                key={key}
-                label={tr}
-                value={(vector as unknown as Record<string, number>)[key] ?? 50}
-                color={color}
-                desc={desc}
-              />
-            ))}
-          </div>
+          {offppDone && (
+            <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-3">
+              <h3 className="font-semibold text-slate-800">Kişilik Profili (OFFPP-37)</h3>
+              <p className="text-xs text-slate-400">
+                Unioptt kişilik ölçeği — akademik uyum, sınıf katılımı ve yurt dışı adaptasyonunu etkiler.
+              </p>
+              {OFFPP_META.map(({ key, tr, desc, color }) => (
+                <ScoreBar
+                  key={key}
+                  label={tr}
+                  value={(vector as unknown as Record<string, number>)[key] ?? 50}
+                  color={color}
+                  desc={desc}
+                />
+              ))}
+            </div>
+          )}
 
           {/* §3 — Interest-Major Fit */}
-          <InterestMajorFit vector={vector} results={results} />
+          {offppDone && (
+            <InterestMajorFit vector={vector} results={results} />
+          )}
 
           {/* §5 — Culture Map (per matched country) */}
           {matchedCountriesWithReports.length > 0 && (
@@ -527,7 +561,7 @@ export default function ReportPage() {
               <div>
                 <h3 className="font-semibold text-slate-800">🌍 Kültürel Uyum Haritası</h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  Erin Meyer'in Kültür Haritası modeline dayalı, kişisel profil analizi —
+                  Erin Meyer'in Kültür Haritası modeline dayalı ülke rehberi (kişiye göre değişmez) —
                   her ülke için iletişim, ikna, tartışma ve zaman kültürü rehberi.
                 </p>
               </div>

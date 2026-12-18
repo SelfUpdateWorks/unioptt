@@ -2563,6 +2563,7 @@ async def run_matching(student: StudentVectorInput) -> MatchResponse:
                 city=prog["city"],
                 match_score=M,
                 language_of_instruction=target_lang,
+                language_exempt_by_school=target_lang in _exempt_language_codes(student),
                 gross_tuition_usd=gross_tuition,
                 net_tuition_usd=net_tuition,
                 monthly_living_cost_usd=monthly_living,

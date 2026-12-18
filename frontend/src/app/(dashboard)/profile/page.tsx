@@ -118,6 +118,22 @@ const LANGUAGES = [
 ];
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
+// The language a curriculum teaches in, beyond Turkish. Used only to *ask*
+// for that language's level when the student has not entered it — never to
+// fill one in. A student from Saint Michel who listed only English was shown
+// no sign that her French counted, and had no prompt to record it.
+const SCHOOL_LANGUAGE: Record<string, { code: string; label: string }> = {
+  FRENCH_BAC_AEFE:      { code: "FR", label: "Fransızca" },
+  FRENCH_AEFE:          { code: "FR", label: "Fransızca" },
+  FRENCH_BAC_BILATERAL: { code: "FR", label: "Fransızca" },
+  ABITUR:               { code: "DE", label: "Almanca" },
+  ABITUR_GERMAN:        { code: "DE", label: "Almanca" },
+  GIB:                  { code: "DE", label: "Almanca" },
+  GIB_MIXED_IB:         { code: "DE", label: "Almanca" },
+  DSD_TRACK:            { code: "DE", label: "Almanca" },
+  MATURA:               { code: "DE", label: "Almanca" },
+};
+
 // ISO alpha-2 country codes with Turkish labels
 const COUNTRIES = [
   { code: "TR", label: "Türkiye" },
@@ -473,6 +489,11 @@ export default function ProfilePage() {
   }
 
   function addLang() { setLanguages([...languages, { language_code: "EN", cefr_level: "B1", test_name: "", test_score: "" }]); }
+  function addSchoolLang(code: string) {
+    // Level left empty on purpose: the student picks it. A row saved without
+    // a level is dropped rather than guessed.
+    setLanguages([...languages, { language_code: code, cefr_level: "", test_name: "", test_score: "" }]);
+  }
   function removeLang(i: number) { setLanguages(languages.filter((_, idx) => idx !== i)); }
   function updateLang(i: number, f: keyof LangEntry, v: string) {
     setLanguages(languages.map((l, idx) => idx === i ? { ...l, [f]: v } : l));
@@ -576,7 +597,7 @@ export default function ProfilePage() {
         motivations,
         lifestyle,
         future_vision: futureVision,
-        languages: languages.map((l) => ({
+        languages: languages.filter((l) => l.cefr_level).map((l) => ({
           language_code: l.language_code,
           cefr_level: l.cefr_level,
           test_name: l.test_name || undefined,
@@ -613,6 +634,7 @@ export default function ProfilePage() {
 
   // ─── Render ───────────────────────────────────────────────────────────────
 
+  const schoolLang = SCHOOL_LANGUAGE[curriculum];
   const showYKS = ["STANDARD_YKS", "VOCATIONAL_YKS", "ANADOLU_LISESI", "MESLEK_LISESI", "FRENCH_BAC_BILATERAL"].includes(curriculum);
   const showDiploma = ["ABITUR", "ABITUR_GERMAN", "MATURA", "IB", "IB_DIPLOMA"].includes(curriculum);
 
@@ -780,6 +802,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="col-span-3">
                   <Select value={lang.cefr_level} onChange={(e) => updateLang(i, "cefr_level", e.target.value)}>
+                    {!lang.cefr_level && <option value="">Seviye seç</option>}
                     {CEFR.map((c) => <option key={c} value={c}>{c}</option>)}
                   </Select>
                 </div>
@@ -796,6 +819,21 @@ export default function ProfilePage() {
                 </div>
               </div>
             ))}
+            {schoolLang && !languages.some((l) => l.language_code === schoolLang.code) && (
+              <div className="flex items-start justify-between gap-3 p-3 bg-amber-50 border border-amber-200 rounded-xl">
+                <p className="text-xs text-amber-800 leading-relaxed">
+                  Okulunda eğitim {schoolLang.label.toLowerCase()} da veriliyor. {schoolLang.label} seviyeni
+                  eklersen bu dildeki programlar daha doğru değerlendirilir.
+                </p>
+                <button type="button" onClick={() => addSchoolLang(schoolLang.code)}
+                  className="shrink-0 text-xs font-semibold text-amber-800 bg-white border border-amber-300 px-3 py-1 rounded-full hover:bg-amber-100">
+                  + {schoolLang.label} ekle
+                </button>
+              </div>
+            )}
+            {languages.some((l) => !l.cefr_level) && (
+              <p className="text-xs text-slate-500">Seviyesi seçilmeyen dil kaydedilmez.</p>
+            )}
           </div>
 
           <div className="flex justify-end">

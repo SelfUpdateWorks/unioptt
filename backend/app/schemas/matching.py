@@ -27,6 +27,9 @@ class ProgramMatchResult(BaseModel):
     city: str
     match_score: float                      # 0–100 composite score
     language_of_instruction: str
+    # True when the student's school diploma waives the instruction-language
+    # test (e.g. a LabelFrancÉducation school for French), whatever level they typed.
+    language_exempt_by_school: bool = False
     gross_tuition_usd: float
     net_tuition_usd: float                  # After scholarships / waivers
     monthly_living_cost_usd: float          # From Numbeo API

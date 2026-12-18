@@ -94,9 +94,13 @@ export default function UniversityWorkspace() {
 
   const lang    = (result.language_of_instruction ?? "").toUpperCase();
   const stuLang = vector?.languages?.find(l => l.language_code.toUpperCase() === lang);
-  const langMet = stuLang
-    ? CEFR_ARR.indexOf(stuLang.cefr_level) >= CEFR_ARR.indexOf("B2")
-    : null;
+  // A school exemption meets the requirement whatever level was typed —
+  // the engine already treats it so; the card now says the same.
+  const langMet = result.language_exempt_by_school
+    ? true
+    : stuLang
+      ? CEFR_ARR.indexOf(stuLang.cefr_level) >= CEFR_ARR.indexOf("B2")
+      : null;
 
   const budgetPct = (vector?.max_annual_budget_usd ?? 0) > 0
     ? Math.round((result.total_annual_cost_usd / vector!.max_annual_budget_usd) * 100)

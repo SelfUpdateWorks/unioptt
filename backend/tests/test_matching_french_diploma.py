@@ -52,3 +52,11 @@ def test_french_programmes_open_and_german_taught_closed_without_german():
     taught = {progs[k].get("language") for k in langs if k in progs}
     assert "FR" in taught
     assert "DE" not in taught
+
+
+def test_result_flags_school_exemption():
+    res = asyncio.run(m.run_matching(_student(high_school_name="Saint Michel Fransız Lisesi"))).results
+    fr = [r for r in res if r.language_of_instruction == "FR"]
+    en = [r for r in res if r.language_of_instruction == "EN"]
+    assert fr and all(r.language_exempt_by_school for r in fr)
+    assert en and not any(r.language_exempt_by_school for r in en)

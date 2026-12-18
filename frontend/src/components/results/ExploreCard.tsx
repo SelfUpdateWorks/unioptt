@@ -34,9 +34,13 @@ export function ExploreCard({ result, rank, score: scoreOverride, vector, catego
   // Language gap
   const lang    = (result.language_of_instruction ?? "").toUpperCase();
   const stuLang = vector?.languages?.find(l => l.language_code.toUpperCase() === lang);
-  const langMet = stuLang
-    ? CEFR_ARR.indexOf(stuLang.cefr_level) >= CEFR_ARR.indexOf("B2")
-    : null;
+  // A school exemption meets the requirement whatever level was typed —
+  // the engine already treats it so; the card now says the same.
+  const langMet = result.language_exempt_by_school
+    ? true
+    : stuLang
+      ? CEFR_ARR.indexOf(stuLang.cefr_level) >= CEFR_ARR.indexOf("B2")
+      : null;
 
   const scoreBadge =
     score >= 80 ? "border-emerald-200 bg-emerald-50 text-emerald-700"
@@ -118,6 +122,9 @@ export function ExploreCard({ result, rank, score: scoreOverride, vector, catego
             {LANG_LABEL[result.language_of_instruction] ?? result.language_of_instruction}
             {langMet === true ? " ✓" : langMet === false ? " ⚠" : ""}
           </p>
+          {result.language_exempt_by_school && (
+            <p className="text-[10px] text-emerald-600 leading-none mt-0.5">okul muafiyeti</p>
+          )}
         </div>
 
         {/* Cost */}
