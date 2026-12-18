@@ -1567,3 +1567,128 @@ it used.
   match distance alone and takes no account of budget or language.
 - The language warning icon is inconsistent between a known-but-insufficient
   level and an unknown one.
+
+---
+
+## Part 21 — The Netherlands, from a register (18 December)
+
+Access to the **Studiekeuzedatabase** was approved on 17 December and the
+first export, API v1 release 26.7, was imported on the 18th. It is run by
+Landelijk Centrum Studiekeuze for the Ministry of OCW, and the programme list
+comes from DUO's RIO register, so it covers every NVAO-accredited programme in
+Dutch higher education. Use is governed by the leveringsvoorwaarden v. 25.1;
+LCSK must be credited wherever the data is shown.
+
+**Catalogue: 994 → 1,344.** The Netherlands went from 9 records to 358 —
+0.9% of the catalogue to 27%. Half the January pilot is no longer a data gap.
+
+### Why this source is better than the two before it
+
+| | UK (Discover Uni) | Germany (DAAD/HRK) | Netherlands (LCSK) |
+|---|---|---|---|
+| Non-EEA tuition | nothing — 134 institutions filled by hand | n/a, free | **284/358, programme-level, with the year** |
+| Language requirement | nothing | nothing | **256/358, as an IELTS score** |
+| Admission restriction | UCAS tariff distribution | admission_mode | **numerus fixus, 45 records, with capacity and deadline** |
+| Quality signal | LEO/GO earnings | nothing | NSE satisfaction, 337/358 |
+| Licence | CC BY, no agreement | unresolved | free, by signed agreement |
+
+### Three decisions taken, and the reasoning
+
+**The NSE satisfaction average is stored and not scored.** It is a real,
+official, sourced quality signal — exactly what was missing when
+`quality_score` was removed on 16 December. It is also present on Dutch
+records only. Wiring it into the engine would rebuild F22 in a new costume: a
+signal on a quarter of the catalogue ranks records by whether data exists
+rather than by fit. It sits in the record with its source, its survey year and
+its respondent count, to be shown to the student and scored when a comparable
+signal exists for the other countries. The UK earnings data is waiting in the
+same drawer.
+
+**Three kinds of tuition, and only one of them is ours.** The
+`nietwettelijkecollegegelden` table publishes `Non-EU/EAA`, `EU/EAA` and a
+generic `Instellingscollegegeld` tariff, and they differ by a factor of five.
+The first draft of the importer took the highest of all three — which usually
+landed on the right one by luck, and on programmes publishing only an EU/EEA
+figure would have shown a Turkish applicant €2,700 for a €15,000 programme.
+Non-EU/EAA is now taken where it exists, the generic institutional tariff only
+as a fallback and with a note saying so, and EU/EAA never. The fee range moved
+from €2,143–€27,435 to €5,200–€27,435, median €14,400.
+
+**`primary_riasec` is not derived from this data yet.** The application asked
+LCSK whether computing derived fields from programme descriptions needs
+anything further from them. The approval came back as a standard template and
+did not answer. `discipline_broad` is still mapped, because that is a
+translation of `lcskSector`/`lcskCluster` — a field they supply — into the
+twelve-value vocabulary the rest of the catalogue uses, and the mapping is
+recorded in `discipline_source`. `primary_riasec` is inferred from programme
+text, which is the thing actually asked about, so it is held. The cost is real
+and known: the interest term returns a flat 50 for every Dutch record, the
+same coverage gap that was closed for the UK 600 two days ago.
+
+### F38 — A Dutch diploma rule the product did not have
+
+The first 358 records went in with `required_curriculum: []`, meaning no
+recognition gate at all. Dutch higher education splits in two and the entry
+level differs: a hogeschool (HBO) asks for HAVO, a research university (WO)
+for VWO. Nuffic, the Dutch credential evaluator, places the Turkish diplomas:
+
+> *"We compare a Lise Diploması to at least a HAVO diploma."* … *"the diploma
+> has a higher level than a HAVO diploma, but a lower level than a VWO
+> diploma."*
+> *"We compare a Teknik Lisesi Diploması to a HAVO diploma for the general
+> education component."*
+> *"We compare a Meslek Lisesi Diploması to an MBO diploma at level 2 or 3."*
+>
+> https://www.nuffic.nl/en/education-systems/turkiye/primary-and-secondary-education — read 18 December 2026
+
+So a standard Turkish diploma opens the 156 HBO programmes and not the 202 WO
+ones, and a meslek lisesi diploma opens neither directly. Without the gate the
+product would have put Leiden, Utrecht and Delft in front of a student who
+cannot be admitted to them on that diploma — the problem solved months ago for
+Germany, reappearing in a country where nobody had looked.
+
+The gate adds a remediation note rather than refusing, which is how the German
+Studienkolleg case is already handled, and the note count already lowers the
+admission score. It refuses nothing, because Nuffic states a level of
+comparison, not an impossibility, and because two days ago F24 was logged
+against exactly this habit of hard-blocking on thin ground. The routes around
+the diploma — a foundation year, a completed first year at a Turkish
+university, subject exams such as OMPT — are real but are not on the Nuffic
+page, so the notes say only what the source says.
+
+### F39 — The register caught a factual error in our own data
+
+Two of the nine hand-written Dutch records were the same programmes LCSK
+carries, and five more besides; seven were dropped as superseded, since the
+register's version has the fee, the year, the exam score and the fixus status
+while the June version had a hand-assigned prestige tier and no source.
+
+One was not a duplicate but a mistake. `nl-tudelft-architecture` described TU
+Delft's *Architecture, Urbanism & Building Sciences* bachelor as
+**English-taught**, with a B2 requirement and an €18,750 fee. The register
+says `taalOnderwijs = nl, 100%`: the programme is taught in Dutch. The product
+has been offering a Turkish student, for months, a degree she could not follow
+in a language nobody checked. The record now carries `language: "NL"`, the
+correction with its source and date, and a note that the fee was never
+verified. The language gate excludes it for a student without Dutch, which is
+the right answer.
+
+This is the clearest argument for registers over hand-entry that the project
+has produced. The error was not a missing field or a stale number. It was a
+confident, specific, wrong fact that nothing in the system could have caught,
+because nothing in the system knew where the fact came from.
+
+### Still open
+
+- **Dutch-taught programmes are not imported.** 1,035 full-time Dutch-taught
+  bachelors exist in the export. The language gate is per-student, so taking
+  them would not flood anyone — but a student who declares Dutch currently
+  sees nothing, which is the French gate's error in reverse.
+- **No foundation-year pathway.** Dutch preparatory programmes are not
+  NVAO-accredited degrees, so they are absent from RIO and from this export
+  entirely. Germany has `accepts_studienkolleg`; the Netherlands has no
+  equivalent field and the concept is not modelled.
+- **18 programmes have no discipline.** Liberal Arts and Sciences, PPE,
+  International Studies, Security Studies. They are genuinely
+  interdisciplinary and `Interdisciplinair` is deliberately absent from the
+  sector fallback: an empty field is truer than a guess.

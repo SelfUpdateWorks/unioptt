@@ -277,6 +277,29 @@ GERMAN_H_PLUS_CURRICULA = {
 ANADOLU_CURRICULA = {"ANADOLU_LISESI", "STANDARD_YKS"}
 MESLEK_CURRICULA  = {"MESLEK_LISESI", "VOCATIONAL_YKS"}
 
+# Dutch higher education splits in two and the entry level differs:
+# a hogeschool (HBO) asks for HAVO, a research university (WO) for VWO.
+# Nuffic — the Dutch credential evaluator — places the Turkish diplomas:
+#
+#   Lise Diploması          "at least a HAVO diploma", and explicitly
+#                           "higher than HAVO, lower than VWO"
+#   Teknik Lisesi Diploması HAVO, for the general education component
+#   Meslek Lisesi Diploması MBO at level 2 or 3
+#
+#   https://www.nuffic.nl/en/education-systems/turkiye/primary-and-secondary-education
+#   read 18 December 2026
+#
+# So a standard Turkish diploma opens HBO and not WO, and a meslek lisesi
+# diploma opens neither directly. These are the diplomas on their own; the
+# routes around them (a foundation year, a completed first year at a Turkish
+# university, subject exams) are real but are NOT in the Nuffic page, so the
+# notes below say only what the source says.
+NL_VWO_EQUIVALENT = {
+    "ABITUR_GERMAN", "IB_DIPLOMA", "GIB_MIXED_IB", "FRENCH_AEFE",
+    # Legacy aliases
+    "ABITUR", "IB", "GIB", "FRENCH_BAC_AEFE", "MATURA",
+}
+
 # UK approved schools → +10 admission probability boost for UK programs
 UK_ELITE_SCHOOLS = {"Robert College", "Koç School", "Hisar School"}
 
@@ -1248,6 +1271,12 @@ def _curriculum_gate(
             )
         elif country == "Canada" and prog.get("is_research_university", True):
             return False   # Applied programs only for MESLEK_LISESI in Canada
+        elif country == "Netherlands":
+            remediation.append(
+                "Nuffic meslek lisesi diplomasını Hollanda'da MBO seviye 2–3'e denk "
+                "sayıyor. Ne HBO ne WO'ya doğrudan yeterli; önce MBO seviye 4 ya da "
+                "bir hazırlık yılı gerekir."
+            )
 
     if curriculum in ANADOLU_CURRICULA:
         if country == "Germany":
@@ -1270,6 +1299,25 @@ def _curriculum_gate(
                     "gibi hazırlık programı önerilir. Robert College / Koç / Hisar "
                     "mezunları doğrudan başvurabilir."
                 )
+        elif country == "Netherlands" and prog.get("ho_type") == "WO":
+            remediation.append(
+                "Nuffic Türk lise diplomasını HAVO'nun üstünde, VWO'nun altında "
+                "konumlandırıyor. Araştırma üniversiteleri (WO) VWO denkliği istediği "
+                "için bu diploma tek başına doğrudan kabule yetmez; aynı okulun "
+                "uygulamalı bilimler (HBO) programlarına doğrudan başvurulabilir."
+            )
+
+    # A diploma Nuffic does not place against VWO — an American AP track, say —
+    # is not refused here, because what each WO programme accepts differs and
+    # the Nuffic page does not cover it. The student is told to check.
+    if (country == "Netherlands" and prog.get("ho_type") == "WO"
+            and curriculum not in NL_VWO_EQUIVALENT
+            and curriculum not in ANADOLU_CURRICULA
+            and curriculum not in MESLEK_CURRICULA):
+        remediation.append(
+            "Araştırma üniversiteleri (WO) VWO denkliği istiyor. Diplomanızın "
+            "denkliğini programın kendi kabul sayfasından doğrulayın."
+        )
 
     return True
 
@@ -2333,7 +2381,7 @@ async def run_matching(student: StudentVectorInput) -> MatchResponse:
             gross_tuition = prog.get("base_tuition_domestic",
                                      prog.get("base_tuition_international", 0.0))
         else:
-            gross_tuition = prog["base_tuition_international"]
+            gross_tuition = prog.get("base_tuition_international") or 0.0
 
         # ── Scholarships ──────────────────────────────────────────────────────
         net_tuition, scholarships = _apply_scholarships(student, prog, gross_tuition)
