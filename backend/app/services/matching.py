@@ -1371,7 +1371,22 @@ def _curriculum_gate(
                 "DE" in lang_map_temp
                 and CEFR_RANK.get(lang_map_temp["DE"].cefr_level, 0) >= CEFR_RANK["B1"]
             )
-            if not has_b1_german:
+            if prog.get("language", "EN") != "DE":
+                # An English-taught degree. The B1 German line below used to be
+                # shown here too, which read as "you need German for this
+                # English programme". What is true for every programme is that
+                # the Turkish diploma alone is usually not a direct entry
+                # qualification, and that most Studienkollegs teach in German
+                # (DAAD, corpus/de_studienkolleg.md). Which route this
+                # programme accepts is the programme's to say.
+                remediation.append(
+                    "Türk lise diploması Almanya'da çoğu zaman tek başına doğrudan "
+                    "kabul sağlamaz. Bu İngilizce program için diplomanın nasıl "
+                    "tanındığını (Studienkolleg, YKS yerleşmesi ya da başka bir yol) "
+                    "programın kabul sayfasından ve uni-assist'ten doğrulayın; "
+                    "Studienkolleg'lerin çoğu Almanca eğitim verir."
+                )
+            elif not has_b1_german:
                 remediation.append(
                     "Standart Türk diploması Almanya'da Studienkolleg gerektirir. "
                     "En az B1 Almanca sertifikasına ihtiyacınız var."

@@ -60,3 +60,12 @@ def test_result_flags_school_exemption():
     en = [r for r in res if r.language_of_instruction == "EN"]
     assert fr and all(r.language_exempt_by_school for r in fr)
     assert en and not any(r.language_exempt_by_school for r in en)
+
+
+def test_studienkolleg_note_asks_for_german_only_on_german_programmes():
+    en: list[str] = []
+    de: list[str] = []
+    m._curriculum_gate(_student(), {"country": "Germany", "language": "EN"}, en)
+    m._curriculum_gate(_student(), {"country": "Germany", "language": "DE"}, de)
+    assert en and not any("B1 Almanca" in r for r in en)
+    assert any("B1 Almanca" in r for r in de)
