@@ -1,6 +1,6 @@
 # Unioptt — full handover
 
-**Written:** 8 December 2026
+**Written:** 8 December 2026 · **Updated:** 18 December 2026
 **For:** carrying this project into a new working session, a new machine, or a
 new collaborator — with nothing assumed and nothing left in someone's head.
 
@@ -8,28 +8,172 @@ This document replaces having to remember. If you are starting cold, read
 §0 then §1, and work down. If you are returning after a break, read §0, §15
 and §20.
 
-Everything here was read out of the repository on 8 December 2026, not
-recalled. Where a figure could not be verified in the same pass, it says so.
+Everything here was read out of the repository, not recalled — the original
+on 8 December 2026, the §0.5 update and every figure it touches on
+18 December. Where a figure could not be verified in the same pass, it says so.
+
+**If you are opening this in a new session, read §0.5 first.** Ten days of
+work sit between the two dates and several numbers in the older sections were
+true when written and are not now. §0.5 says which.
 
 ---
 
 ## 0. The first fifteen minutes
 
-1. Read **§1 — the three sentences that matter.** They are the three things
+1. Read **§0.5 — what changed, 8 → 18 December.** The catalogue went 394 →
+   1,794, eight scoring signals were deleted and the weights were rebuilt.
+   Several figures in the older sections were true when written and are not
+   now; §0.5 says which.
+2. Read **§1 — the three sentences that matter.** They are the three things
    that have been stated wrongly before, in writing, and had to be corrected
    against the code. Getting them right is more important than anything else
    in this file.
-2. Skim **§2** so you know which of the three folders you are in.
-3. Run the stack (**§5**) and confirm `GET /health` answers.
-4. Read **§15 — open defects.** Nothing in §15 is a surprise; all of it is
+3. Skim **§2** so you know which of the three folders you are in.
+4. Run the stack (**§5**) and confirm `GET /health` answers.
+5. Read **§20 — open work.** The pilot blockers at the top are legal
+   preconditions, not nice-to-haves. Nothing there is a surprise; all of it is
    measured and written down. Do not re-discover it.
-5. Check **§18 — git state.** There are uncommitted files right now.
+6. Read **§22** before proposing anything. It is the working agreement.
+7. Check `git status`.
 
 **The one working rule for this project:** *ask for the code to be checked,
 not recalled.* Every factual error made about Unioptt so far — in a slide, a
 document or a chat answer — came from describing the code from memory instead
 of opening it. If a statement contains a number, a filename, or a claim about
 behaviour, it must have been verified in the same sitting.
+
+---
+
+## 0.5 What changed, 8 → 18 December 2026
+
+Three things happened in this window: an audit of every scoring input, the
+arrival of three national registers, and a live profile test that found seven
+defects. The catalogue more than quadrupled and roughly a third of the engine's
+weight was removed or rebuilt.
+
+### The numbers that moved
+
+| | 8 Dec | 18 Dec |
+|---|---|---|
+| Catalogue | 394 | **1,794** |
+| Countries with depth | DE | DE, UK, NL, FR |
+| Germany | 321 (82%) | 321 (18%) |
+| UK | 14 | **614** |
+| Netherlands | 9 | **359** |
+| France | 4 | **454** |
+| `discipline_broad` | 0 | **1,742 / 1,794** |
+| `primary_riasec` | 393 | 986 (none of the FR or NL records) |
+| Tuition known | ~394 | 1,266 |
+| `min_language_cefr` | few | 641 |
+| `matching.py` | 2,081 lines | 2,545 |
+
+Sources, all licensed and recorded in `docs/official-registers.md`:
+Discover Uni (CC BY, no agreement) · Studiekeuzedatabase (free, signed
+agreement, approved 17 Dec) · Parcoursup (Licence Ouverte v2.0, no agreement) ·
+HRK via DAAD (**still unresolved — see below**).
+
+### Eight scoring signals removed, and why
+
+Every input was put to one test: *where does this number come from, and how
+many records have it?* Eight failed.
+
+| Removed | Was worth | Why |
+|---|---|---|
+| `VISA_DIFFICULTY` | 9.0% | Twelve numbers typed into the file. No source |
+| `quality_score` / `ranking_tier` | 12.7% | Six hand-assigned bands on 94 of 994 records. Advantaged the records we wrote ourselves by 3.82 points |
+| Motivation term | 3.75% | Matched `career_tags`, present on 94 of 994 |
+| Academic-rigour penalty | — | Compared against `high_workload`, which `build_catalogue.py` sets as `inst == "UNIVERSITAET"` |
+| `prefers_small_city` | — | `city_small` on 156 of 994, and the profile already asks about city size |
+| `cultural_fit` | 6.3% | Averaged the retired MPQ-40 scales; returned a constant 50 |
+| `PRESTIGE_KEYWORDS` (frontend) | ±8 to ±12 pts | ~30 university names hardcoded into **four** files, driving a "QS Prestij" badge with no QS data behind it |
+| `RANKING_LABELS` (backend) | — | Told students their GPA "met the QS top-100 threshold" |
+
+**Two defects were introduced by these removals and caught the same day.**
+Taking out `VISA_DIFFICULTY` redistributed its weight into the Sperrkonto term
+— which was running backwards, scoring 100 for any country absent from a
+three-country table, so 664 of 994 records got free marks while Germany was
+pushed down. Taking out `quality_score` redistributed into `admission_prob`,
+which returned the same value for all 994 records. Both were raised before
+anyone checked whether the receiving term worked. The lesson is in the log:
+**redistributing weight is a change to the receiving term, and must be
+measured as one.**
+
+### What was added
+
+- **Field-of-study term** (`discipline_fit`, 25% of S1, ~7% of the score).
+  The engine had no concept of subject. A student with Literature 90, History
+  90, goal "Yazar" and an ASE profile was shown four computer-science
+  programmes in her top ten. Both grades and interests match → 100, one → 78,
+  neither → 35. The floor is 35 and not 0 because 384 records were labelled by
+  keyword rather than a published code.
+- **Language gate generalised.** It read `if target_lang == "DE"`. Every other
+  language fell through to a small penalty, which is why Sciences Po, taught
+  in French, was recommended to a student listing no French.
+- **School-based language exemption.** `high_schools_turkey.json` has carried
+  `language_test_exempt` since the file was written and nothing read it. A
+  DSD II holder lost 15 points on every German-taught programme while holding
+  the certificate German universities accept in place of a test.
+- **Confessional gate.** Five records train for a ministry. No question about
+  religion is asked and none is inferred — Art. 9 data — so the exclusion is
+  uniform, based on a condition the programme sets. Academic Religious,
+  Islamic, Arabic and Oriental Studies are explicitly protected and stay.
+- **Nuffic recognition gate for the Netherlands** (F38). HBO asks for HAVO,
+  WO for VWO; Nuffic places a Turkish lise diploma above HAVO and below VWO.
+  Adds a remediation note rather than refusing.
+- **Programme-side admission difficulty.** `admission_mode` (300 German
+  records) and a UCAS tariff mean computed from Discover Uni's band
+  distribution (598 UK records).
+
+### Weights now
+
+```
+S1 0.28   career fit
+S2 0.00   disabled
+S3 0.49   university fit
+S4 0.13   city fit
+S5 0.10   country fit      (was 0.20 — what remains in it is country-constant)
+
+S1: personality 0.22 · interest 0.26 · skills 0.18 · discipline 0.25 · demand 0.09
+S3: admission 0.44 · financial 0.42 · lifestyle 0.14
+S5: sperrkonto 0.45 · post-study work 0.55
+```
+
+**Coverage on full-data fields went 46% → 72%, and that is the wrong metric to
+celebrate.** Coverage is not discriminative power. Roughly **36%** of the score
+actually separates one programme from another; the rest is country constants,
+sparse fields and terms that return the same value for every record.
+
+### Two findings worth carrying
+
+**The register caught a factual error in our own data (F39).** A hand-written
+record described TU Delft's *Architecture, Urbanism & Building Sciences* as
+English-taught, B2, €18,750. The Studiekeuzedatabase says `taalOnderwijs = nl`.
+For months the product offered a Turkish student a degree she could not
+follow. Not a missing field or a stale number — a confident, specific, wrong
+fact that nothing in the system could catch, because nothing knew where it
+came from.
+
+**A plausible rule asserted before reading the source (F40).** The working
+hypothesis was that a French baccalauréat exempts its holder from the *droits
+différenciés*. The ministry's FAQ says it does not; exemption is a case-by-case
+dérogation and décret 2026-385 of 19 May 2026 capped it. One search disproved
+it. Every French record carries `tuition_unknown` and the décret reference.
+
+### Still unresolved
+
+- **The 300 German records have no licence answer.** HRK's cooperation terms
+  conflict with four of five criteria (unrestricted public access, German data
+  exclusively from Hochschulkompass, data taken over unchanged). No application
+  was sent. The route that resolves it is the research agent reading each
+  university's own pages: ~300 × €0.10–0.30 = **€30–90**, and it converts
+  `Inferred` → `Verified` at the same time.
+- **LCSK never answered the derived-fields question.** The approval is a
+  standard template. `discipline_broad` is mapped from their own `lcskSector`
+  (a translation, recorded as such); `primary_riasec` is **held** for Dutch
+  records, so the interest term returns a flat 50 for all 359.
+- **No sourced ranking signal.** Removing `quality_score` left a real gap:
+  for a student who can afford UCL, the fit list no longer distinguishes it
+  from Fulda. Task #19 — U-Multirank / CWTS Leiden / ARWU licence check.
 
 ---
 
@@ -391,31 +535,49 @@ hallucinate.
 
 ## 8. The matching engine
 
-`backend/app/services/matching.py` — 2,081 lines. This is the single most
-important file in the product.
+`backend/app/services/matching.py` — **2,545 lines** (18 December). This is
+the single most important file in the product. It contains long comments
+explaining why terms were removed; those comments are the record and should
+not be tidied away.
 
 ### 8.1 Hard gates, run before any scoring
 
 - excluded countries
 - previously rejected programmes
-- curriculum routing rules (Studienkolleg, anabin recognition)
-- missing required language
-- `MESLEK_LISESI → Canada: block research universities` ← **unsourced. See §15.**
+- curriculum routing (Studienkolleg, anabin, and since 18 Dec the Nuffic
+  HBO/WO rule for the Netherlands — a remediation note, not a refusal)
+- **missing required language, for every language.** Until 17 December this
+  read `if target_lang == "DE"`; everything else fell through to a penalty
+- **confessional training** — 5 records, uniform exclusion, no question about
+  religion is ever asked or inferred
+- `MESLEK_LISESI → Canada: block research universities` ← **still unsourced.
+  Task #15.**
 
 ### 8.2 The five stages
 
 | Stage | Scores | Weight |
 |---|---|---|
-| S1 | Career fit — personality, RIASEC interests, skills, motivation, demand | **0.25** |
+| S1 | Career fit — personality, RIASEC, skills, **discipline**, demand | **0.28** |
 | S2 | Curriculum fit | **0.00** — disabled pending validation |
-| S3 | University fit | **0.42** |
+| S3 | University fit | **0.49** |
 | S4 | City fit — cost of living, climate, safety, transit | **0.13** |
-| S5 | Country fit — entry feasibility, blocked-account limits, post-study work | **0.20** |
+| S5 | Country fit — blocked-account limit, post-study work | **0.10** |
 
-Inside S3: admission 0.25 · quality 0.25 · financial 0.20 · cultural 0.15 ·
-lifestyle 0.15. The `cultural_fit` term is **dead code** — it is still
-weighted at 0.15 but no longer fed. Removing it and redistributing the 0.15
-is task #7.
+```
+S1: personality 0.22 · interest 0.26 · skills 0.18 · discipline 0.25 · demand 0.09
+S3: admission 0.44 · financial 0.42 · lifestyle 0.14
+S5: sperrkonto 0.45 · post-study work 0.55
+```
+
+S5 fell from 0.20 to 0.10 because what remains in it is country-constant and
+three countries hold 72% of the catalogue: it cannot separate two German
+programmes from each other.
+
+**Do not raise a weight without measuring the term that receives it.** This
+was learned twice on 16 December, both times the same day: weight freed by
+removing `VISA_DIFFICULTY` went into a Sperrkonto term that was running
+backwards, and weight freed by removing `quality_score` went into an
+`admission_prob` that returned the same value for all 994 records.
 
 ### 8.3 Key constants to know
 
@@ -423,9 +585,14 @@ is task #7.
   4 December. The old rule suppressed the fit list for **4 of 5 personas**.
   Measurement: band 3.50 vs. effect 7.00 (2.0×). The long comment above the
   constant explains why. See findings log Part 15.
-- `VISA_DIFFICULTY` — twelve hardcoded country numbers (Germany 85, NL 80,
-  UK 65, USA 55…) with **no source, no date, no verification record**,
-  carrying 0.20 of the final score via S5. **Being removed.** See §15.
+- `VISA_DIFFICULTY` — **removed 16 December** (F34). Twelve hardcoded country
+  numbers with no source, carrying 9% of the score. The product makes no visa
+  claim anywhere; if you find one in a string, it is a leftover and should go.
+- `W_DISCIPLINE_FIT = 0.25` — the field-of-study term, added 17 December.
+  Both grades and interests match → 100, one → 78, neither → **35, not 0**.
+  The floor is deliberate: 384 records were labelled by keyword rather than a
+  published code, and a mislabelled record should lose a bonus, not take a
+  penalty.
 - `MAX_ATTEMPTS = 4` — in the agent, not here: the retry ceiling on the
   conditional loop.
 
@@ -496,10 +663,34 @@ recalculates it.
 
 ## 10. The catalogue
 
-394 programmes, 14 countries — Germany 321, UK 14, USA 12, Canada 11, NL 9,
-Italy 8, France 4, Australia 4, Ireland 4, Hong Kong 2, Singapore 2, Denmark 1,
-Japan 1, Türkiye 1. Germany and the Netherlands are covered in
-depth and are the only two in scope for the pilot.
+**1,794 programmes, 14 countries** (18 December) — UK 614, France 454,
+Netherlands 359, Germany 321, USA 12, Canada 11, Italy 8, Australia 4,
+Ireland 4, Hong Kong 2, Singapore 2, Denmark 1, Japan 1, Türkiye 1.
+
+Four countries now have real depth. The January pilot is still Germany and the
+Netherlands.
+
+| Source | Records | Licence |
+|---|---|---|
+| Discover Uni (HESA / OfS) | 600 | CC BY 4.0, no agreement |
+| Parcoursup (MESR) | 450 | Licence Ouverte v2.0, no agreement |
+| Studiekeuzedatabase (LCSK) | 358 | Free, signed agreement, approved 17 Dec |
+| HRK Hochschulkompass via DAAD | 300 | **Unresolved** |
+| Hand-written seed | 86 | No provenance fields at all |
+
+Field coverage: `discipline_broad` 1,742 · tuition known 1,266 ·
+`primary_riasec` 986 (none on the French or Dutch records) ·
+`min_language_cefr` 641.
+
+Each importer lives in `backend/scripts/` — `import_discover_uni.py`,
+`import_studiekeuzedatabase.py`, `import_parcoursup.py`, `apply_uk_fees.py`,
+`harvest_daad.py`, plus `inspect_dataset.py`, which prints a downloaded
+archive's tables, columns and **fill percentages before a parser is written**.
+Use it. Two parsers in this project were written from documentation and both
+were wrong: one mixed three kinds of Dutch tuition tariff that differ by a
+factor of five, the other crashed the engine on `quality_score: None`.
+
+Source archives go in `backend/app/data/_external/`, which is gitignored.
 
 | Field | Meaning |
 |---|---|
@@ -508,10 +699,13 @@ depth and are the only two in scope for the pilot.
 | `Needs Review` | a check failed; queued for a person |
 | `Unknown` | nothing found; shown as a gap, never guessed |
 
-Today **every register-sourced record reads `Inferred`**, and the 94
-hand-researched records carry no provenance fields at all. The field exists in
-the data model and is waiting for the agent. Promoting `Inferred` → `Verified`
-is the single highest-value remaining engineering task.
+Today **every register-sourced record reads `Inferred`**, and the 86
+hand-written records carry no provenance fields at all. Nothing in the
+catalogue is `Verified`. The field exists in the data model and is waiting for
+the agent. Promoting `Inferred` → `Verified` is still the single
+highest-value remaining engineering task, and for the 300 German records it
+also settles the licence question — those pages are the university's own, not
+HRK's compilation. ~300 × €0.10–0.30 = **€30–90**.
 
 `country_rules.json` covers **DE, NL and FR only.** There is no Canada row
 and no `MESLEK_LISESI` row anywhere in the sourced table — which is why the
@@ -862,39 +1056,61 @@ Harmless, but do not read it as two separate fixes.
 
 ## 20. Open work, in priority order
 
-### Before the IHK presentation
+*Updated 18 December. The IHK presentation was delivered on 11 December; that
+block is gone.*
 
-- [ ] Time the demo recording against the 45-second-per-slide budget
-- [ ] Confirm the submission filename convention
-- [ ] Fix "94 programmes" → 394 in `use_case_definition.md` §2
-- [ ] Rewrite `use_case_definition.md`, `roi_risk_assessment.md`,
-      `strategic_plan.md` in your own words
-- [ ] Commit and push everything in §18
+### Blocking the January pilot — nothing here is optional
 
-### Blocking a pilot, not the presentation
+These are the legal preconditions for processing minors' personal and
+psychometric data. All have been open since early December because they are
+dull. The pilot is 50 students in January 2027.
 
-- [ ] Privacy notice published
-- [ ] Retention periods implemented (#10)
-- [ ] DPAs signed with Render and Supabase (#Art. 28)
+- [ ] **Privacy notice published**
+- [ ] **Retention periods implemented** (#10)
+- [ ] **DPAs signed with Render and Supabase** (GDPR Art. 28)
+- [ ] **API moved to Frankfurt** — minors' data currently leaves the EU
 - [ ] Analytics consent mechanism, or analytics off (#9)
-- [ ] API moved to Frankfurt
 - [ ] Legal entity formed
 - [ ] Next.js 14.2.3 — 9 npm advisories, 8 high / 1 critical (R9)
 
-### Product, by value
+### Catalogue and licensing
 
-- [ ] #14 — field of study (F18–F22). The largest weakness
-- [ ] #18 — remove or source `VISA_DIFFICULTY` (F34)
-- [ ] #15 — remove or source the Canada / Meslek Lisesi gate (F24)
-- [ ] #16 — wire the agent to the shortlist. The €99 scenario depends on it
+- [ ] **Run the agent over the 300 German records.** €30–90. Settles the HRK
+      licence question and converts `Inferred` → `Verified` in one pass. The
+      highest-value catalogue task by a distance
+- [ ] #19 — a **sourced ranking signal**. U-Multirank / CWTS Leiden / ARWU
+      licence check. Removing `quality_score` left a real gap: for a student
+      who can afford UCL, the fit list no longer distinguishes it from Fulda
+- [ ] Ask LCSK again about derived fields, or decide and document. Until then
+      the interest term is flat 50 for all 359 Dutch records
+- [ ] #20 — admission-difficulty signal for the 86 seed records
+- [ ] #12 — high-school list: İzmir, Ankara, Alanya foreign schools
+- [ ] Dutch-taught programmes (1,035 available). Deferred past MVP by
+      decision; the language gate already handles them per student
+- [ ] BTS / CPGE and the **foundation-year pathway** — one piece of work
+      across DE, NL and FR. No field models it today
+
+### Product defects, from the 16 December profile test
+
+- [ ] **Budget is absent from the fit list.** Albright $57.8k, KCL $44.7k and
+      Goldsmiths $44.4k appeared against a $20,000 budget, labelled "Güvenli
+      Seçenekler" with "Güven: Çok Yüksek". The confidence label is computed
+      from match distance alone
+- [ ] Language warning icon is inconsistent between a known-but-insufficient
+      level and an unknown one
+- [ ] #15 — remove or source the Canada / Meslek Lisesi gate (F24). Still the
+      only unsourced hard block left
 - [ ] #13 — apply the band test to the academic list (F17)
 - [ ] #17 — verify the per-student shortlist fix in the live product
-- [ ] #7 — remove the dead `cultural_fit` term, redistribute 0.15
+- [ ] #16 — wire the agent to the shortlist. The €99 scenario depends on it
+- [ ] #21 — authentication on `/research`
+
+### Psychometrics
+
 - [ ] #3 — connect OFFPP to programme attributes in S1
 - [ ] #8 — MPQ cleanup: dead code, schema, data file
 - [ ] #5 — ipsative interpretation of the inventories
 - [ ] #6 — pilot norm-collection plan
-- [ ] #12 — high-school list: İzmir, Ankara, Alanya
 - [ ] #4 — validate the full fit score, measure the climb
 
 ---
@@ -919,17 +1135,69 @@ all bootcamp identifiers removed **including PDF metadata**.
 
 ## 22. How to restart a conversation about this project
 
-Paste **this file**. Then say which of these you are doing:
+In Cowork, connect the `kdde-platform` folder and open with roughly this:
 
-1. **Presentation / documents** → also add `capstone/` and the presentation guide
-2. **Technical questions** → also add `docs/technical-walkthrough.md`
-3. **Product defects** → also add `docs/psychometric-findings-log.md`
-4. **Code changes** → name the file. It must be read before anything is
-   proposed about it.
+> I'm continuing work on Unioptt. Read `docs/HANDOVER.md` — §0.5 first, it
+> says what changed most recently — then `docs/psychometric-findings-log.md`
+> from Part 18 onward. Don't propose anything until you've read the files you
+> intend to change. Today I want to work on **[X]**.
 
-And repeat the working rule from §0: **check the code, do not recall it.** If
-an answer contains a number, a filename or a claim about behaviour, it should
-have been verified in the same turn it was written.
+Then name the task. Everything below is the working agreement that has made
+this project produce correct work rather than plausible work.
+
+### The working rules
+
+1. **Check the code, do not recall it.** Any number, filename or claim about
+   behaviour must be verified in the same turn it is written. This file is
+   ten days stale in places and so is any memory of it.
+2. **Read the data before writing a parser.** `inspect_dataset.py` exists for
+   this. Two parsers written from documentation were both wrong.
+3. **Every scoring input faces one question:** where does this number come
+   from, and how many records have it? Eight signals failed that test and
+   were deleted. A ninth will be found.
+4. **Removing a signal from the engine is half the job.** The sentence, the
+   badge, the category and the browser-side adjustment built on it all keep
+   running. Grep the whole repository for the name, the concept, and the field
+   it read. The frontend had independently reimplemented `quality_score` in
+   four files.
+5. **Redistributing weight is a change to the receiving term.** Measure it.
+6. **No unsourced numbers.** If a figure has no source and no date, it does
+   not go into the catalogue or the engine. An empty field is truer than a
+   guess — and this is also the product's whole thesis.
+7. **Run `python scripts/personas.py` after any engine change.** Six personas.
+   It is the only regression suite there is.
+8. **`npm run build` is run by Elif, on her Mac.** It fails in the Linux
+   sandbox because the SWC binary is macOS-arm64. `npx tsc --noEmit` works
+   anywhere and catches most of it.
+9. **Keys live in `.env` only.** Never printed, never pasted into chat,
+   never committed. `.env.example` carries empty values.
+10. **`git status` before every commit. Never `git add .`.** Then commit →
+    pull → push. Commit messages explain *why*, in full sentences.
+11. **Write the reasoning down.** `docs/psychometric-findings-log.md` is the
+    record. A decision that is not written there will be reversed by someone
+    who finds the weight "suspiciously low".
+12. **Elif is not a developer.** Give the commands to run and explain what
+    they do. Teaching mode: code first, then what it does and why.
+
+### Which files to open with which task
+
+| Task | Read first |
+|---|---|
+| Engine, scoring, gates | `backend/app/services/matching.py`, findings log Parts 18–22 |
+| Catalogue, a new country | `docs/official-registers.md`, `docs/catalogue-data-spec.md`, `backend/scripts/inspect_dataset.py` |
+| A product defect | `docs/psychometric-findings-log.md` — find its F-number |
+| The research agent | `Project-3---Unioptt/src/graph.py`, §9 here |
+| Compliance / the pilot | §15 and §20 here |
+| Frontend | the route map in §12, then the specific `page.tsx` |
+
+### What not to let a new session do
+
+- Re-add a prestige, ranking or "quality" score without a licensed source
+- Restore `VISA_DIFFICULTY` or any visa claim
+- Ask the student about religion, or infer it — Art. 9 data
+- Raise the 300-record German harvest cap without a permission reply
+- Delete records from the catalogue to fix a ranking problem. Fix the matching
+  layer instead; that principle is why Religious Studies is still findable
 
 ---
 
