@@ -1692,3 +1692,95 @@ because nothing in the system knew where the fact came from.
   International Studies, Security Studies. They are genuinely
   interdisciplinary and `Interdisciplinair` is deliberately absent from the
   sector fallback: an empty field is truer than a guess.
+
+---
+
+## Part 22 — France, and a fee that cannot be stated (18 December)
+
+450 degree-level French programmes imported from the **Cartographie des
+formations Parcoursup**, published by the MESR on data.gouv.fr under Licence
+Ouverte v2.0 — commercial reuse permitted, attribution required, no agreement
+and no key, updated daily. Catalogue 1,344 → 1,794.
+
+Country balance, which had been the UK and Germany and little else, is now
+UK 34%, France 25%, Netherlands 20%, Germany 18%. No single country dominates
+for the first time since the UK import.
+
+### Why France, for whom
+
+Four entries in `high_schools_turkey.json` award a French baccalauréat —
+Lycée Français Pierre Loti, Lycée Français Charles de Gaulle, Lycée
+Galatasaray, and the Notre Dame de Sion / Saint Benoît / Saint Joseph group.
+All four carry `language_test_exempt: True`.
+
+On 17 December this source was assessed and set aside, on the reasoning that
+Parcoursup serves applicants resident in France while a Turkish student would
+go through Campus France. **That was wrong for exactly the students who
+matter here.** A French bac holder applies through Parcoursup wherever they
+live; it is the standard route, not an exception. For this cohort the entire
+French catalogue is directly open, and they already hold the language. For
+every other student the language gate closes these records, which is the right
+answer — they are taught in French.
+
+### F40 — A fee that cannot be stated
+
+The working hypothesis before this import was that a French bac exempts its
+holder from the *droits différenciés*, which would have made France the
+cheapest strong option in the catalogue for these four schools. Checked
+against the source, it is false. The ministry's own FAQ says holding a French
+baccalauréat creates no exemption in itself. Exemption is a dérogation granted
+case by case on the student's circumstances, and **décret n° 2026-385 of
+19 May 2026** capped what each university may grant.
+
+The reality sits between the two stories: at the 2024 intake, 100,400 of the
+111,400 non-EU students in scope received a full or partial exemption. So most
+students do pay the national rate — but "most" is not a figure to attach to a
+named programme, and the 2026 décret has already moved it.
+
+So every French record carries `tuition_unknown`, a note naming the décret,
+and the Parcoursup page to check. The dataset's silence on fees stopped being
+a gap and became the honest answer. This is the same instinct as the UK
+`tuition_unknown` convention and the Netherlands' three tariff kinds, arrived
+at from the opposite direction: there, a number existed and had to be chosen
+correctly; here, no number exists that would be true.
+
+The hypothesis was mine, stated to Elif as a probable finding before it was
+checked. It took one search to disprove. Worth recording because the error was
+not in the data — it was in asserting a plausible rule before reading the
+source, which is the habit this log exists to break.
+
+### Scope and sampling
+
+Degree-level only: Licence and its sélective/santé variants, BUT, écoles
+d'ingénieurs, écoles de commerce, CMI, DEUST. **BTS and CPGE excluded.** A BTS
+is a two-year diploma and a CPGE is not a degree at all; placed beside a
+three-year licence they invite a comparison that means nothing, and the engine
+would score them identically. Both are real routes for a Galatasaray graduate
+and belong with the foundation-year work, not here.
+
+Sampled 450 of 6,732 the way the UK 600 were: round-robin across the twelve
+discipline groups, capped per institution. The cap counts the *parent*
+university, not the campus — the first run let Aix-Marseille take four slots
+four times over through "Site d'Aix", "Site de Marseille" and two antennes.
+Result: 305 institutions across 166 cities, no parent above four.
+
+416 of 450 carry a discipline. The mapping reads the mention first, then the
+institution name where the mention is a level rather than a subject
+("Formation Bac + 3" at EFREI, whose name says what it teaches), then the
+formation type as a last resort — an école d'ingénieurs teaches engineering
+whatever its mention field says. The 34 left empty are genuinely generic:
+"Formation valant grade de licence" at Polytechnique and PSL, multi-parcours
+BUT strings. An empty field is truer than a guess.
+
+Every record has its Parcoursup course page as `source_url`.
+
+### Still open
+
+- **No language data in the source.** Every record is written `language: "FR"`.
+  Some French programmes are taught in English; this source does not say which,
+  so the catalogue understates what is open to a non-French-speaker.
+- **BTS, CPGE and the foundation-year question** remain one piece of work
+  across France, Germany and the Netherlands.
+- **1,035 Dutch-taught bachelors** still not imported; the language gate is
+  per-student and would handle them, but the cohort is small and the decision
+  was to defer past the MVP.

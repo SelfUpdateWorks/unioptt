@@ -90,6 +90,43 @@ of them is public.
 
 → https://lcsk.nl/studiekeuzedatabase/zelf-aan-de-slag/ · portal: https://portal.skdb.nl/
 
+### 🇫🇷 France — open licence, no agreement, imported 18 December 2026 ✅
+
+**Cartographie des formations Parcoursup**, published by the Ministère de
+l'Enseignement supérieur, de la Recherche et de l'Espace on data.gouv.fr.
+
+| | |
+|---|---|
+| Access | Direct CSV download (89 MB), also JSON, GeoJSON, Shapefile and a 5 MB parquet |
+| Licence | **Licence Ouverte v2.0 (Etalab)** — commercial reuse permitted, attribution required. No agreement, no key |
+| Updates | **Daily**; sessions 2020–2026, the current session completed through 15 January |
+| Rows | 25,793 for session 2026; **6,732** degree-level after excluding BTS and CPGE |
+| Carries | institution + UAI code, formation name, mention/spécialité, région/département/commune, GPS, Parcoursup course page link, institution website |
+| Does NOT carry | tuition · language of instruction · entry requirements · outcomes |
+
+→ https://www.data.gouv.fr/datasets/cartographie-des-formations-parcoursup
+
+**Who it serves.** Four entries in `high_schools_turkey.json` award a French
+baccalauréat: Lycée Français Pierre Loti, Lycée Français Charles de Gaulle,
+Lycée Galatasaray, and the Notre Dame de Sion / Saint Benoît / Saint Joseph
+group. A French bac holder applies through Parcoursup wherever they live, so
+the whole French catalogue is directly open to them, and they hold the
+language. For everyone else the language gate closes these records, which is
+correct — they are taught in French.
+
+**The fee cannot be stated, and that is a finding rather than a gap.** The
+*droits différenciés* apply to non-EU students, and holding a French bac does
+not by itself exempt anyone — the ministry's own FAQ says so. Exemption is a
+case-by-case dérogation and **décret n° 2026-385 of 19 May 2026** capped what
+universities may grant. In practice most non-EU students receive one (100,400
+of 111,400 at the 2024 intake), but "most" is not a number to put against a
+programme. Every record carries `tuition_unknown`, a note naming the décret,
+and the Parcoursup page to check.
+
+Sources: [Campus France](https://www.campusfrance.org/fr/droits-differencies) ·
+[MESR FAQ](https://www.enseignementsup-recherche.gouv.fr/fr/faq-droits-d-inscription-differencies-pour-les-etudiants-extra-communautaires-103043) ·
+[Université de Caen on décret 2026-385](https://www.unicaen.fr/formation/candidater-sinscrire/informations-pratiques/droits-dinscription-differencies-et-exonerations/)
+
 ### 🇺🇸 United States — open API and bulk download, free key
 
 **College Scorecard**, US Department of Education.
