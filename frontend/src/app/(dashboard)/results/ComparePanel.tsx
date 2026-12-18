@@ -105,6 +105,7 @@ function langCompat(
   vector?: StudentVectorInput
 ): { score: number; label: string; meets: boolean } {
   if (!vector) return { score: 50, label: "?", meets: false };
+  if (r.language_exempt_by_school) return { score: 100, label: "Okul muafiyeti", meets: true };
 
   const code = isEnglishMedium(r.language_of_instruction)
     ? "EN"

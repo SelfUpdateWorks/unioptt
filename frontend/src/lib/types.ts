@@ -153,6 +153,7 @@ export interface ProgramMatchResult {
   city: string;
   match_score: number;
   language_of_instruction: string;
+  language_exempt_by_school?: boolean;
   gross_tuition_usd: number;
   net_tuition_usd: number;
   monthly_living_cost_usd: number;
