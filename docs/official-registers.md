@@ -35,7 +35,7 @@ exactly the `quality_score` gap in our German records.
 
 → https://www.hesa.ac.uk/data-and-analysis/discover-uni-dataset
 
-### 🇳🇱 Netherlands — APPLIED 15 December 2026 ✅
+### 🇳🇱 Netherlands — APPROVED 17 December 2026 ✅
 
 **Studiekeuzedatabase**, run by Studiekeuze123 (an initiative of the Ministry
 of OCW). Programme list comes from DUO's RIO register — every NVAO-accredited
@@ -59,16 +59,29 @@ We have **9 Dutch records** and the Netherlands is half the pilot.
 | Applied as | Studie(keuze) Adviseur, not employed by an education institution |
 | Requested | Accredited **bachelor** programmes (hbo + wo), voltijd, NL. Entry requirements, language of instruction, non-EEA tuition, accreditation, numerus fixus, deadlines, and student/labour-market figures where published |
 | Method asked for | REST API, synced after each of the seven annual releases; full download acceptable for the initial load |
-| Expected reply | within **5 working days** → around **22 December 2026** |
-| Then | a personal registration link by e-mail; account valid **one year**, so renew by **December 2027** |
+| Expected reply | within 5 working days |
+| **Approved** | **17 December 2026** — "Uw aanvraag voor toegang tot de Studiekeuzedatabase is goedgekeurd" |
+| Next | a personal registration link by e-mail within **5 working days** (so by ~24 December), used to set a password; then the portal at portal.skdb.nl |
+| Account validity | **one year** → renew by **December 2027** |
+| Conditions | leveringsvoorwaarden v. 25.1 plus the *richtlijnen voor publicatie* (attribution guidelines), both accepted in the application |
+| Contact | info@lcsk.nl · 030-303 9100 |
 
-**One question was asked in the application and is still open:** we compute
-derived fields from programme descriptions (a subject-interest
-classification). The source values are stored and shown unchanged and derived
-fields are labelled as ours, but LCSK was asked to confirm this needs nothing
-further. Wait for that answer before building anything on top of their data —
-the HRK experience is why: their partner terms require data be taken over
-unchanged, and that only came to light after the fact.
+**The question asked in the application was NOT answered.** The approval is the
+standard template; it does not mention derived fields. We asked whether
+computing `primary_riasec` and `discipline_broad` from programme descriptions
+— source values stored and displayed unchanged, derived fields labelled as
+ours — requires anything further from LCSK. Approval of *access* is not an
+answer about *derivation*.
+
+Ask again, in a short reply to info@lcsk.nl, before any derived field is
+computed from LCSK data. The HRK experience is exactly why: their partner terms
+require data be taken over unchanged, with alterations needing prior consent,
+and that only came to light after the fact. One unanswered e-mail now is
+cheaper than discovering the condition after 2,000 Dutch records are in the
+catalogue with a RIASEC code attached.
+
+Importing and displaying their fields as-is is not blocked by this — that is
+plainly within the terms. Only the derived columns wait.
 
 **Note:** the page moved. Studiekeuze123 now redirects to **LCSK.nl**
 (Landelijk Centrum Studiekeuze), which runs both the database and
@@ -157,8 +170,10 @@ outcome-based quality signal. One afternoon of work could multiply our 14 UK
 records and give us the first properly sourced `quality_score` in the
 catalogue.
 
-**2. ~~Netherlands application today.~~ DONE — submitted 15 December 2026.**
-Reply expected around 22 December. Nothing to do until it arrives.
+**2. ~~Netherlands application.~~ APPROVED 17 December 2026.**
+Registration link due by ~24 December. Two things to do when it arrives: set
+the password (Elif, not Claude), and reply to info@lcsk.nl repeating the
+unanswered question about derived fields.
 
 **3. Germany partner application.** Converts our weakest compliance position
 into a signed agreement, and settles the 300-record cap honestly.
