@@ -5,6 +5,29 @@ import { track } from "@/lib/analytics";
 import type { CultureClashReport } from "@/lib/api";
 import type { StudentVectorInput, MatchResponse, ProgramMatchResult } from "@/lib/types";
 
+// ─── Curriculum display names ────────────────────────────────────────────────
+// The report used to print the internal code ("FRENCH_BAC_BILATERAL"), which
+// reads as a French Baccalauréat to a parent. Labels say which diploma it is.
+const CURRICULUM_LABEL: Record<string, string> = {
+  ANADOLU_LISESI:       "Türk lise diploması",
+  STANDARD_YKS:         "Türk lise diploması",
+  MESLEK_LISESI:        "Meslek lisesi diploması",
+  VOCATIONAL_YKS:       "Meslek lisesi diploması",
+  ABITUR:               "Alman Abitur",
+  ABITUR_GERMAN:        "Alman Abitur",
+  AP5_TRACK:            "Türk lise diploması + AP",
+  AP_AMERICAN:          "Türk lise diploması + AP",
+  GIB:                  "Karma dilli IB (GIB)",
+  GIB_MIXED_IB:         "Karma dilli IB (GIB)",
+  IB:                   "IB Diploması",
+  IB_DIPLOMA:           "IB Diploması",
+  FRENCH_BAC_AEFE:      "Fransız Bakaloryası (AEFE)",
+  FRENCH_AEFE:          "Fransız Bakaloryası (AEFE)",
+  FRENCH_BAC_BILATERAL: "Türk lise diploması (Fransızca eğitim, LabelFrancÉducation)",
+  DSD_TRACK:            "Türk lise diploması + DSD II",
+  MATURA:               "Avusturya / İsviçre Maturası",
+};
+
 // ─── RIASEC interpretation ────────────────────────────────────────────────────
 
 const RIASEC_META: Record<string, { tr: string; desc: string; color: string }> = {
@@ -38,6 +61,25 @@ function academicOrder(results: MatchResponse): ProgramMatchResult[] {
     .map((r, i) => ({ r, baseRank: i + 1 + (r.assessment_climb ?? 0) }))
     .sort((a, b) => a.baseRank - b.baseRank)
     .map(x => x.r);
+}
+
+/** Countries for the Culture Map: those the student's own shortlist leans on.
+ *
+ *  This used to take the first five distinct countries in engine order, so a
+ *  country with one programme at rank 40 could take a slot, while a country
+ *  first seen at rank 60 was dropped however many programmes it had further
+ *  down. Now: count countries across the top 50 of the academic ranking (the
+ *  list the student is shown) and keep the most frequent, up to four.
+ */
+function cultureCountries(results: MatchResponse): string[] {
+  const counts = new Map<string, number>();
+  for (const r of academicOrder(results).slice(0, 50)) {
+    counts.set(r.country, (counts.get(r.country) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([c]) => c);
 }
 
 // ─── Dialogue guide (same logic as backend, for preview) ─────────────────────
@@ -305,7 +347,7 @@ export default function ReportPage() {
         setResults(r);
 
         // Fetch culture map reports for each unique matched country
-        const uniqueCountries = [...new Set(r.results.map((m) => m.country))].slice(0, 5);
+        const uniqueCountries = cultureCountries(r);
         const reports: Record<string, CultureClashReport> = {};
         await Promise.all(
           uniqueCountries.map(async (country) => {
@@ -400,9 +442,8 @@ export default function ReportPage() {
   const topCode = riasecSorted.slice(0, 3).map(x => x.code).join("");
 
   // Unique countries from top results that have a culture report
-  const matchedCountriesWithReports = [...new Set(ranked.map(r => r.country))]
-    .filter(c => cultureReports[c])
-    .slice(0, 5);
+  const matchedCountriesWithReports = cultureCountries(results)
+    .filter(c => cultureReports[c]);
 
   // ── Print styles injected inline ──────────────────────────────────────────
   const printStyle = `
@@ -468,7 +509,7 @@ export default function ReportPage() {
               </span>
             </div>
             <div className="flex flex-wrap gap-2 text-xs">
-              <span className="px-2.5 py-1 bg-slate-100 rounded-full text-slate-600 font-medium">{vector.curriculum_type}</span>
+              <span className="px-2.5 py-1 bg-slate-100 rounded-full text-slate-600 font-medium">{CURRICULUM_LABEL[vector.curriculum_type] ?? vector.curriculum_type}</span>
               <span className="px-2.5 py-1 bg-slate-100 rounded-full text-slate-600 font-medium">GPA {(vector.gpa_unweighted ?? 0).toFixed(1)}</span>
               <span className="px-2.5 py-1 bg-slate-100 rounded-full text-slate-600 font-medium">
                 Bütçe ${(vector.max_annual_budget_usd ?? 0).toLocaleString()}/yıl
@@ -676,9 +717,9 @@ export default function ReportPage() {
             <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-3">
               <h3 className="font-semibold text-slate-800">🌍 Kültürel Uyum Özeti</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Öğrencinizin kişilik profili ve hedef ülkenin kültürel özellikleri birlikte
-                değerlendirilerek uyum riski belirlenmiştir. Yüksek risk, kesinlikle engel
-                değil — farkındalıkla çözülebilir bir hazırlık adımını gösterir.
+                Hedef ülkenin iletişim ve zaman kültürünün Türkiye'den ne kadar farklı olduğu
+                (öğrenciye göre değil, ülkeye göre). Büyük fark bir engel değil, önceden
+                hazırlanılabilecek bir alanı gösterir.
               </p>
               <div className="grid sm:grid-cols-2 gap-2">
                 {matchedCountriesWithReports.map((country) => {
