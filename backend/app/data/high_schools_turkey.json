@@ -9,7 +9,8 @@
     "studienkolleg_exempt": true,
     "language_test_exempt": true,
     "city": "Istanbul",
-    "notes": "German Auslandsschule — direct unrestricted admission to all German universities"
+    "notes": "German Auslandsschule — direct unrestricted admission to all German universities",
+    "aliases": ["Özel Alman Lisesi (İstanbul)", "Özel Alman Lisesi", "İstanbul Özel Alman Lisesi", "German High School Istanbul"]
   },
   {
     "name": "İstanbul Lisesi (İstanbul Erkek Lisesi)",
@@ -81,7 +82,8 @@
     "studienkolleg_exempt": true,
     "language_test_exempt": true,
     "city": "Istanbul",
-    "notes": "AEFE accredited; graduates treated identically to domestic French candidates"
+    "notes": "AEFE accredited; graduates treated identically to domestic French candidates",
+    "aliases": ["Pierre Loti Lisesi"]
   },
   {
     "name": "Lycée Français Charles de Gaulle",
@@ -93,31 +95,138 @@
     "studienkolleg_exempt": true,
     "language_test_exempt": true,
     "city": "Ankara",
-    "notes": "AEFE accredited; Ankara campus"
+    "notes": "AEFE accredited; Ankara campus",
+    "aliases": ["Lycée Français Charles de Gaulle (Ankara)"]
   },
   {
     "name": "Lycée Galatasaray",
     "curriculum_type": "FRENCH_BAC_BILATERAL",
-    "diplomas": ["Turkish Lise Diploması (Bilingual French)"],
+    "diplomas": ["Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"],
     "language": "French, Turkish",
     "german_entry_status": "Conditional H+/-",
     "french_entry_status": "Conditional (DAP Language Waiver Eligible with DELF B2/DALF C1)",
     "studienkolleg_exempt": false,
     "language_test_exempt": true,
     "city": "Istanbul",
-    "notes": "LabelFrancÉducation; diploma is Turkish Lise — not a French Bac; language waiver applies if DELF B2 held"
+    "notes": "LabelFrancÉducation; diploma is Turkish Lise — not a French Bac; language waiver applies if DELF B2 held",
+    "aliases": ["Galatasaray Lisesi"]
   },
   {
-    "name": "Notre Dame de Sion / Saint Benoît / Saint-Joseph / Saint Michel / Sainte Pulchérie",
+    "name": "Notre Dame de Sion",
+    "aliases": ["Notre Dame de Sion Fransız Lisesi", "École et lycée Notre Dame de Sion"],
     "curriculum_type": "FRENCH_BAC_BILATERAL",
-    "diplomas": ["Turkish Lise Diploması (Bilingual French)"],
+    "diplomas": ["Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"],
     "language": "French, Turkish",
     "german_entry_status": "Conditional H+/-",
     "french_entry_status": "Conditional (DAP Language Waiver Eligible)",
     "studienkolleg_exempt": false,
     "language_test_exempt": true,
     "city": "Istanbul",
-    "notes": "Prestigious LabelFrancÉducation schools; diploma is Turkish Lise but language test waivers often available"
+    "notes": "LabelFrancÉducation bilingual section. The school-leaving diploma is the Turkish Anadolu Lisesi diploma, not a French Baccalauréat; language-test waivers for French are commonly granted. LabelFrancÉducation list, labelfranceducation.fr, read 18 Dec 2026"
+  },
+  {
+    "name": "Saint Benoît Fransız Lisesi",
+    "aliases": ["Lycée Saint Benoît", "Saint Benoit Fransız Lisesi", "Saint Benoît"],
+    "curriculum_type": "FRENCH_BAC_BILATERAL",
+    "diplomas": ["Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"],
+    "language": "French, Turkish",
+    "german_entry_status": "Conditional H+/-",
+    "french_entry_status": "Conditional (DAP Language Waiver Eligible)",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": true,
+    "city": "Istanbul",
+    "notes": "LabelFrancÉducation. Graduates of the five-year programme receive the Anadolu Lisesi diploma, with a historic equivalence to the French Baccalauréat (Bulletin officiel, March 1963); French language-test exemptions apply. Source: sb.k12.tr brochure 2026; LabelFrancÉducation list, labelfranceducation.fr, read 18 Dec 2026"
+  },
+  {
+    "name": "Saint-Joseph Fransız Lisesi",
+    "aliases": ["Lycée Saint Joseph - Istanbul", "Saint Joseph Fransız Lisesi (İstanbul)"],
+    "curriculum_type": "FRENCH_BAC_BILATERAL",
+    "diplomas": ["Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"],
+    "language": "French, Turkish",
+    "german_entry_status": "Conditional H+/-",
+    "french_entry_status": "Conditional (DAP Language Waiver Eligible)",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": true,
+    "city": "Istanbul",
+    "notes": "LabelFrancÉducation bilingual section. The school-leaving diploma is the Turkish Anadolu Lisesi diploma, not a French Baccalauréat; language-test waivers for French are commonly granted. LabelFrancÉducation list, labelfranceducation.fr, read 18 Dec 2026"
+  },
+  {
+    "name": "Saint Michel Fransız Lisesi",
+    "aliases": ["Lycée Saint Michel", "Saint Michel"],
+    "curriculum_type": "FRENCH_BAC_BILATERAL",
+    "diplomas": ["Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"],
+    "language": "French, Turkish",
+    "german_entry_status": "Conditional H+/-",
+    "french_entry_status": "Conditional (DAP Language Waiver Eligible)",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": true,
+    "city": "Istanbul",
+    "notes": "LabelFrancÉducation bilingual section. The school-leaving diploma is the Turkish Anadolu Lisesi diploma, not a French Baccalauréat; language-test waivers for French are commonly granted. LabelFrancÉducation list, labelfranceducation.fr, read 18 Dec 2026"
+  },
+  {
+    "name": "Sainte Pulchérie Fransız Lisesi",
+    "aliases": ["Lycée Sainte Pulchérie", "Sainte Pulchérie"],
+    "curriculum_type": "FRENCH_BAC_BILATERAL",
+    "diplomas": ["Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"],
+    "language": "French, Turkish",
+    "german_entry_status": "Conditional H+/-",
+    "french_entry_status": "Conditional (DAP Language Waiver Eligible)",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": true,
+    "city": "Istanbul",
+    "notes": "LabelFrancÉducation bilingual section. The school-leaving diploma is the Turkish Anadolu Lisesi diploma, not a French Baccalauréat; language-test waivers for French are commonly granted. LabelFrancÉducation list, labelfranceducation.fr, read 18 Dec 2026"
+  },
+  {
+    "name": "Saint-Joseph Fransız Lisesi (İzmir)",
+    "aliases": ["Lycée Saint-Joseph - Izmir"],
+    "curriculum_type": "FRENCH_BAC_BILATERAL",
+    "diplomas": ["Turkish Lise Diploması (bilingual French section)"],
+    "language": "French, Turkish",
+    "german_entry_status": "Conditional H+/-",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Izmir",
+    "notes": "LabelFrancÉducation bilingual section; Turkish diploma. Whether the diploma waives a French test is not verified, so no exemption is assumed. LabelFrancÉducation list, labelfranceducation.fr, read 18 Dec 2026"
+  },
+  {
+    "name": "Tevfik Fikret Lisesi (Ankara)",
+    "aliases": ["Lycée Tevfik Fikret - Ankara"],
+    "curriculum_type": "FRENCH_BAC_BILATERAL",
+    "diplomas": ["Turkish Lise Diploması (bilingual French section)"],
+    "language": "French, Turkish",
+    "german_entry_status": "Conditional H+/-",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Ankara",
+    "notes": "LabelFrancÉducation bilingual section; Turkish diploma. Whether the diploma waives a French test is not verified, so no exemption is assumed. LabelFrancÉducation list, labelfranceducation.fr, read 18 Dec 2026"
+  },
+  {
+    "name": "Tevfik Fikret Lisesi (İzmir)",
+    "aliases": ["Lycée Tevfik Fikret - Izmir"],
+    "curriculum_type": "FRENCH_BAC_BILATERAL",
+    "diplomas": ["Turkish Lise Diploması (bilingual French section)"],
+    "language": "French, Turkish",
+    "german_entry_status": "Conditional H+/-",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Izmir",
+    "notes": "LabelFrancÉducation bilingual section; Turkish diploma. Whether the diploma waives a French test is not verified, so no exemption is assumed. LabelFrancÉducation list, labelfranceducation.fr, read 18 Dec 2026"
+  },
+  {
+    "name": "Küçük Prens Okulları",
+    "aliases": ["École, collège et lycée Küçük Prens"],
+    "curriculum_type": "FRENCH_BAC_BILATERAL",
+    "diplomas": ["Turkish Lise Diploması (bilingual French section)"],
+    "language": "French, Turkish",
+    "german_entry_status": "Conditional H+/-",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "LabelFrancÉducation bilingual section; Turkish diploma. Whether the diploma waives a French test is not verified, so no exemption is assumed. LabelFrancÉducation list, labelfranceducation.fr, read 18 Dec 2026"
   },
   {
     "name": "Robert College of Istanbul",

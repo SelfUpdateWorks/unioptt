@@ -10,6 +10,9 @@ Curriculum types (curriculum_type) — canonical names per VL-KDDE Technical Sca
   AP_AMERICAN      — 5 AP ≥3 + GPA ≥3.0 (Robert/UAA) → Germany H+ direct
   GIB_MIXED_IB     — Gemischtsprachiges IB (IELEV)    → Germany H+ direct
   FRENCH_AEFE      — AEFE French Bac                   → France Parcoursup direct
+  FRENCH_BAC_BILATERAL — LabelFrancÉducation school (Saint Benoît, Notre Dame de Sion…):
+                     Turkish Anadolu Lisesi diploma, routed like ANADOLU_LISESI;
+                     French enters via the school's language exemption
   IB_DIPLOMA       — International Baccalaureate        → broad global recognition
 
 Legacy names (deprecated — map to canonical on read):

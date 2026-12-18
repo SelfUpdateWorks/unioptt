@@ -18,6 +18,7 @@ export type CurriculumType =
   | "GIB_MIXED_IB"
   | "FRENCH_AEFE"
   | "IB_DIPLOMA"
+  | "FRENCH_BAC_BILATERAL"   // LabelFrancÉducation school; Turkish diploma
   // Legacy names (deprecated — still accepted by backend)
   | "STANDARD_YKS"
   | "VOCATIONAL_YKS"
