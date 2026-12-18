@@ -2,7 +2,10 @@
   {
     "name": "Özel Alman Lisesi (German High School Istanbul)",
     "curriculum_type": "ABITUR",
-    "diplomas": ["Turkish Lise Diploması", "German Abitur"],
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "German Abitur"
+    ],
     "language": "German, Turkish",
     "german_entry_status": "Direct H+",
     "french_entry_status": "DAP Waiver Eligible",
@@ -10,24 +13,35 @@
     "language_test_exempt": true,
     "city": "Istanbul",
     "notes": "German Auslandsschule — direct unrestricted admission to all German universities",
-    "aliases": ["Özel Alman Lisesi (İstanbul)", "Özel Alman Lisesi", "İstanbul Özel Alman Lisesi", "German High School Istanbul"]
+    "aliases": [
+      "Özel Alman Lisesi (İstanbul)",
+      "Özel Alman Lisesi",
+      "İstanbul Özel Alman Lisesi",
+      "German High School Istanbul"
+    ]
   },
   {
     "name": "İstanbul Lisesi (İstanbul Erkek Lisesi)",
     "curriculum_type": "ABITUR",
-    "diplomas": ["Turkish Lise Diploması", "German Abitur"],
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "German Abitur"
+    ],
     "language": "German, Turkish",
     "german_entry_status": "Direct H+",
     "french_entry_status": "DAP Waiver Eligible",
     "studienkolleg_exempt": true,
     "language_test_exempt": true,
     "city": "Istanbul",
-    "notes": "ZfA-supported; public school with full German Abitur track"
+    "notes": "ZfA-supported; public school with full German Abitur track",
+    "verification": "German Abitur offered since 2002 (Wikipedia 'Istanbul High School'; GEW 2013). Read 18 Dec 2026."
   },
   {
     "name": "IELEV Private High School",
     "curriculum_type": "GIB",
-    "diplomas": ["GIB Diploma (Gemischtsprachiges International Baccalaureate)"],
+    "diplomas": [
+      "GIB Diploma (Gemischtsprachiges International Baccalaureate)"
+    ],
     "language": "German, Turkish, English",
     "german_entry_status": "Direct H+ (under specific KMK subject rules)",
     "french_entry_status": "Conditional",
@@ -39,7 +53,10 @@
   {
     "name": "Cağaloğlu Anadolu Lisesi",
     "curriculum_type": "DSD_TRACK",
-    "diplomas": ["Turkish Lise Diploması", "DSD II Certificate"],
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "DSD II Certificate"
+    ],
     "language": "German, Turkish",
     "german_entry_status": "Conditional H+ (DSD II + YKS placement or Studienkolleg)",
     "french_entry_status": "Standard DAP Required",
@@ -51,19 +68,25 @@
   {
     "name": "Kabataş Erkek Lisesi",
     "curriculum_type": "DSD_TRACK",
-    "diplomas": ["Turkish Lise Diploması", "DSD I/II Certificate"],
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "DSD I/II Certificate"
+    ],
     "language": "German, Turkish",
     "german_entry_status": "Conditional H+",
     "french_entry_status": "Standard DAP Required",
     "studienkolleg_exempt": false,
     "language_test_exempt": true,
     "city": "Istanbul",
-    "notes": "PASCH network; selective public Anadolu high school"
+    "notes": "PASCH network; selective public Anadolu high school; also offers the IB Diploma Programme (compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org), read 18 Dec 2026)"
   },
   {
     "name": "Kartal Anadolu Lisesi",
     "curriculum_type": "DSD_TRACK",
-    "diplomas": ["Turkish Lise Diploması", "DSD Certificate"],
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "DSD Certificate"
+    ],
     "language": "German, Turkish",
     "german_entry_status": "Conditional H+",
     "french_entry_status": "Standard DAP Required",
@@ -75,33 +98,43 @@
   {
     "name": "Lycée Français Pierre Loti",
     "curriculum_type": "FRENCH_BAC_AEFE",
-    "diplomas": ["French National Baccalauréat"],
+    "diplomas": [
+      "French National Baccalauréat"
+    ],
     "language": "French",
     "german_entry_status": "Direct H+",
     "french_entry_status": "Direct (Parcoursup Access)",
     "studienkolleg_exempt": true,
     "language_test_exempt": true,
     "city": "Istanbul",
-    "notes": "AEFE accredited; graduates treated identically to domestic French candidates",
-    "aliases": ["Pierre Loti Lisesi"]
+    "notes": "AEFE accredited; graduates treated identically to domestic French candidates MEB (Aug 2024) bars new Turkish-citizen enrolments and transfers until an international agreement gives the school legal status; existing Turkish students are not removed. meb.gov.tr/basin-aciklamasi/haber/34467, read 18 Dec 2026.",
+    "aliases": [
+      "Pierre Loti Lisesi"
+    ]
   },
   {
     "name": "Lycée Français Charles de Gaulle",
     "curriculum_type": "FRENCH_BAC_AEFE",
-    "diplomas": ["French National Baccalauréat"],
+    "diplomas": [
+      "French National Baccalauréat"
+    ],
     "language": "French",
     "german_entry_status": "Direct H+",
     "french_entry_status": "Direct (Parcoursup Access)",
     "studienkolleg_exempt": true,
     "language_test_exempt": true,
     "city": "Ankara",
-    "notes": "AEFE accredited; Ankara campus",
-    "aliases": ["Lycée Français Charles de Gaulle (Ankara)"]
+    "notes": "AEFE accredited; Ankara campus MEB (Aug 2024) bars new Turkish-citizen enrolments and transfers until an international agreement gives the school legal status; existing Turkish students are not removed. meb.gov.tr/basin-aciklamasi/haber/34467, read 18 Dec 2026.",
+    "aliases": [
+      "Lycée Français Charles de Gaulle (Ankara)"
+    ]
   },
   {
     "name": "Lycée Galatasaray",
     "curriculum_type": "FRENCH_BAC_BILATERAL",
-    "diplomas": ["Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"],
+    "diplomas": [
+      "Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"
+    ],
     "language": "French, Turkish",
     "german_entry_status": "Conditional H+/-",
     "french_entry_status": "Conditional (DAP Language Waiver Eligible with DELF B2/DALF C1)",
@@ -109,13 +142,20 @@
     "language_test_exempt": true,
     "city": "Istanbul",
     "notes": "LabelFrancÉducation; diploma is Turkish Lise — not a French Bac; language waiver applies if DELF B2 held",
-    "aliases": ["Galatasaray Lisesi"]
+    "aliases": [
+      "Galatasaray Lisesi"
+    ]
   },
   {
     "name": "Notre Dame de Sion",
-    "aliases": ["Notre Dame de Sion Fransız Lisesi", "École et lycée Notre Dame de Sion"],
+    "aliases": [
+      "Notre Dame de Sion Fransız Lisesi",
+      "École et lycée Notre Dame de Sion"
+    ],
     "curriculum_type": "FRENCH_BAC_BILATERAL",
-    "diplomas": ["Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"],
+    "diplomas": [
+      "Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"
+    ],
     "language": "French, Turkish",
     "german_entry_status": "Conditional H+/-",
     "french_entry_status": "Conditional (DAP Language Waiver Eligible)",
@@ -126,9 +166,15 @@
   },
   {
     "name": "Saint Benoît Fransız Lisesi",
-    "aliases": ["Lycée Saint Benoît", "Saint Benoit Fransız Lisesi", "Saint Benoît"],
+    "aliases": [
+      "Lycée Saint Benoît",
+      "Saint Benoit Fransız Lisesi",
+      "Saint Benoît"
+    ],
     "curriculum_type": "FRENCH_BAC_BILATERAL",
-    "diplomas": ["Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"],
+    "diplomas": [
+      "Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"
+    ],
     "language": "French, Turkish",
     "german_entry_status": "Conditional H+/-",
     "french_entry_status": "Conditional (DAP Language Waiver Eligible)",
@@ -139,9 +185,14 @@
   },
   {
     "name": "Saint-Joseph Fransız Lisesi",
-    "aliases": ["Lycée Saint Joseph - Istanbul", "Saint Joseph Fransız Lisesi (İstanbul)"],
+    "aliases": [
+      "Lycée Saint Joseph - Istanbul",
+      "Saint Joseph Fransız Lisesi (İstanbul)"
+    ],
     "curriculum_type": "FRENCH_BAC_BILATERAL",
-    "diplomas": ["Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"],
+    "diplomas": [
+      "Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"
+    ],
     "language": "French, Turkish",
     "german_entry_status": "Conditional H+/-",
     "french_entry_status": "Conditional (DAP Language Waiver Eligible)",
@@ -152,9 +203,14 @@
   },
   {
     "name": "Saint Michel Fransız Lisesi",
-    "aliases": ["Lycée Saint Michel", "Saint Michel"],
+    "aliases": [
+      "Lycée Saint Michel",
+      "Saint Michel"
+    ],
     "curriculum_type": "FRENCH_BAC_BILATERAL",
-    "diplomas": ["Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"],
+    "diplomas": [
+      "Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"
+    ],
     "language": "French, Turkish",
     "german_entry_status": "Conditional H+/-",
     "french_entry_status": "Conditional (DAP Language Waiver Eligible)",
@@ -165,9 +221,14 @@
   },
   {
     "name": "Sainte Pulchérie Fransız Lisesi",
-    "aliases": ["Lycée Sainte Pulchérie", "Sainte Pulchérie"],
+    "aliases": [
+      "Lycée Sainte Pulchérie",
+      "Sainte Pulchérie"
+    ],
     "curriculum_type": "FRENCH_BAC_BILATERAL",
-    "diplomas": ["Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"],
+    "diplomas": [
+      "Turkish Lise Diploması (Anadolu Lisesi, bilingual French)"
+    ],
     "language": "French, Turkish",
     "german_entry_status": "Conditional H+/-",
     "french_entry_status": "Conditional (DAP Language Waiver Eligible)",
@@ -178,9 +239,13 @@
   },
   {
     "name": "Saint-Joseph Fransız Lisesi (İzmir)",
-    "aliases": ["Lycée Saint-Joseph - Izmir"],
+    "aliases": [
+      "Lycée Saint-Joseph - Izmir"
+    ],
     "curriculum_type": "FRENCH_BAC_BILATERAL",
-    "diplomas": ["Turkish Lise Diploması (bilingual French section)"],
+    "diplomas": [
+      "Turkish Lise Diploması (bilingual French section)"
+    ],
     "language": "French, Turkish",
     "german_entry_status": "Conditional H+/-",
     "french_entry_status": "Unverified",
@@ -191,9 +256,13 @@
   },
   {
     "name": "Tevfik Fikret Lisesi (Ankara)",
-    "aliases": ["Lycée Tevfik Fikret - Ankara"],
+    "aliases": [
+      "Lycée Tevfik Fikret - Ankara"
+    ],
     "curriculum_type": "FRENCH_BAC_BILATERAL",
-    "diplomas": ["Turkish Lise Diploması (bilingual French section)"],
+    "diplomas": [
+      "Turkish Lise Diploması (bilingual French section)"
+    ],
     "language": "French, Turkish",
     "german_entry_status": "Conditional H+/-",
     "french_entry_status": "Unverified",
@@ -204,9 +273,13 @@
   },
   {
     "name": "Tevfik Fikret Lisesi (İzmir)",
-    "aliases": ["Lycée Tevfik Fikret - Izmir"],
+    "aliases": [
+      "Lycée Tevfik Fikret - Izmir"
+    ],
     "curriculum_type": "FRENCH_BAC_BILATERAL",
-    "diplomas": ["Turkish Lise Diploması (bilingual French section)"],
+    "diplomas": [
+      "Turkish Lise Diploması (bilingual French section)"
+    ],
     "language": "French, Turkish",
     "german_entry_status": "Conditional H+/-",
     "french_entry_status": "Unverified",
@@ -217,9 +290,13 @@
   },
   {
     "name": "Küçük Prens Okulları",
-    "aliases": ["École, collège et lycée Küçük Prens"],
+    "aliases": [
+      "École, collège et lycée Küçük Prens"
+    ],
     "curriculum_type": "FRENCH_BAC_BILATERAL",
-    "diplomas": ["Turkish Lise Diploması (bilingual French section)"],
+    "diplomas": [
+      "Turkish Lise Diploması (bilingual French section)"
+    ],
     "language": "French, Turkish",
     "german_entry_status": "Conditional H+/-",
     "french_entry_status": "Unverified",
@@ -231,7 +308,10 @@
   {
     "name": "Robert College of Istanbul",
     "curriculum_type": "AP5_TRACK",
-    "diplomas": ["Turkish Lise Diploması", "Advanced Placement Certificates"],
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "Advanced Placement Certificates"
+    ],
     "language": "English, Turkish",
     "german_entry_status": "Direct H+ (with 5 AP exams ≥ 3 and GPA ≥ 3.0)",
     "french_entry_status": "Conditional",
@@ -242,32 +322,53 @@
   },
   {
     "name": "Üsküdar American Academy (UAA)",
-    "curriculum_type": "AP5_TRACK",
-    "diplomas": ["Turkish Lise Diploması", "Advanced Placement Certificates"],
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
     "language": "English, Turkish",
-    "german_entry_status": "Direct H+ (with 5 AP exams ≥ 3 and GPA ≥ 3.0)",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
     "french_entry_status": "Conditional",
     "studienkolleg_exempt": true,
     "language_test_exempt": false,
     "city": "Istanbul",
-    "notes": "CIS accredited; top 1% LGS; 50%+ go abroad; strong AP coordination and international counseling"
+    "notes": "IB DP since 2014-15 alongside the MEB diploma (school site). Was recorded as AP5_TRACK until 18 Dec 2026.",
+    "verification": "uaa.k12.tr 'Üsküdar Amerikan Lisesi IB DP okulu oldu'. Read 18 Dec 2026.",
+    "aliases": [
+      "Üsküdar Amerikan Lisesi",
+      "Özel Üsküdar Amerikan Lisesi"
+    ]
   },
   {
     "name": "Koç School",
-    "curriculum_type": "AP5_TRACK",
-    "diplomas": ["Turkish Lise Diploması", "IB Diploma (optional)", "Advanced Placement Certificates"],
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
     "language": "English, Turkish",
-    "german_entry_status": "Direct H+ (with 5 AP exams ≥ 3 and GPA ≥ 3.0)",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
     "french_entry_status": "Conditional",
     "studienkolleg_exempt": true,
     "language_test_exempt": false,
     "city": "Istanbul",
-    "notes": "Offers both AP and IB tracks; elite private school"
+    "notes": "IB World School since 18 Feb 1994 (DP). Was recorded as AP5_TRACK until 18 Dec 2026.",
+    "verification": "IBO school directory (ibo.org), school 000755. Read 18 Dec 2026.",
+    "aliases": [
+      "Koç Lisesi",
+      "Vehbi Koç Vakfı Koç Özel Lisesi",
+      "The Koç School"
+    ]
   },
   {
     "name": "Hisar School",
     "curriculum_type": "AP5_TRACK",
-    "diplomas": ["Turkish Lise Diploması", "IB Diploma (optional)", "Advanced Placement Certificates"],
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional)",
+      "Advanced Placement Certificates"
+    ],
     "language": "English, Turkish",
     "german_entry_status": "Direct H+ (with 5 AP exams ≥ 3 and GPA ≥ 3.0)",
     "french_entry_status": "Conditional",
@@ -277,9 +378,1082 @@
     "notes": "Graduates earn millions in merit scholarships globally; IB and AP tracks"
   },
   {
+    "name": "Özel Sankt Georg Avusturya Lisesi",
+    "curriculum_type": "MATURA",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "Austrian Reifeprüfung (Matura)"
+    ],
+    "language": "German, Turkish",
+    "german_entry_status": "Direct H+ (Austrian Reifeprüfung)",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": true,
+    "language_test_exempt": true,
+    "city": "Istanbul",
+    "notes": "Austrian school under MEB; almost all students are Turkish. Students may sit the Austrian Reifeprüfung for study in Austria or the EU.",
+    "verification": "Wikipedia 'St. George's Austrian High School'. Read 18 Dec 2026. German exemption follows from a German-language Reifeprüfung; check per university.",
+    "aliases": [
+      "Sankt Georg Avusturya Lisesi",
+      "Avusturya Lisesi",
+      "St. Georgs-Kolleg",
+      "Özel Sankt Georg Avusturya Lisesi ve Ticaret Okulu"
+    ]
+  },
+  {
+    "name": "Özel Bahçelievler Anadolu Lisesi (DSD)",
+    "curriculum_type": "DSD_TRACK",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "DSD Certificate"
+    ],
+    "language": "German, Turkish",
+    "german_entry_status": "Conditional H+",
+    "french_entry_status": "Standard DAP Required",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": true,
+    "city": "Istanbul",
+    "notes": "DSD school (state).",
+    "verification": "School's own MEB page: 'Bahçelievler Anadolu Lisesi bir DSD okuludur' (2024). Read 18 Dec 2026.",
+    "aliases": [
+      "Bahçelievler Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "İtalyan Lisesi (Istituti Medi Italiani)",
+    "curriculum_type": "STANDARD_YKS",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "Italian state qualification"
+    ],
+    "language": "Italian, Turkish",
+    "german_entry_status": "H+/- (read as Turkish diploma until an Italian curriculum type exists)",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Italian state school abroad, open to Turkish students; awards qualifications valid in both countries. The engine has no Italian curriculum type yet, so it is read conservatively as a Turkish diploma.",
+    "verification": "italiana.esteri.it, 'Istituti Medi Italiani - Istanbul'. Read 18 Dec 2026.",
+    "aliases": [
+      "Özel İtalyan Lisesi",
+      "Liceo Italiano",
+      "Liceo Italiano di Istanbul"
+    ]
+  },
+  {
+    "name": "Özel Galileo Galilei İtalyan Lisesi",
+    "curriculum_type": "STANDARD_YKS",
+    "diplomas": [
+      "Turkish Lise Diploması"
+    ],
+    "language": "Italian, Turkish",
+    "german_entry_status": "H+/- (read as Turkish diploma)",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Liceo scientifico opened 2000, 'an integral part of both the Italian and Turkish education systems'. Whether it awards an Italian diploma was not confirmed.",
+    "verification": "italiana.esteri.it, 'Liceo Scientifico Galileo Galilei - Istanbul'. Read 18 Dec 2026.",
+    "aliases": [
+      "Galileo Galilei İtalyan Lisesi",
+      "Liceo Scientifico Galileo Galilei"
+    ]
+  },
+  {
+    "name": "Özel SEV Amerikan Koleji",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "SEV Amerikan Koleji",
+      "SAC"
+    ]
+  },
+  {
+    "name": "Özel İzmir Amerikan Koleji (ACI)",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Izmir",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "ACI İzmir Amerikan Lisesi",
+      "İzmir Amerikan Koleji"
+    ]
+  },
+  {
+    "name": "Özel Tarsus Amerikan Koleji (TAC)",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Mersin",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Tarsus Amerikan Koleji"
+    ]
+  },
+  {
+    "name": "Özel ALKEV Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "ALKEV Özel Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "Özel ALEV Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Alev Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "Vefa Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Vefa Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "Beşiktaş Sakıp Sabancı Anadolu Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Çemberlitaş Anadolu Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Hüseyin Avni Sözen Anadolu Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Prof. Dr. Mümtaz Turhan Sosyal Bilimler Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Ankara Türk Telekom Sosyal Bilimler Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Ankara",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Kartal Anadolu İmam Hatip Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Nilüfer Anadolu İmam Hatip Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Bursa",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Tenzile Erdoğan Kız Anadolu İmam Hatip Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Yeşilköy Anadolu Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "TED Ankara Koleji Vakfı Özel Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Ankara",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "TED Ankara Koleji"
+    ]
+  },
+  {
+    "name": "Eyüboğlu Eğitim Kurumları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org), school 000811; compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Eyüboğlu Koleji"
+    ]
+  },
+  {
+    "name": "ENKA Okulları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Enka Lisesi"
+    ]
+  },
+  {
+    "name": "MEF Lisesi (Ulus)",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org); mef.k12.tr. Read 18 Dec 2026.",
+    "aliases": [
+      "MEF Lisesi"
+    ]
+  },
+  {
+    "name": "FMV Işık Okulları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org) (Nişantaşı, Ayazağa, Erenköy, Ispartakule, Florya). Read 18 Dec 2026.",
+    "aliases": [
+      "FMV Nişantaşı Işık Lisesi",
+      "FMV Ayazağa Işık Lisesi",
+      "FMV Erenköy Işık Lisesi",
+      "FMV Ispartakule Işık Lisesi",
+      "FMV Florya Işık Lisesi"
+    ]
+  },
+  {
+    "name": "İTÜ Geliştirme Vakfı Özel Ekrem Elginkan Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org); compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Terakki Vakfı Okulları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org), schools 004969 and 051116; compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Şişli Terakki Lisesi",
+      "Terakki Vakfı Şişli Terakki Tepeören Lisesi"
+    ]
+  },
+  {
+    "name": "Özel Sezin Okulu",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Sezin Lisesi"
+    ]
+  },
+  {
+    "name": "Irmak Okulları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org), school 002362; compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Irmak Lisesi"
+    ]
+  },
+  {
+    "name": "İSTEK Okulları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul, Ankara, Antalya",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org); compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org) (Acıbadem, Atanur Oğuz, Bilge Kağan, Ankara, Antalya Lara). Read 18 Dec 2026.",
+    "aliases": [
+      "İstek Özel Acıbadem Anadolu Lisesi",
+      "İstek Özel Atanur Oğuz Anadolu Lisesi",
+      "İstek Bilge Kağan Anadolu Lisesi",
+      "İstek Ankara Anadolu Lisesi",
+      "İstek Antalya Lara Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "Işıkkent Eğitim Kampüsü (Anadolu Lisesi)",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Izmir",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org), school 049989; compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Işıkkent Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "Nesibe Aydın Eğitim Kurumları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Ankara",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Nesibe Aydın Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "Özel Bilkent Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Ankara",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org); compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Bilkent Okulları",
+      "İDV Özel Ankara Bilkent Laboratuar Lisesi"
+    ]
+  },
+  {
+    "name": "Bilkent Erzurum Laboratuvar Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Erzurum",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "İDV Özel Bilkent Laboratuar Lisesi (Erzurum)"
+    ]
+  },
+  {
+    "name": "Gaziantep Kolej Vakfı Cemil Alevli Koleji",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Gaziantep",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Gaziantep Kolej Vakfı Özel Cemil Alevli Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "TED Bursa Koleji",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Bursa",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "TED Üsküdar Koleji",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "NUN Okulları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Nun Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "Gökkuşağı Koleji",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul, Ankara",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org), school 063581; compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Gökkuşağı Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "Kültür 2000 Koleji",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Kültür 2000 Koleji"
+    ]
+  },
+  {
+    "name": "Marmara Eğitim Kurumları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul, Muğla, Kocaeli",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org) (İstanbul, Bodrum, Kocaeli). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Marmara Koleji",
+      "Bodrum Özel Marmara Koleji",
+      "Özel Kocaeli Marmara Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "Eskişehir Gelişim Okulları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Eskisehir",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Eskişehir Gelişim Lisesi"
+    ]
+  },
+  {
+    "name": "Çakır Okulları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Bursa",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Çakır Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "Arı Özel Anadolu Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Ankara",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Arı Okulları"
+    ]
+  },
+  {
+    "name": "Yüce Okulları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Ankara",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Yüce Koleji"
+    ]
+  },
+  {
+    "name": "Zafer Koleji",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Ankara",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Ankara Zafer Anadolu Lisesi"
+    ]
+  },
+  {
+    "name": "Gazi Üniversitesi Vakfı Özel Anadolu Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Ankara",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Özel Antalya Toplum Koleji Anadolu Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Antalya",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org), school 061620; compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Maya Okulları Antalya",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Antalya",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Aka Koleji",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Aka Lisesi"
+    ]
+  },
+  {
+    "name": "Anka Bilim Koleji",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Ankara",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Ankara ABC Okulları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Ankara",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Ankara ABC Lisesi"
+    ]
+  },
+  {
+    "name": "Balıkesir Açı Koleji",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Balikesir",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "BJK Kabataş Vakfı Özel Anadolu Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org), school 061762; compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "MBA Okulları Ataşehir",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Özel Acarkent Doğa Anadolu Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org), school 003709; compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Özel BIS Anadolu Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org), school 063547; compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Özel İstanbul Akademik Sistem Okulları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Istanbul",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Özel Kocaeli Bahçeşehir Anadolu Lisesi",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Kocaeli",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: IBO school directory (ibo.org), school 050304; compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026."
+  },
+  {
+    "name": "Yeni Yol Okulları",
+    "curriculum_type": "IB",
+    "diplomas": [
+      "Turkish Lise Diploması",
+      "IB Diploma (optional DP track)"
+    ],
+    "language": "English, Turkish",
+    "german_entry_status": "Direct H+ only with the IB Diploma under KMK subject rules",
+    "french_entry_status": "Unverified",
+    "studienkolleg_exempt": false,
+    "language_test_exempt": false,
+    "city": "Eskisehir",
+    "notes": "Offers the IB Diploma Programme alongside the MEB programme. Not every student takes the DP; a student on the MEB track only holds a standard Turkish diploma.",
+    "verification": "DP status: compiled DP list, bilimsenligi.com 'Türkiye'deki IB liseleri 2026-2027' (secondary; cites ibo.org). Read 18 Dec 2026.",
+    "aliases": [
+      "Özel Yeni Yol Anadolu Lisesi"
+    ]
+  },
+  {
     "name": "Standard Turkish High School (Lise)",
     "curriculum_type": "STANDARD_YKS",
-    "diplomas": ["Turkish Lise Diploması"],
+    "diplomas": [
+      "Turkish Lise Diploması"
+    ],
     "language": "Turkish",
     "german_entry_status": "H+/- (Conditional — Studienkolleg required)",
     "french_entry_status": "DAP Required",

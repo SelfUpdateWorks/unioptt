@@ -12,8 +12,8 @@ const HIGH_SCHOOLS = [
   { name: "İstanbul Lisesi (İstanbul Erkek Lisesi)", curriculum: "ABITUR" },
   { name: "IELEV Private High School", curriculum: "GIB" },
   { name: "Robert College of Istanbul", curriculum: "AP5_TRACK" },
-  { name: "Üsküdar American Academy (UAA)", curriculum: "AP5_TRACK" },
-  { name: "Koç School", curriculum: "AP5_TRACK" },
+  { name: "Üsküdar American Academy (UAA)", curriculum: "IB" },
+  { name: "Koç School", curriculum: "IB" },
   { name: "Hisar School", curriculum: "AP5_TRACK" },
   { name: "Lycée Français Pierre Loti", curriculum: "FRENCH_BAC_AEFE" },
   { name: "Lycée Français Charles de Gaulle (Ankara)", curriculum: "FRENCH_BAC_AEFE" },
@@ -32,6 +32,67 @@ const HIGH_SCHOOLS = [
   { name: "Cağaloğlu Anadolu Lisesi", curriculum: "DSD_TRACK" },
   { name: "Kabataş Erkek Lisesi", curriculum: "DSD_TRACK" },
   { name: "Kartal Anadolu Lisesi", curriculum: "DSD_TRACK" },
+  // Added 18 Dec 2026 after fact-checking an outside list; sources in each JSON record's `verification`.
+  { name: "Özel Sankt Georg Avusturya Lisesi", curriculum: "MATURA" },
+  { name: "Özel Bahçelievler Anadolu Lisesi (DSD)", curriculum: "DSD_TRACK" },
+  { name: "İtalyan Lisesi (Istituti Medi Italiani)", curriculum: "STANDARD_YKS" },
+  { name: "Özel Galileo Galilei İtalyan Lisesi", curriculum: "STANDARD_YKS" },
+  // IB Diploma Programme schools (DP is optional there; see the hint under Müfredat Tipi).
+  { name: "Aka Koleji", curriculum: "IB" },
+  { name: "Anka Bilim Koleji", curriculum: "IB" },
+  { name: "Ankara ABC Okulları", curriculum: "IB" },
+  { name: "Ankara Türk Telekom Sosyal Bilimler Lisesi", curriculum: "IB" },
+  { name: "Arı Özel Anadolu Lisesi", curriculum: "IB" },
+  { name: "BJK Kabataş Vakfı Özel Anadolu Lisesi", curriculum: "IB" },
+  { name: "Balıkesir Açı Koleji", curriculum: "IB" },
+  { name: "Beşiktaş Sakıp Sabancı Anadolu Lisesi", curriculum: "IB" },
+  { name: "Bilkent Erzurum Laboratuvar Lisesi", curriculum: "IB" },
+  { name: "ENKA Okulları", curriculum: "IB" },
+  { name: "Eskişehir Gelişim Okulları", curriculum: "IB" },
+  { name: "Eyüboğlu Eğitim Kurumları", curriculum: "IB" },
+  { name: "FMV Işık Okulları", curriculum: "IB" },
+  { name: "Gazi Üniversitesi Vakfı Özel Anadolu Lisesi", curriculum: "IB" },
+  { name: "Gaziantep Kolej Vakfı Cemil Alevli Koleji", curriculum: "IB" },
+  { name: "Gökkuşağı Koleji", curriculum: "IB" },
+  { name: "Hüseyin Avni Sözen Anadolu Lisesi", curriculum: "IB" },
+  { name: "Irmak Okulları", curriculum: "IB" },
+  { name: "Işıkkent Eğitim Kampüsü (Anadolu Lisesi)", curriculum: "IB" },
+  { name: "Kartal Anadolu İmam Hatip Lisesi", curriculum: "IB" },
+  { name: "Kültür 2000 Koleji", curriculum: "IB" },
+  { name: "MBA Okulları Ataşehir", curriculum: "IB" },
+  { name: "MEF Lisesi (Ulus)", curriculum: "IB" },
+  { name: "Marmara Eğitim Kurumları", curriculum: "IB" },
+  { name: "Maya Okulları Antalya", curriculum: "IB" },
+  { name: "NUN Okulları", curriculum: "IB" },
+  { name: "Nesibe Aydın Eğitim Kurumları", curriculum: "IB" },
+  { name: "Nilüfer Anadolu İmam Hatip Lisesi", curriculum: "IB" },
+  { name: "Prof. Dr. Mümtaz Turhan Sosyal Bilimler Lisesi", curriculum: "IB" },
+  { name: "TED Ankara Koleji Vakfı Özel Lisesi", curriculum: "IB" },
+  { name: "TED Bursa Koleji", curriculum: "IB" },
+  { name: "TED Üsküdar Koleji", curriculum: "IB" },
+  { name: "Tenzile Erdoğan Kız Anadolu İmam Hatip Lisesi", curriculum: "IB" },
+  { name: "Terakki Vakfı Okulları", curriculum: "IB" },
+  { name: "Vefa Lisesi", curriculum: "IB" },
+  { name: "Yeni Yol Okulları", curriculum: "IB" },
+  { name: "Yeşilköy Anadolu Lisesi", curriculum: "IB" },
+  { name: "Yüce Okulları", curriculum: "IB" },
+  { name: "Zafer Koleji", curriculum: "IB" },
+  { name: "Çakır Okulları", curriculum: "IB" },
+  { name: "Çemberlitaş Anadolu Lisesi", curriculum: "IB" },
+  { name: "Özel ALEV Lisesi", curriculum: "IB" },
+  { name: "Özel ALKEV Lisesi", curriculum: "IB" },
+  { name: "Özel Acarkent Doğa Anadolu Lisesi", curriculum: "IB" },
+  { name: "Özel Antalya Toplum Koleji Anadolu Lisesi", curriculum: "IB" },
+  { name: "Özel BIS Anadolu Lisesi", curriculum: "IB" },
+  { name: "Özel Bilkent Lisesi", curriculum: "IB" },
+  { name: "Özel Kocaeli Bahçeşehir Anadolu Lisesi", curriculum: "IB" },
+  { name: "Özel SEV Amerikan Koleji", curriculum: "IB" },
+  { name: "Özel Sezin Okulu", curriculum: "IB" },
+  { name: "Özel Tarsus Amerikan Koleji (TAC)", curriculum: "IB" },
+  { name: "Özel İstanbul Akademik Sistem Okulları", curriculum: "IB" },
+  { name: "Özel İzmir Amerikan Koleji (ACI)", curriculum: "IB" },
+  { name: "İSTEK Okulları", curriculum: "IB" },
+  { name: "İTÜ Geliştirme Vakfı Özel Ekrem Elginkan Lisesi", curriculum: "IB" },
   { name: "Diğer Anadolu / Fen / Sosyal Bilimler Lisesi", curriculum: "STANDARD_YKS" },
   { name: "Diğer Özel Lise", curriculum: "STANDARD_YKS" },
 ];
@@ -650,6 +711,16 @@ export default function ProfilePage() {
                   <option key={v} value={v}>{l}</option>
                 ))}
               </Select>
+              {/* Choosing a school fills in its signature programme, but at most of these
+                  schools only part of each class takes the IB Diploma or five AP exams.
+                  The rest hold a standard Turkish diploma and must not get IB/AP entry rules. */}
+              {["IB", "AP5_TRACK"].includes(curriculum) && (
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                  Okulun bu programı sunuyor olabilir ama herkes almıyor. Sen{" "}
+                  {curriculum === "IB" ? "IB Diploma Programı'nı (DP)" : "AP sınavlarını"} almıyorsan
+                  müfredatı &quot;Standart YKS&quot; olarak değiştir.
+                </p>
+              )}
             </div>
           </div>
 
