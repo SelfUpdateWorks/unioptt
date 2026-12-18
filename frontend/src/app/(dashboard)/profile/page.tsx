@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { profileApi } from "@/lib/api";
+import { invalidateMatchCache } from "@/lib/results-context";
 import type { StudentVectorInput } from "@/lib/types";
 import { track, usePageTime } from "@/lib/analytics";
 
@@ -16,10 +17,18 @@ const HIGH_SCHOOLS = [
   { name: "Hisar School", curriculum: "AP5_TRACK" },
   { name: "Lycée Français Pierre Loti", curriculum: "FRENCH_BAC_AEFE" },
   { name: "Lycée Français Charles de Gaulle (Ankara)", curriculum: "FRENCH_BAC_AEFE" },
+  // LabelFrancÉducation schools (labelfranceducation.fr, read 18 Dec 2026).
+  // They award the Turkish diploma; names must match backend high_schools_turkey.json.
   { name: "Lycée Galatasaray", curriculum: "FRENCH_BAC_BILATERAL" },
   { name: "Notre Dame de Sion", curriculum: "FRENCH_BAC_BILATERAL" },
   { name: "Saint Benoît Fransız Lisesi", curriculum: "FRENCH_BAC_BILATERAL" },
   { name: "Saint-Joseph Fransız Lisesi", curriculum: "FRENCH_BAC_BILATERAL" },
+  { name: "Saint Michel Fransız Lisesi", curriculum: "FRENCH_BAC_BILATERAL" },
+  { name: "Sainte Pulchérie Fransız Lisesi", curriculum: "FRENCH_BAC_BILATERAL" },
+  { name: "Saint-Joseph Fransız Lisesi (İzmir)", curriculum: "FRENCH_BAC_BILATERAL" },
+  { name: "Tevfik Fikret Lisesi (Ankara)", curriculum: "FRENCH_BAC_BILATERAL" },
+  { name: "Tevfik Fikret Lisesi (İzmir)", curriculum: "FRENCH_BAC_BILATERAL" },
+  { name: "Küçük Prens Okulları", curriculum: "FRENCH_BAC_BILATERAL" },
   { name: "Cağaloğlu Anadolu Lisesi", curriculum: "DSD_TRACK" },
   { name: "Kabataş Erkek Lisesi", curriculum: "DSD_TRACK" },
   { name: "Kartal Anadolu Lisesi", curriculum: "DSD_TRACK" },
@@ -34,7 +43,7 @@ const CURRICULUM_LABELS: Record<string, string> = {
   AP5_TRACK: "Amerikan AP Programı (5 AP Sınavı)",
   GIB: "GIB — Karma Dilli Uluslararası Bakalorya",
   FRENCH_BAC_AEFE: "Fransız Bakaloryası (AEFE Akreditasyonlu)",
-  FRENCH_BAC_BILATERAL: "Fransızca Eğitim / LabelFrancÉducation",
+  FRENCH_BAC_BILATERAL: "Fransızca Eğitim / LabelFrancÉducation (Türk diploması)",
   DSD_TRACK: "DSD II (Alman Dil Diploması)",
   MATURA: "Avusturya / İsviçre Maturası",
   IB: "Uluslararası Bakalorya (IB)",
@@ -519,6 +528,12 @@ export default function ProfilePage() {
         emotional_stability: 50, flexibility: 50,
         cultural_empathy: 50, social_initiative: 50, open_mindedness: 50, emotional_stability_mpq: 50, transition_safety: 50,
       });
+      // The results page caches its ranking for thirty minutes. It was built
+      // from the profile as it was before this save, so it is now wrong:
+      // drop it and let the next visit re-run matching. Without this, a
+      // student who changed school or languages kept seeing the old list
+      // under a header showing the new profile.
+      invalidateMatchCache();
       setSaved(true);
       setSavedOnce(true);
       track("profile_completed", { time_spent_s: getElapsed() });
@@ -537,7 +552,7 @@ export default function ProfilePage() {
 
   // ─── Render ───────────────────────────────────────────────────────────────
 
-  const showYKS = ["STANDARD_YKS", "VOCATIONAL_YKS", "ANADOLU_LISESI", "MESLEK_LISESI"].includes(curriculum);
+  const showYKS = ["STANDARD_YKS", "VOCATIONAL_YKS", "ANADOLU_LISESI", "MESLEK_LISESI", "FRENCH_BAC_BILATERAL"].includes(curriculum);
   const showDiploma = ["ABITUR", "ABITUR_GERMAN", "MATURA", "IB", "IB_DIPLOMA"].includes(curriculum);
 
   if (profileLoading) {

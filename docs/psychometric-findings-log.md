@@ -1708,10 +1708,12 @@ for the first time since the UK import.
 
 ### Why France, for whom
 
-Four entries in `high_schools_turkey.json` award a French baccalauréat —
+Four entries in `high_schools_turkey.json` give French-taught schooling —
 Lycée Français Pierre Loti, Lycée Français Charles de Gaulle, Lycée
 Galatasaray, and the Notre Dame de Sion / Saint Benoît / Saint Joseph group.
-All four carry `language_test_exempt: True`.
+All four carry `language_test_exempt: True`. (Corrected 18 December, F41:
+only Pierre Loti and Charles de Gaulle award the French baccalauréat; the
+LabelFrancÉducation schools award the Turkish diploma.)
 
 On 17 December this source was assessed and set aside, on the reasoning that
 Parcoursup serves applicants resident in France while a Turkish student would
@@ -1784,3 +1786,40 @@ Every record has its Parcoursup course page as `source_url`.
 - **1,035 Dutch-taught bachelors** still not imported; the language gate is
   per-student and would handle them, but the cohort is small and the decision
   was to defer past the MVP.
+
+## Part 23 — A French-taught student shown Germany (18 December)
+
+### F41 — Four misses on one profile
+
+A Saint Benoît test profile (LabelFrancÉducation, Sözel: Literature 90,
+History 95, Philosophy 85; Turkish C2, English B2) was shown Munich
+Electrical Engineering and three Computer Science programmes, all taught in
+German, and nothing in France. Four separate faults:
+
+1. **A stale list.** The results page caches its ranking for thirty minutes
+   and saving the profile never cleared it, so the header showed the new
+   profile above a list computed from the old one. The 1,334 on screen is
+   only reproducible with German in the languages or a German-eligible
+   curriculum. Profile save now calls `invalidateMatchCache()`.
+2. **The school was never found.** The form sent "Saint Benoît Fransız
+   Lisesi"; the data held one record named "Notre Dame de Sion / Saint Benoît
+   / …", and the lookup was exact. No French exemption, so all 453 French
+   programmes were blocked. "Özel Alman Lisesi (İstanbul)" missed its Abitur
+   record the same way. Each school now has its own record with `aliases`,
+   compared after normalising case and accents.
+3. **The grades were never read.** The form saves English subject keys; the
+   field-of-study term looked up Turkish labels, and the grade bonuses looked
+   for "Mathematics", "History", "Literature". Nothing matched, so every
+   programme got a neutral field score. All names now pass through one alias
+   table at the start of `run_matching`.
+4. **No routing for LabelFrancÉducation.** `FRENCH_BAC_BILATERAL` sat in no
+   curriculum set. These schools award the Turkish Anadolu Lisesi diploma
+   (labelfranceducation.fr; Saint Benoît brochure 2026), so the curriculum is
+   now routed with `ANADOLU_CURRICULA` — Studienkolleg in Germany, HAVO-plus
+   in the Netherlands — and French comes in through the school exemption.
+   Four labelled schools new to the list (Saint-Joseph İzmir, Tevfik Fikret
+   Ankara and İzmir, Küçük Prens) carry no exemption until it is verified.
+
+Same profile after the fix: 1,482 programmes, top ten English Studies,
+Creative Business, Social Work, Music and Dance; Sorbonne Humanities at #13;
+German-taught programmes closed because no German is listed.

@@ -126,20 +126,68 @@ CEFR_RANK = {"A1": 1, "A2": 2, "B1": 3, "B2": 4, "C1": 5, "C2": 6}
 # someone would enjoy is recoverable; pushing a programme out of sight because
 # a keyword misfired is not.
 
+# Keys are the canonical subject names below — the ones the profile form saves.
 _DISCIPLINE_BY_SUBJECT = {
-    "Matematik":                {"Natural Sciences & Mathematics", "Engineering & Technology",
-                                 "Computer Science & IT", "Business & Economics"},
-    "Fizik":                    {"Natural Sciences & Mathematics", "Engineering & Technology"},
-    "Kimya":                    {"Natural Sciences & Mathematics", "Life Sciences & Medicine",
-                                 "Agriculture & Environment"},
-    "Biyoloji":                 {"Life Sciences & Medicine", "Agriculture & Environment",
-                                 "Natural Sciences & Mathematics"},
-    "Bilişim / Programlama":    {"Computer Science & IT", "Engineering & Technology"},
-    "Türk Dili ve Edebiyatı":   {"Humanities", "Arts & Design", "Education", "Social Sciences"},
-    "Tarih / Sosyal Bilimler":  {"Humanities", "Social Sciences", "Law", "Education"},
-    "Felsefe":                  {"Humanities", "Social Sciences", "Law"},
-    "Ekonomi":                  {"Business & Economics", "Social Sciences"},
+    "Math":               {"Natural Sciences & Mathematics", "Engineering & Technology",
+                           "Computer Science & IT", "Business & Economics"},
+    "Physics":            {"Natural Sciences & Mathematics", "Engineering & Technology"},
+    "Chemistry":          {"Natural Sciences & Mathematics", "Life Sciences & Medicine",
+                           "Agriculture & Environment"},
+    "Biology":            {"Life Sciences & Medicine", "Agriculture & Environment",
+                           "Natural Sciences & Mathematics"},
+    "Computer Science":   {"Computer Science & IT", "Engineering & Technology"},
+    "Turkish Literature": {"Humanities", "Arts & Design", "Education", "Social Sciences"},
+    "Social Sciences":    {"Humanities", "Social Sciences", "Law", "Education"},
+    "Philosophy":         {"Humanities", "Social Sciences", "Law"},
+    "Economics":          {"Business & Economics", "Social Sciences"},
 }
+
+# ─── One subject vocabulary ───────────────────────────────────────────────────
+# Until 18 December 2026 the engine spoke three dialects of subject name and
+# the form spoke a fourth. The form saves English keys ("Turkish Literature",
+# "Social Sciences", "Philosophy" — SUBJECT_EN_KEY in profile/page.tsx); the
+# field-of-study term looked them up by their Turkish labels ("Türk Dili ve
+# Edebiyatı"); the grade bonuses looked for "Mathematics", "History" and
+# "Literature", which nobody sends. None of them ever matched, so a Sözel
+# student with 90 in Literature and 95 in History got a neutral field score on
+# every programme and saw Electrical Engineering at the top of her list.
+#
+# Every lookup now goes through this table: whatever name arrives is mapped to
+# the canonical one at the door of run_matching, and every map below uses the
+# canonical names only.
+_SUBJECT_ALIASES: dict[str, str] = {
+    # canonical (what the form saves)
+    "math": "Math", "physics": "Physics", "chemistry": "Chemistry",
+    "biology": "Biology", "computer science": "Computer Science",
+    "turkish literature": "Turkish Literature", "social sciences": "Social Sciences",
+    "philosophy": "Philosophy", "economics": "Economics",
+    # the form's Turkish display labels
+    "matematik": "Math", "fizik": "Physics", "kimya": "Chemistry",
+    "biyoloji": "Biology", "bilişim / programlama": "Computer Science",
+    "türk dili ve edebiyatı": "Turkish Literature",
+    "tarih / sosyal bilimler": "Social Sciences",
+    "felsefe": "Philosophy", "ekonomi": "Economics",
+    # names the older bonus tables used
+    "mathematics": "Math", "literature": "Turkish Literature",
+    "history": "Social Sciences", "social studies": "Social Sciences",
+}
+
+
+def canonical_subject_grades(grades: dict | None) -> dict | None:
+    """Rename every subject to its canonical name. Unknown names pass through."""
+    if not grades:
+        return grades
+    out: dict = {}
+    for name, grade in grades.items():
+        key = _SUBJECT_ALIASES.get(str(name).strip().lower(), name)
+        try:
+            # Two aliases of one subject: keep the better grade, never sum.
+            if key in out and float(out[key]) >= float(grade):
+                continue
+        except (TypeError, ValueError):
+            pass
+        out[key] = grade
+    return out
 
 # Holland letter → the disciplines that letter is usually expressed through.
 # Judgement, not measurement — the same standing caveat as riasec_keywords.json.
@@ -215,7 +263,8 @@ def _discipline_fit(student: StudentVectorInput, prog: dict, riasec_scores: dict
 # teaches in and whether its diploma exempts the holder from a language test.
 # A DSD II certificate from Cağaloğlu Anadolu Lisesi certifies German at the
 # level German universities require; an Abitur from Özel Alman Lisesi likewise;
-# a French Baccalauréat from Lycée Galatasaray does the same for French.
+# a Lycée Pierre Loti French Baccalauréat does the same for French, and so
+# does the Turkish diploma of a LabelFrancÉducation school such as Saint Benoît.
 #
 # Until 16 December 2026 the engine never opened that file. It read only the
 # student's self-reported CEFR level, so a DSD II holder who ticked "German B1"
@@ -235,16 +284,46 @@ _LANGUAGE_NAME_TO_CODE = {
 }
 
 
+def _school_key(name: str) -> str:
+    """Case, accents, punctuation and spacing do not distinguish two schools."""
+    import unicodedata
+    text = unicodedata.normalize("NFKD", name.replace("İ", "I").replace("ı", "i"))
+    text = "".join(ch for ch in text if not unicodedata.combining(ch)).casefold()
+    return " ".join("".join(ch if ch.isalnum() else " " for ch in text).split())
+
+
 @lru_cache(maxsize=1)
 def _load_high_schools() -> dict[str, dict]:
-    """School name → record. Cached: the file is small and never changes at runtime."""
+    """Normalised school name or alias → record. Cached: the file never changes at runtime.
+
+    Until 18 December 2026 this was keyed by the exact `name` string, and the
+    profile form and the data file spelled schools differently. The form sent
+    "Saint Benoît Fransız Lisesi"; the file held one record named "Notre Dame
+    de Sion / Saint Benoît / Saint-Joseph / Saint Michel / Sainte Pulchérie".
+    The lookup missed, the French exemption was never read, and all 453 French
+    programmes were blocked for a student taught in French for five years.
+    "Özel Alman Lisesi (İstanbul)" missed its Abitur record the same way.
+
+    Each school now has its own record with the spellings it goes by under
+    `aliases`, and names are compared after normalising case and accents.
+    """
     path = Path(__file__).resolve().parent.parent / "data/high_schools_turkey.json"
     try:
         rows = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return {}
     rows = rows if isinstance(rows, list) else rows.get("schools", [])
-    return {str(r.get("name", "")): r for r in rows if r.get("name")}
+    index: dict[str, dict] = {}
+    for r in rows:
+        for n in [r.get("name", ""), *(r.get("aliases") or [])]:
+            if n:
+                index.setdefault(_school_key(str(n)), r)
+    return index
+
+
+def _school_record(student: StudentVectorInput) -> dict | None:
+    name = (student.high_school_name or "").strip()
+    return _load_high_schools().get(_school_key(name)) if name else None
 
 
 def _exempt_language_codes(student: StudentVectorInput) -> set[str]:
@@ -253,10 +332,7 @@ def _exempt_language_codes(student: StudentVectorInput) -> set[str]:
     Empty when the school is unknown or its diploma carries no exemption, which
     is the safe direction: an unrecognised school never gains an advantage.
     """
-    name = (student.high_school_name or "").strip()
-    if not name:
-        return set()
-    school = _load_high_schools().get(name)
+    school = _school_record(student)
     if not school or not school.get("language_test_exempt"):
         return set()
     codes = set()
@@ -274,7 +350,17 @@ GERMAN_H_PLUS_CURRICULA = {
     # Legacy aliases
     "ABITUR", "AP5_TRACK", "GIB", "IB", "MATURA", "DSD_TRACK",
 }
-ANADOLU_CURRICULA = {"ANADOLU_LISESI", "STANDARD_YKS"}
+# LabelFrancÉducation schools (Galatasaray, Notre Dame de Sion, Saint Benoît,
+# Saint-Joseph, …) teach a bilingual French section inside the Turkish
+# curriculum and award the Turkish Anadolu Lisesi diploma, not a French
+# Baccalauréat. For admission abroad that diploma is read like any other
+# Turkish lise diploma — Studienkolleg in Germany, HAVO-plus in the
+# Netherlands — and the French it certifies comes in through the school's
+# language exemption, not through the curriculum.
+#   https://www.labelfranceducation.fr/ — the label is for a bilingual section,
+#   not homologation into the French system. Read 18 December 2026.
+FRENCH_BILATERAL_CURRICULA = {"FRENCH_BAC_BILATERAL"}
+ANADOLU_CURRICULA = {"ANADOLU_LISESI", "STANDARD_YKS"} | FRENCH_BILATERAL_CURRICULA
 MESLEK_CURRICULA  = {"MESLEK_LISESI", "VOCATIONAL_YKS"}
 
 # Dutch higher education splits in two and the entry level differs:
@@ -607,12 +693,12 @@ def _stage1_career_match(
     # humanities/business/arts programs.  A student with strong History/Literature
     # grades aligns better with Law; strong Economics → Business.  Max +6 pts.
     _NON_STEM_SUBJECTS: dict[str, set] = {
-        "Business":        {"Mathematics", "Economics"},
-        "Law":             {"History", "Literature"},
-        "Arts":            {"Art", "Literature", "Music"},
-        "Social Sciences": {"History", "Social Studies"},
-        "Architecture":    {"Mathematics", "Art"},
-        "Education":       {"Literature", "History"},
+        "Business":        {"Math", "Economics"},
+        "Law":             {"Social Sciences", "Turkish Literature"},
+        "Arts":            {"Art", "Turkish Literature", "Music"},
+        "Social Sciences": {"Social Sciences"},
+        "Architecture":    {"Math", "Art"},
+        "Education":       {"Turkish Literature", "Social Sciences"},
     }
     non_stem_relevant = _NON_STEM_SUBJECTS.get(prog_type, set())
     non_stem_match    = sum(1 for s in non_stem_relevant if subject_grades.get(s, 0) >= 85)
@@ -724,18 +810,18 @@ def _stage2_major_syllabus_match(
     subject_grades_s2 = student.subject_grades or {}
     if subject_grades_s2:
         _S2_SUBJECTS: dict[str, set[str]] = {
-            "Engineering":      {"Mathematics", "Physics"},
-            "Computer Science": {"Mathematics", "Computer Science"},
-            "Data Science":     {"Mathematics"},
-            "Mathematics":      {"Mathematics"},
+            "Engineering":      {"Math", "Physics"},
+            "Computer Science": {"Math", "Computer Science"},
+            "Data Science":     {"Math"},
+            "Mathematics":      {"Math"},
             "Natural Sciences": {"Physics", "Chemistry", "Biology"},
             "Medicine":         {"Biology", "Chemistry"},
-            "Architecture":     {"Mathematics", "Art"},
-            "Business":         {"Mathematics", "Economics"},
-            "Law":              {"History", "Literature"},
-            "Arts":             {"Art", "Literature"},
-            "Social Sciences":  {"History"},
-            "Education":        {"Literature"},
+            "Architecture":     {"Math", "Art"},
+            "Business":         {"Math", "Economics"},
+            "Law":              {"Social Sciences", "Turkish Literature"},
+            "Arts":             {"Art", "Turkish Literature"},
+            "Social Sciences":  {"Social Sciences"},
+            "Education":        {"Turkish Literature"},
         }
         relevant_s2 = _S2_SUBJECTS.get(prog_type, set())
         strong_s2   = sum(1 for s in relevant_s2 if subject_grades_s2.get(s, 0) >= 82)
@@ -792,14 +878,14 @@ def _stage3_university_match(
     subject_grades_s3  = student.subject_grades or {}
     if subject_grades_s3:
         _ADM_SUBJECTS: dict[str, set[str]] = {
-            "Engineering":      {"Mathematics", "Physics"},
-            "Computer Science": {"Mathematics", "Computer Science"},
-            "Data Science":     {"Mathematics"},
-            "Mathematics":      {"Mathematics"},
+            "Engineering":      {"Math", "Physics"},
+            "Computer Science": {"Math", "Computer Science"},
+            "Data Science":     {"Math"},
+            "Mathematics":      {"Math"},
             "Natural Sciences": {"Physics", "Chemistry", "Biology"},
             "Medicine":         {"Biology", "Chemistry"},
-            "Business":         {"Mathematics", "Economics"},
-            "Law":              {"History", "Literature"},
+            "Business":         {"Math", "Economics"},
+            "Law":              {"Social Sciences", "Turkish Literature"},
         }
         prog_type_s3  = prog.get("program_type", "")
         relevant_adm  = _ADM_SUBJECTS.get(prog_type_s3, set())
@@ -1590,14 +1676,14 @@ def _build_rationale(
     subject_grades_r = student.subject_grades or {}
     std_tests_r      = student.standardized_tests or {}
     _PROG_SUBJ_R: dict[str, set[str]] = {
-        "Engineering":      {"Mathematics", "Physics"},
-        "Computer Science": {"Mathematics", "Computer Science"},
-        "Data Science":     {"Mathematics"},
-        "Mathematics":      {"Mathematics"},
+        "Engineering":      {"Math", "Physics"},
+        "Computer Science": {"Math", "Computer Science"},
+        "Data Science":     {"Math"},
+        "Mathematics":      {"Math"},
         "Natural Sciences": {"Physics", "Chemistry", "Biology"},
         "Medicine":         {"Biology", "Chemistry"},
-        "Business":         {"Mathematics", "Economics"},
-        "Law":              {"History", "Literature"},
+        "Business":         {"Math", "Economics"},
+        "Law":              {"Social Sciences", "Turkish Literature"},
     }
     relevant_r   = _PROG_SUBJ_R.get(prog_type, set())
     strong_subj  = sorted(s for s in relevant_r if subject_grades_r.get(s, 0) >= 85)
@@ -2252,6 +2338,11 @@ def _no_matches_rationale(
 
 async def run_matching(student: StudentVectorInput) -> MatchResponse:
     programs = _load_programs()
+
+    # One subject vocabulary from here on — see _SUBJECT_ALIASES.
+    if student.subject_grades:
+        student = student.model_copy(
+            update={"subject_grades": canonical_subject_grades(student.subject_grades)})
 
     lang_map = {lang.language_code: lang for lang in student.languages}
     riasec_scores = {
