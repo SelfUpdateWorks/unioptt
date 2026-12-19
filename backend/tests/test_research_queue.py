@@ -34,8 +34,43 @@ def _student(client):
     from sqlalchemy.orm import Session
     from app.models.student import StudentProfile
     with Session(create_engine(f"sqlite:///{_DB}")) as db:
-        db.add(StudentProfile(id="stu-1", user_id="u-1", birth_year=2007))
-        db.commit()
+        if db.get(StudentProfile, "stu-1") is None:
+            db.add(StudentProfile(id="stu-1", user_id="u-1", birth_year=2007))
+            db.commit()
+
+
+def _age(slug, started_minutes=None, finished_minutes=None):
+    """Move a request's timestamps into the past (SQLite stores them naive UTC)."""
+    import sqlite3
+    from datetime import datetime, timedelta
+    con = sqlite3.connect(_DB)
+    now = datetime.utcnow()
+    if started_minutes is not None:
+        con.execute("UPDATE research_requests SET started_at=? WHERE program_slug=?",
+                    ((now - timedelta(minutes=started_minutes)).isoformat(sep=" "), slug))
+    if finished_minutes is not None:
+        con.execute("UPDATE research_requests SET finished_at=? WHERE program_slug=?",
+                    ((now - timedelta(minutes=finished_minutes)).isoformat(sep=" "), slug))
+    con.commit()
+    con.close()
+
+
+def test_gives_up_after_three_attempts():
+    with TestClient(app) as client:
+        _student(client)
+        slug, rec = _pick("Netherlands")
+        _add(client, slug, rec)
+        for attempt in (1, 2, 3):
+            job = client.get("/requirements/queue/next", headers=ADMIN).json()
+            assert job.get("program_slug") == slug and job["attempt"] == attempt
+            st = client.post(f"/requirements/queue/{slug}/fail", json={"error": "x"}, headers=ADMIN).json()["status"]
+            _age(slug, finished_minutes=31)
+        assert st == "failed"
+        assert client.get("/requirements/queue/next", headers=ADMIN).json() == {"empty": True}
+        # Shortlisting it again within 7 days does not restart it.
+        client.delete(f"/shortlist/stu-1/{slug}")
+        _add(client, slug, rec)
+        assert client.get(f"/requirements/status?slugs={slug}").json()[slug]["status"] == "failed"
 
 
 def _add(client, slug, rec):
@@ -86,10 +121,22 @@ def test_flow():
         assert client.get("/requirements/queue/next", headers=ADMIN).json() == {"empty": True}
         assert client.get(f"/requirements/status?slugs={slug}").json()[slug]["status"] == "running"
 
-        # A failure goes back to the queue (attempts left).
+        # A failure goes back to the queue, but not before the retry delay.
         r = client.post(f"/requirements/queue/{slug}/fail", json={"error": "tunnel down"}, headers=ADMIN)
         assert r.json()["status"] == "queued"
+        assert client.get("/requirements/queue/next", headers=ADMIN).json() == {"empty": True}
+        _age(slug, finished_minutes=31)
         assert client.get("/requirements/queue/next", headers=ADMIN).json()["attempt"] == 2
+
+        # A run that never reports back counts as a failed attempt after 15 min.
+        _age(slug, started_minutes=16)
+        assert client.get("/requirements/queue/next", headers=ADMIN).json() == {"empty": True}
+        q = {i["program_slug"]: i for i in client.get("/requirements/queue", headers=ADMIN).json()["items"]}
+        assert q[slug]["status"] == "queued" and "15 minutes" in q[slug]["error"]
+        # A late /fail for that reclaimed run is ignored, not counted twice.
+        client.post(f"/requirements/queue/{slug}/fail", json={"error": "late"}, headers=ADMIN)
+        _age(slug, finished_minutes=31)
+        assert client.get("/requirements/queue/next", headers=ADMIN).json()["attempt"] == 3
 
         # Ingest stores the record and closes the request.
         r = client.post("/requirements/ingest", json={"program_slug": slug, "report": REPORT}, headers=ADMIN)
