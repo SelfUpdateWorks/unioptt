@@ -29,7 +29,7 @@ from functools import lru_cache
 from typing import Any, Optional
 from urllib.parse import urlparse
 
-from sqlalchemy import select, update
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.research import ResearchRequest, VerifiedRequirement
@@ -40,12 +40,23 @@ from app.services.prepare_builder import to_slug
 # Fees and deadlines change once a year; half a year keeps one cycle covered.
 FRESH_DAYS = 180
 
-# A run that was claimed but never reported back (laptop closed, tunnel down)
-# goes back to the queue after this long. Agent runs take 1–3 minutes.
-STALE_RUNNING = timedelta(minutes=30)
-
-# After this many failed runs a request stays failed until an operator resets it.
+# ── Retry limits (agreed with Elif, 19 Dec 2026) ─────────────────────────────
+# 1. Each run: the n8n flow gives the agent at most 10 minutes (a run takes
+#    about 3 minutes on its own, longer when two share the agent's half CPU).
+# 2. A run that was claimed but never reported back (n8n crashed, agent
+#    restarted) counts as a failed attempt after STALE_RUNNING. It must be
+#    longer than the 10-minute run limit, or a slow run would be taken twice.
+# 3. A failed attempt is retried no sooner than RETRY_DELAY later, so a
+#    university site or API that is briefly down is not hit three times in a row.
+# 4. After MAX_ATTEMPTS attempts the request stays `failed`. Worst case from
+#    the first claim to giving up: about 3 × (15 + 30) minutes ≈ 2¼ hours.
+STALE_RUNNING = timedelta(minutes=15)
+RETRY_DELAY = timedelta(minutes=30)
 MAX_ATTEMPTS = 3
+# 5. Only one programme is researched at a time (see claim_next).
+# 6. A request that used up its attempts is tried afresh only if a student
+#    shortlists the programme again at least this long after it gave up.
+FAILED_COOLDOWN = timedelta(days=7)
 
 # Catalogue country → the code the agent's country rules use.
 _AGENT_COUNTRIES = {"Germany": "DE", "Netherlands": "NL", "France": "FR", "UK": "UK"}
@@ -164,10 +175,12 @@ async def enqueue(
         row.request_count = (row.request_count or 0) + 1
         if fresh or row.status in ("queued", "running", "unsupported"):
             return "done" if fresh else row.status
-        if row.status == "failed" and (row.attempts or 0) >= MAX_ATTEMPTS:
+        if row.status == "failed" and _aware(row.finished_at) is not None \
+                and _now() - _aware(row.finished_at) < FAILED_COOLDOWN:
             return row.status
-        # done-but-stale, or failed with attempts left: back in the queue.
+        # A stale record, or a failure old enough to try again: a fresh request.
         row.status, row.error = "queued", None
+        row.attempts, row.finished_at, row.started_at = 0, None, None
         row.requested_at = _now()
         return row.status
 
@@ -192,16 +205,33 @@ async def enqueue(
 
 async def claim_next(db: AsyncSession) -> Optional[ResearchRequest]:
     """Claim the oldest waiting request for the operator flow, or None."""
-    # Runs that never reported back go back to the queue first.
-    await db.execute(
-        update(ResearchRequest)
+    now = _now()
+    # Runs that never reported back count as a failed attempt.
+    stale = (await db.execute(
+        select(ResearchRequest)
         .where(ResearchRequest.status == "running",
-               ResearchRequest.started_at < _now() - STALE_RUNNING)
-        .values(status="queued")
-    )
+               ResearchRequest.started_at < now - STALE_RUNNING)
+    )).scalars().all()
+    for r in stale:
+        _fail(r, f"No result within {int(STALE_RUNNING.total_seconds() // 60)} minutes "
+                 "(run timed out or the flow stopped).", now)
+
+    # One programme at a time. Two runs share the agent's half CPU and both
+    # slow past the time limit (Neubrandenburg, 19 Dec), so while one is
+    # running the next poll simply finds nothing to do.
+    busy = (await db.execute(
+        select(ResearchRequest.program_slug)
+        .where(ResearchRequest.status == "running").limit(1)
+    )).scalar_one_or_none()
+    if busy is not None:
+        await db.flush()
+        return None
+
     stmt = (
         select(ResearchRequest)
-        .where(ResearchRequest.status == "queued")
+        .where(ResearchRequest.status == "queued",
+               or_(ResearchRequest.finished_at.is_(None),
+                   ResearchRequest.finished_at <= now - RETRY_DELAY))
         .order_by(ResearchRequest.request_count.desc(), ResearchRequest.requested_at)
         .limit(1)
     )
@@ -224,14 +254,21 @@ async def mark_done(db: AsyncSession, program_slug: str) -> None:
         row.status, row.error, row.finished_at = "done", None, _now()
 
 
+def _fail(row: ResearchRequest, error: str, now: datetime) -> None:
+    """Record a failed attempt: retry after RETRY_DELAY, or give up."""
+    row.error = (error or "")[:2000]
+    row.finished_at = now
+    row.status = "failed" if (row.attempts or 0) >= MAX_ATTEMPTS else "queued"
+
+
 async def mark_failed(db: AsyncSession, program_slug: str, error: str) -> Optional[ResearchRequest]:
     row = await db.get(ResearchRequest, program_slug)
     if row is None:
         return None
-    row.error = (error or "")[:2000]
-    row.finished_at = _now()
-    # Give it another go later unless it has failed too often.
-    row.status = "failed" if (row.attempts or 0) >= MAX_ATTEMPTS else "queued"
+    if row.status != "running":
+        # Already reclaimed as stale (and possibly retried): do not count twice.
+        return row
+    _fail(row, error, _now())
     return row
 
 

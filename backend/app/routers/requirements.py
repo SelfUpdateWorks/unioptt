@@ -121,7 +121,7 @@ async def queue_fail(
     x_admin_key: str = Header(default=""),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    """Report a failed run. It is retried later, up to a limit."""
+    """Report a failed run. Retried after 30 minutes, at most 3 attempts in all."""
     _require_admin(x_admin_key)
     row = await research_queue.mark_failed(db, program_slug, body.error)
     if row is None:
