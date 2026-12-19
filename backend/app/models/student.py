@@ -68,6 +68,9 @@ class StudentProfile(Base):
 
     # ── Extended academic data (VL-KDDE Scaffold §3.2) ────────────────────────
     subject_grades: Mapped[dict | None] = mapped_column(JSON, nullable=True)   # {"Math": 92, "Physics": 88, ...}
+    # sayisal | ea | sozel | dil — added 19 Dec 2026. Existing databases get
+    # the column from the ALTER in main.py, since create_all adds no columns.
+    high_school_track: Mapped[str | None] = mapped_column(String, nullable=True)
     standardized_tests: Mapped[dict | None] = mapped_column(JSON, nullable=True) # {"SAT": 1400, "ACT": 31}
     academic_rigor_tolerance: Mapped[str] = mapped_column(String, nullable=False, default="MEDIUM")
     # LOW | MEDIUM | HIGH — affects Stage 2 major workload filter
