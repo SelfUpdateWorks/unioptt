@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useResultsContext }     from "@/lib/results-context";
 import { useShortlist, toSlug }  from "@/lib/shortlist";
+import { VerificationBadge, useVerification } from "@/components/results/VerificationBadge";
 import { ConfidenceBadge }  from "../../ConfidenceEngine";
 import { GapAdvisoryPanel } from "../../GapAdvisoryPanel";
 import { OpportunityPanel } from "../../OpportunityEngine";
@@ -27,6 +28,9 @@ export default function UniversityWorkspace() {
 
   const inList = result ? isInShortlist(toSlug(result.university_name, result.program_name)) : false;
   const entry  = result ? getEntry(toSlug(result.university_name, result.program_name)) : null;
+  // Research status, for shortlisted programmes only: adding one to the list
+  // is what queues the check.
+  const verification = useVerification(inList ? [slug] : [])[slug];
 
   // Auto-promote status: exploring → evaluating on first visit
   useEffect(() => {
@@ -189,6 +193,7 @@ export default function UniversityWorkspace() {
             )}
             <h1 className="text-xl font-black text-slate-900 leading-tight">{result.university_name}</h1>
             <p className="text-sm text-slate-600 mt-1 font-medium">{result.program_name}</p>
+            {verification && <div className="mt-1.5"><VerificationBadge v={verification} /></div>}
             <p className="text-xs text-slate-400 mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5">
               <span>📍 {result.city}, {result.country}</span>
               <span>🌐 {LANG_LABEL[result.language_of_instruction] ?? result.language_of_instruction}
