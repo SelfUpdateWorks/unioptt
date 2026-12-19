@@ -347,6 +347,28 @@ export const shortlistApi = {
     }),
 };
 
+// ─── Programme verification (research agent) ─────────────────────────────────
+
+export type ResearchStatus =
+  | "none" | "queued" | "running" | "failed" | "unsupported" | "verified";
+
+export interface ProgrammeVerification {
+  status:       ResearchStatus;
+  /** When verified: a re-check in progress, if any. */
+  recheck?:     "queued" | "running" | null;
+  verified_at?: string | null;
+  /** Per-status section counts, e.g. { Verified: 4, "Needs Review": 2 }. */
+  sections?:    Record<string, number>;
+}
+
+export const verificationApi = {
+  /** Status per programme slug (at most 20). Public; no student data. */
+  status: (slugs: string[]) =>
+    request<Record<string, ProgrammeVerification>>(
+      `/requirements/status?slugs=${encodeURIComponent(slugs.slice(0, 20).join(","))}`
+    ),
+};
+
 export const profileApi = {
   get: (studentId: string) =>
     request<StudentVectorInput>(`/profile/${studentId}`),
