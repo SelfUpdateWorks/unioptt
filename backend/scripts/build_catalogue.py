@@ -123,6 +123,19 @@ def riasec_for(text: str, table: dict) -> tuple[str, int]:
     return "".join(ranked[:3]), hits
 
 
+def parse_eur(num: str) -> float:
+    """DAAD writes "440.00" (English) as well as "1.500" or "1.500,00" (German).
+    Reading every dot as a thousands separator turned 440.00 into 44,000 and
+    inflated those fees a hundredfold (found 19 December 2026). A dot or comma
+    followed by exactly two final digits is the decimal mark."""
+    num = num.strip()
+    m = re.fullmatch(r"([\d.,]*?)[.,](\d{2})", num)
+    if m:
+        whole = re.sub(r"[.,]", "", m.group(1)) or "0"
+        return float(f"{whole}.{m.group(2)}")
+    return float(re.sub(r"[.,]", "", num) or 0)
+
+
 def annual_tuition_usd(stated: str) -> float:
     """German public universities mostly charge a semester contribution rather
     than tuition. An empty field therefore means 'no fee stated', which is
@@ -132,10 +145,12 @@ def annual_tuition_usd(stated: str) -> float:
     m = re.search(r"([\d.,]+)\s*EUR\s*/\s*(\w+)", stated)
     if not m:
         return 0.0
-    amount = float(m.group(1).replace(".", "").replace(",", "."))
+    amount = parse_eur(m.group(1))
     per = m.group(2).lower()
     if per.startswith("semester"):
         amount *= SEMESTERS_PER_YEAR
+    elif per.startswith("month"):
+        amount *= 12
     return round(amount * EUR_USD, 2)
 
 

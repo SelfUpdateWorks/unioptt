@@ -60,6 +60,8 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
+EUR_USD = 1.08   # same rough rate as build_catalogue.py and apply_fr_fees.py
+
 HERE      = Path(__file__).resolve().parent
 DATA      = HERE.parent / "app" / "data"
 PROGRAMS  = DATA / "programs.json"
@@ -319,8 +321,11 @@ def build(zip_path: Path) -> list[dict]:
             same_year = [(a, s) for y, a, s in same_kind if y == latest]
             amount = max(a for a, _ in same_year)
             kind = same_year[0][1]
-            rec["base_tuition_international"] = amount
-            rec["base_tuition_domestic"] = amount
+            # The engine works in USD (as apply_uk_fees.py and build_catalogue.py
+            # do); LCSK publishes EUR. Storing the EUR figure unconverted made
+            # every Dutch programme look ~8% cheaper than it is.
+            rec["base_tuition_international"] = round(amount * EUR_USD, 2)
+            rec["base_tuition_domestic"] = round(amount * EUR_USD, 2)
             rec["tuition_eur"] = amount
             rec["tuition_year"] = str(latest)
             rec["tuition_kind"] = kind
