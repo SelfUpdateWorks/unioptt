@@ -123,7 +123,7 @@ export default function UniversityWorkspace() {
   const score      = result.match_score;
   const scoreCls   = score >= 80 ? "text-emerald-600" : score >= 65 ? "text-brand-600" : "text-amber-600";
   const advantages = deriveAdvantages(result);
-  const challenges = deriveChallenges(result);
+  const challenges = deriveChallenges(result, vector ?? undefined);
   const careerOut  = deriveCareerOutcomes(result);
   const nextStep   = deriveNextStep(result);
   const breakdown  = computeBreakdown(result, vector ?? undefined);

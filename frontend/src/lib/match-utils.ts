@@ -144,7 +144,17 @@ export function deriveAdvantages(r: ProgramMatchResult): string[] {
   return adv.slice(0, 5);
 }
 
-export function deriveChallenges(r: ProgramMatchResult): string[] {
+/** True when the student is known to meet the teaching language: a school
+ *  diploma that exempts them, or a recorded level of B2 or above (the same
+ *  test the cards' "Dil Uyumu" uses). */
+function languageMet(r: ProgramMatchResult, v?: StudentVectorInput): boolean {
+  if (r.language_exempt_by_school) return true;
+  const lang = (r.language_of_instruction ?? "").toUpperCase();
+  const own  = v?.languages?.find(l => l.language_code.toUpperCase() === lang);
+  return own ? CEFR_ARR.indexOf(own.cefr_level) >= CEFR_ARR.indexOf("B2") : false;
+}
+
+export function deriveChallenges(r: ProgramMatchResult, v?: StudentVectorInput): string[] {
   const ch: string[] = [];
   if (r.requires_portfolio)      ch.push("Portfolyo sunumu gerekli");
   if (r.remediation_steps.length > 0) {
@@ -159,8 +169,13 @@ export function deriveChallenges(r: ProgramMatchResult): string[] {
     ch.push("Orta-yüksek yaşam maliyeti");
   if (r.gross_tuition_usd > r.net_tuition_usd + 5000)
     ch.push("Burs olmadan öğrenim ücreti yüksek");
-  if (r.language_of_instruction === "DE") ch.push("Almanca B2+ seviyesi gerekebilir");
-  if (r.language_of_instruction === "FR") ch.push("Fransızca yeterliliği gerekebilir");
+  // These two lines used to fire for every German- or French-taught
+  // programme, so a student with a C1 German diploma read "Almanca B2+
+  // seviyesi gerekebilir" beside "Dil Uyumu: Karşılandı ✓" (19 Dec 2026).
+  if (!languageMet(r, v)) {
+    if (r.language_of_instruction === "DE") ch.push("Almanca B2+ seviyesi gerekebilir");
+    if (r.language_of_instruction === "FR") ch.push("Fransızca yeterliliği gerekebilir");
+  }
   if (r.match_score < 65)        ch.push("Profil uyumu orta düzeyde");
   return ch.slice(0, 4);
 }
