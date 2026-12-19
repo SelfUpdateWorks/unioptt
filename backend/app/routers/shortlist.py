@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.models.shortlist import ShortlistItem
 from app.models.student import StudentProfile
+from app.services import research_queue
 
 router = APIRouter()
 
@@ -46,6 +47,21 @@ async def _assert_student(db: AsyncSession, student_id: str) -> None:
     )
     if found.scalar_one_or_none() is None:
         raise HTTPException(status_code=404, detail="Profil bulunamadı.")
+
+
+async def _queue_research(db: AsyncSession, slug: str, item: ShortlistItemIn) -> None:
+    """Ask for the research agent to check a newly shortlisted programme.
+
+    A queue problem must never stop a student from saving their list, so any
+    error here is swallowed inside a savepoint.
+    """
+    try:
+        async with db.begin_nested():
+            await research_queue.enqueue(
+                db, slug, item.university_name, item.program_name, item.country
+            )
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _to_out(row: ShortlistItem) -> ShortlistItemOut:
@@ -108,6 +124,7 @@ async def upsert_item(
             match_score_at_add=body.match_score_at_add,
         )
         db.add(row)
+        await _queue_research(db, program_slug, body)
     else:
         # Only status is mutable; identity and the score-at-add are historical.
         row.status = body.status
@@ -169,6 +186,7 @@ async def sync_shortlist(
                 match_score_at_add=item.match_score_at_add,
             )
         )
+        await _queue_research(db, item.program_slug, item)
         known.add(item.program_slug)
         room -= 1
 

@@ -160,7 +160,7 @@ async def get_prepare_plan(
     # programme, and country-level inference when it has not. `load` returns
     # None for anything unverified, which is what build_prepare_response has
     # always expected — so an unverified programme behaves exactly as before.
-    stored = requirements_store.load(program_slug)
+    stored = await requirements_store.load(db, program_slug)
 
     return build_prepare_response(student, target, program_slug, requirements=stored)
 

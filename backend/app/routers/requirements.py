@@ -21,11 +21,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
-from app.services import requirements_store
+from app.database import get_db
+from app.services import requirements_store, research_queue
 
 router = APIRouter()
 
@@ -53,7 +55,11 @@ class IngestRequest(BaseModel):
 
 
 @router.post("/ingest")
-async def ingest(body: IngestRequest, x_admin_key: str = Header(default="")) -> dict:
+async def ingest(
+    body: IngestRequest,
+    x_admin_key: str = Header(default=""),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
     """Store a verified report against a programme slug.
 
     Returns a per-status count rather than a bare OK, so the operator sees at a
@@ -70,7 +76,9 @@ async def ingest(body: IngestRequest, x_admin_key: str = Header(default="")) -> 
             detail="The report carries no `requirements` block — nothing to store.",
         )
 
-    result = requirements_store.save(body.program_slug, body.report)
+    result = await requirements_store.save(db, body.program_slug, body.report)
+    await research_queue.mark_done(db, body.program_slug)
+    await db.commit()
     return {
         "program_slug": body.program_slug,
         "sections":     result["sections"],
@@ -78,19 +86,95 @@ async def ingest(body: IngestRequest, x_admin_key: str = Header(default="")) -> 
     }
 
 
+# ── the queue the n8n flow works through ─────────────────────────────────────
+
+@router.get("/queue/next")
+async def queue_next(x_admin_key: str = Header(default=""), db: AsyncSession = Depends(get_db)) -> dict:
+    """Claim the next programme to research.
+
+    Returns `{"empty": true}` when nothing is waiting, so the flow can stop
+    with an IF node instead of treating an empty queue as an error. Otherwise
+    `programme` is exactly what the agent's POST /research takes.
+    """
+    _require_admin(x_admin_key)
+    row = await research_queue.claim_next(db)
+    await db.commit()
+    if row is None:
+        return {"empty": True}
+    return {
+        "empty":         False,
+        "program_slug":  row.program_slug,
+        "programme":     row.agent_programme,
+        "attempt":       row.attempts,
+        "request_count": row.request_count,
+    }
+
+
+class FailRequest(BaseModel):
+    error: str = Field("", description="What went wrong, for the operator.")
+
+
+@router.post("/queue/{program_slug}/fail")
+async def queue_fail(
+    program_slug: str,
+    body: FailRequest,
+    x_admin_key: str = Header(default=""),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Report a failed run. It is retried later, up to a limit."""
+    _require_admin(x_admin_key)
+    row = await research_queue.mark_failed(db, program_slug, body.error)
+    if row is None:
+        raise HTTPException(status_code=404, detail="No research request for this programme.")
+    await db.commit()
+    return {"program_slug": program_slug, "status": row.status, "attempts": row.attempts}
+
+
+@router.get("/queue")
+async def queue_list(x_admin_key: str = Header(default=""), db: AsyncSession = Depends(get_db)) -> dict:
+    """Everything in the queue, for the operator."""
+    _require_admin(x_admin_key)
+    from sqlalchemy import select
+    from app.models.research import ResearchRequest
+    rows = (await db.execute(
+        select(ResearchRequest).order_by(ResearchRequest.requested_at.desc())
+    )).scalars().all()
+    return {"items": [{
+        "program_slug": r.program_slug, "university": r.university_name,
+        "programme": r.program_name, "country": r.country, "status": r.status,
+        "error": r.error, "attempts": r.attempts, "request_count": r.request_count,
+        "requested_at": r.requested_at.isoformat() if r.requested_at else None,
+    } for r in rows]}
+
+
+@router.get("/status")
+async def status(
+    slugs: str = Query("", description="Comma-separated programme slugs, at most 20."),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Verification status per programme, for the badge on shortlist cards.
+
+    Public: it says only whether a university's programme has been checked,
+    nothing about any student.
+    """
+    return await research_queue.statuses(db, slugs.split(","))
+
+
 @router.get("/verified")
-async def verified(x_admin_key: str = Header(default="")) -> dict:
+async def verified(x_admin_key: str = Header(default=""), db: AsyncSession = Depends(get_db)) -> dict:
     """Which programmes have a stored record. The catalogue's own progress bar."""
     _require_admin(x_admin_key)
-    slugs = requirements_store.list_verified()
+    slugs = await requirements_store.list_verified(db)
     return {"count": len(slugs), "program_slugs": slugs}
 
 
 @router.get("/{program_slug}")
-async def get_requirements(program_slug: str, x_admin_key: str = Header(default="")) -> dict:
+async def get_requirements(
+    program_slug: str, x_admin_key: str = Header(default=""), db: AsyncSession = Depends(get_db)
+) -> dict:
     """Read back one adapted record, for checking what the engine will see."""
     _require_admin(x_admin_key)
-    data = requirements_store.load(program_slug)
+    data = await requirements_store.load(db, program_slug)
     if data is None:
         raise HTTPException(
             status_code=404,

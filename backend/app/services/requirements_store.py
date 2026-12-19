@@ -35,22 +35,20 @@ that quietly rounded "nearly checked" up to "checked" would undo the entire
 point of the verification pipeline.
 
 STORAGE
-One JSON file per programme slug under `app/data/requirements/`. This is
-deliberately the simplest thing that works, and it is honest about its limits:
-on a container with an ephemeral filesystem these do not survive a redeploy.
-Before any real student uses this, it belongs in a table — see the note in
-docs/PROJECT-STATE.md. For a single-operator pipeline writing a few hundred
-records twice a year, a file per programme is adequate and inspectable, which
-matters more right now than throughput.
+One row per programme slug in the `verified_requirements` table (Supabase).
+Until 19 Dec 2026 this was one JSON file per slug under `app/data/`, which
+Render wiped on every deploy — every record the n8n flow wrote was lost at the
+next push to main. See app/models/research.py.
 """
 from __future__ import annotations
 
-import json
 import re
-from pathlib import Path
 from typing import Any, Optional
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "requirements"
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.research import VerifiedRequirement
 
 # Sections the agent reports on, mapped to the key the preparation engine reads.
 # Anything not in this table is stored but not surfaced — a new agent section
@@ -204,8 +202,8 @@ def summarise(adapted: dict[str, Any]) -> dict[str, int]:
 
 # ── storage ───────────────────────────────────────────────────────────────────
 
-def save(program_slug: str, report: dict[str, Any]) -> dict[str, Any]:
-    """Store the raw report and its adapted form side by side.
+async def save(db: AsyncSession, program_slug: str, report: dict[str, Any]) -> dict[str, Any]:
+    """Store the raw report and its adapted form side by side (upsert).
 
     The raw report is kept because it is the evidence: the quotes, the failed
     checks and the notes explaining why a section is Needs Review. The adapted
@@ -213,41 +211,53 @@ def save(program_slug: str, report: dict[str, Any]) -> dict[str, Any]:
     every record can be rebuilt from the raw without re-running the agent — and
     re-running costs money and may hit a page that has since changed.
     """
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    report = report or {}
     adapted = adapt_agent_report(report)
-    payload = {
-        "program_slug": program_slug,
-        "programme":    (report or {}).get("programme"),
-        "intake":       (report or {}).get("intake"),
-        "report_date":  (report or {}).get("report_date"),
-        "requirements": adapted,
-        "raw_report":   report,
-    }
-    path = DATA_DIR / f"{program_slug}.json"
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    return {"stored": str(path.name), "sections": summarise(adapted)}
+    sections = summarise(adapted)
+
+    row = await db.get(VerifiedRequirement, program_slug)
+    if row is None:
+        row = VerifiedRequirement(program_slug=program_slug)
+        db.add(row)
+    row.programme = _str_or_none(report.get("programme"))
+    row.intake = _str_or_none(report.get("intake"))
+    row.report_date = _str_or_none(report.get("report_date"))
+    row.requirements = adapted
+    row.sections = sections
+    row.raw_report = report
+    await db.flush()
+    return {"stored": program_slug, "sections": sections}
 
 
-def load(program_slug: str) -> Optional[dict[str, Any]]:
+def _str_or_none(v: Any) -> Optional[str]:
+    """The agent sometimes sends `programme` as an object; keep a readable label."""
+    if v is None:
+        return None
+    if isinstance(v, dict):
+        parts = [v.get("university"), v.get("name")]
+        return " — ".join(p for p in parts if p) or None
+    return str(v)
+
+
+async def load(db: AsyncSession, program_slug: str) -> Optional[dict[str, Any]]:
     """Return the adapted requirements for a slug, or None if never verified.
 
     None is the normal case and the preparation engine handles it: it falls
     back to country-level inference and labels every section accordingly. A
-    missing file is an honest 'not checked yet', not an error.
+    missing row is an honest 'not checked yet', not an error.
     """
-    path = DATA_DIR / f"{program_slug}.json"
-    if not path.exists():
-        return None
     try:
-        return json.loads(path.read_text(encoding="utf-8")).get("requirements")
-    except (json.JSONDecodeError, OSError):
-        # A corrupt record must not take the Prepare page down with it. The
+        row = await db.get(VerifiedRequirement, program_slug)
+    except Exception:
+        # A storage failure must not take the Prepare page down with it. The
         # student gets the inferred plan, which is what they had yesterday.
         return None
+    return row.requirements if row is not None else None
 
 
-def list_verified() -> list[str]:
+async def list_verified(db: AsyncSession) -> list[str]:
     """Slugs that have a stored record. Used by the admin view and by tests."""
-    if not DATA_DIR.exists():
-        return []
-    return sorted(p.stem for p in DATA_DIR.glob("*.json"))
+    rows = await db.execute(
+        select(VerifiedRequirement.program_slug).order_by(VerifiedRequirement.program_slug)
+    )
+    return list(rows.scalars().all())
