@@ -154,6 +154,21 @@ def test_flow():
         _add(client, slug, rec)
         assert client.get("/requirements/queue/next", headers=ADMIN).json() == {"empty": True}
 
+        # One at a time: while a run is in progress, nothing else is handed out.
+        a = next((s2, r2) for s2, r2 in research_queue._catalogue_by_slug().items()
+                 if r2["country"] == "France" and research_queue.official_domain(r2) and s2 != slug)
+        b = next((s2, r2) for s2, r2 in research_queue._catalogue_by_slug().items()
+                 if r2["country"] == "France" and research_queue.official_domain(r2) and s2 not in (slug, a[0]))
+        _add(client, *a)
+        _add(client, *b)
+        first = client.get("/requirements/queue/next", headers=ADMIN).json()
+        assert first["empty"] is False
+        assert client.get("/requirements/queue/next", headers=ADMIN).json() == {"empty": True}
+        client.post("/requirements/ingest", json={"program_slug": first["program_slug"], "report": REPORT}, headers=ADMIN)
+        second = client.get("/requirements/queue/next", headers=ADMIN).json()
+        assert second["empty"] is False and second["program_slug"] != first["program_slug"]
+        client.post("/requirements/ingest", json={"program_slug": second["program_slug"], "report": REPORT}, headers=ADMIN)
+
         # A programme the agent cannot research is recorded, not queued.
         other, orec = next((s, r) for s, r in research_queue._catalogue_by_slug().items()
                            if r["country"] == "USA")

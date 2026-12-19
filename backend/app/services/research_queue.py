@@ -53,7 +53,8 @@ FRESH_DAYS = 180
 STALE_RUNNING = timedelta(minutes=15)
 RETRY_DELAY = timedelta(minutes=30)
 MAX_ATTEMPTS = 3
-# 5. A request that used up its attempts is tried afresh only if a student
+# 5. Only one programme is researched at a time (see claim_next).
+# 6. A request that used up its attempts is tried afresh only if a student
 #    shortlists the programme again at least this long after it gave up.
 FAILED_COOLDOWN = timedelta(days=7)
 
@@ -214,6 +215,17 @@ async def claim_next(db: AsyncSession) -> Optional[ResearchRequest]:
     for r in stale:
         _fail(r, f"No result within {int(STALE_RUNNING.total_seconds() // 60)} minutes "
                  "(run timed out or the flow stopped).", now)
+
+    # One programme at a time. Two runs share the agent's half CPU and both
+    # slow past the time limit (Neubrandenburg, 19 Dec), so while one is
+    # running the next poll simply finds nothing to do.
+    busy = (await db.execute(
+        select(ResearchRequest.program_slug)
+        .where(ResearchRequest.status == "running").limit(1)
+    )).scalar_one_or_none()
+    if busy is not None:
+        await db.flush()
+        return None
 
     stmt = (
         select(ResearchRequest)
