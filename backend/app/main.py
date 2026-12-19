@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 from app.config import get_settings
+from sqlalchemy import text
+
 from app.database import engine, Base
 
 # Import all models so SQLAlchemy registers them before create_all
@@ -25,6 +27,14 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        # create_all creates missing tables but never adds a column to an
+        # existing one. Additive, nullable columns introduced after launch are
+        # added here; IF NOT EXISTS makes this a no-op once they exist.
+        if conn.dialect.name == "postgresql":
+            await conn.execute(text(
+                "ALTER TABLE student_profiles "
+                "ADD COLUMN IF NOT EXISTS high_school_track VARCHAR"
+            ))
     yield
     await engine.dispose()
 

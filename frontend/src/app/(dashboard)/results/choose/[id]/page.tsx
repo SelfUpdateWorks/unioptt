@@ -17,7 +17,7 @@ export default function UniversityWorkspace() {
   const params    = useParams<{ id: string }>();
   const slug      = decodeURIComponent(params.id ?? "");
 
-  const { vector, results, loadingVector } = useResultsContext();
+  const { vector, results, loadingVector, loadingMatch } = useResultsContext();
   const { isInShortlist, addEntry, removeEntry, markViewed, getEntry } = useShortlist();
 
   // Find the matching result from context
@@ -38,7 +38,10 @@ export default function UniversityWorkspace() {
 
   // ── Loading / not-found states ────────────────────────────────────────────
 
-  if (loadingVector) {
+  // loadingMatch too: after a profile save the cached ranking is dropped and
+  // matching re-runs. Rendering in that window showed "Önce eşleştirmeyi
+  // çalıştır" or "Program bulunamadı" for a programme that was about to load.
+  if (loadingVector || (loadingMatch && !results)) {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-3">
         <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
@@ -67,6 +70,41 @@ export default function UniversityWorkspace() {
   }
 
   if (!result) {
+    // A saved programme that the current profile no longer matches — the
+    // student changed a language, the budget or the school after saving it.
+    // That is not an invalid URL, and saying so sent testers looking for a bug.
+    const saved = getEntry(slug);
+    if (saved) {
+      return (
+        <div className="space-y-4">
+          <Link href="/results/choose" className="text-sm text-brand-600 hover:text-brand-800">
+            ← Shortlist'e Dön
+          </Link>
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-3">
+            <div>
+              <p className="font-semibold text-amber-900">{saved.universityName}</p>
+              <p className="text-sm text-amber-800">{saved.programmeName}</p>
+            </div>
+            <p className="text-sm text-amber-800 leading-relaxed">
+              Bu programı shortlist&apos;e eklediğinden sonra profilin değişti ve güncel
+              eşleştirme listende artık yer almıyor. En sık neden, programın eğitim
+              dilinin ({LANG_LABEL[saved.languageOfInstruction] ?? saved.languageOfInstruction})
+              dillerin arasında olmaması; bütçe, okul türü ya da hariç tuttuğun ülkeler de
+              aynı sonucu verebilir. Eklediğinde puanı {saved.matchScore.toFixed(0)} idi.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Link href="/profile" className="btn-primary text-sm">Profili Düzenle →</Link>
+              <button
+                onClick={() => removeEntry(saved.id)}
+                className="btn-secondary text-sm"
+              >
+                Shortlist&apos;ten Çıkar
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="space-y-4">
         <Link href="/results/choose" className="text-sm text-brand-600 hover:text-brand-800">
@@ -165,6 +203,17 @@ export default function UniversityWorkspace() {
           <div className="shrink-0 text-center">
             <span className={`text-4xl font-black tabular-nums ${scoreCls}`}>{score.toFixed(0)}</span>
             <p className="text-[10px] text-slate-400">/100 uyum</p>
+            {/* Keşfet's "Akademik İlk 10" shows the score before the
+                inventory; this page shows the blended one. When they differ,
+                show where the difference comes from rather than leave two
+                numbers for one programme unexplained. */}
+            {Math.abs(result.assessment_delta ?? 0) >= 0.5 && (
+              <p className="text-[10px] text-slate-400 mt-0.5 leading-tight">
+                akademik {(score - (result.assessment_delta ?? 0)).toFixed(0)}
+                {" · "}envanter {(result.assessment_delta ?? 0) > 0 ? "+" : ""}
+                {(result.assessment_delta ?? 0).toFixed(0)}
+              </p>
+            )}
           </div>
         </div>
 

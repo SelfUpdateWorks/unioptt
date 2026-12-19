@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useShortlist, toSlug } from "@/lib/shortlist";
-import type { ShortlistEntry } from "@/lib/types";
+import { useResultsContext } from "@/lib/results-context";
+import type { ShortlistEntry, ProgramMatchResult } from "@/lib/types";
 
 const STATUS_CONFIG = {
   "exploring":    { label: "Keşfediliyor",  bg: "bg-slate-100",   text: "text-slate-600"   },
@@ -9,9 +10,29 @@ const STATUS_CONFIG = {
   "first-choice": { label: "İlk Tercih",    bg: "bg-emerald-50",  text: "text-emerald-700" },
 } as const;
 
-function ShortlistRow({ entry, onRemove }: { entry: ShortlistEntry; onRemove: () => void }) {
-  const cfg   = STATUS_CONFIG[entry.status];
-  const score = entry.matchScore;
+/** One row of the shortlist.
+ *
+ *  The row used to show `entry.matchScore`, the number frozen at the moment
+ *  the programme was saved, while the detail page behind "Değerlendir" shows
+ *  the live result. After any profile change the two disagreed, and a
+ *  programme the new profile no longer qualifies for opened onto "Program
+ *  bulunamadı". The row now shows the live score whenever the current ranking
+ *  holds the programme, says so when the saved number differs, and says
+ *  plainly when the programme has dropped out of the ranking.
+ *  (Manual test round, 18 December 2026.)
+ */
+function ShortlistRow({ entry, live, ranked, onRemove }: {
+  entry:    ShortlistEntry;
+  /** The programme in the current ranking, or null if it is not there. */
+  live:     ProgramMatchResult | null;
+  /** False while there is no current ranking to compare against. */
+  ranked:   boolean;
+  onRemove: () => void;
+}) {
+  const cfg      = STATUS_CONFIG[entry.status];
+  const score    = live ? live.match_score : entry.matchScore;
+  const dropped  = ranked && !live;
+  const moved    = live != null && Math.round(live.match_score) !== Math.round(entry.matchScore);
   const scoreCls =
     score >= 80 ? "text-emerald-600" : score >= 65 ? "text-brand-600" : "text-amber-600";
 
@@ -25,6 +46,11 @@ function ShortlistRow({ entry, onRemove }: { entry: ShortlistEntry; onRemove: ()
               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>
                 {cfg.label}
               </span>
+              {dropped && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+                  Güncel profilinle eşleşmiyor
+                </span>
+              )}
             </div>
             <p className="font-bold text-slate-900 text-sm leading-snug">
               {entry.universityName}
@@ -43,10 +69,16 @@ function ShortlistRow({ entry, onRemove }: { entry: ShortlistEntry; onRemove: ()
 
           {/* Score */}
           <div className={`shrink-0 text-right`}>
-            <span className={`text-2xl font-black tabular-nums ${scoreCls}`}>
+            <span className={`text-2xl font-black tabular-nums ${dropped ? "text-slate-300" : scoreCls}`}>
               {score.toFixed(0)}
             </span>
             <p className="text-[10px] text-slate-400">/ 100</p>
+            {moved && (
+              <p className="text-[10px] text-slate-400 mt-0.5">eklerken {entry.matchScore.toFixed(0)}</p>
+            )}
+            {dropped && (
+              <p className="text-[10px] text-slate-400 mt-0.5">eklerkenki puan</p>
+            )}
           </div>
         </div>
       </div>
@@ -72,6 +104,10 @@ function ShortlistRow({ entry, onRemove }: { entry: ShortlistEntry; onRemove: ()
 
 export default function ChoosePage() {
   const { entries, count, MAX_ENTRIES, removeEntry } = useShortlist();
+  const { results } = useResultsContext();
+  const liveBySlug = new Map(
+    (results?.results ?? []).map(r => [toSlug(r.university_name, r.program_name), r]),
+  );
 
   return (
     <div className="space-y-5">
@@ -109,6 +145,8 @@ export default function ChoosePage() {
             <ShortlistRow
               key={entry.id}
               entry={entry}
+              live={liveBySlug.get(entry.id) ?? null}
+              ranked={results != null}
               onRemove={() => removeEntry(entry.id)}
             />
           ))}
