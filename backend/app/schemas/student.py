@@ -68,6 +68,9 @@ class StudentVectorInput(BaseModel):
 
     # ── Extended academic data ────────────────────────────────────────────────
     subject_grades: Optional[dict] = None        # {"Math": 92, "Physics": 88}
+    # YKS track chosen on the form: sayisal | ea | sozel | dil. Until 19 Dec
+    # 2026 this never left the browser, so the form forgot it on every visit.
+    high_school_track: Optional[str] = None
     standardized_tests: Optional[dict] = None    # {"SAT": 1400, "ACT": 31}
     academic_rigor_tolerance: str = "MEDIUM"     # LOW | MEDIUM | HIGH
 

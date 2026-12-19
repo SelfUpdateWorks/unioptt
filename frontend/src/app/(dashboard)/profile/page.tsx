@@ -122,16 +122,25 @@ const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
 // for that language's level when the student has not entered it — never to
 // fill one in. A student from Saint Michel who listed only English was shown
 // no sign that her French counted, and had no prompt to record it.
-const SCHOOL_LANGUAGE: Record<string, { code: string; label: string }> = {
-  FRENCH_BAC_AEFE:      { code: "FR", label: "Fransızca" },
-  FRENCH_AEFE:          { code: "FR", label: "Fransızca" },
-  FRENCH_BAC_BILATERAL: { code: "FR", label: "Fransızca" },
-  ABITUR:               { code: "DE", label: "Almanca" },
-  ABITUR_GERMAN:        { code: "DE", label: "Almanca" },
-  GIB:                  { code: "DE", label: "Almanca" },
-  GIB_MIXED_IB:         { code: "DE", label: "Almanca" },
-  DSD_TRACK:            { code: "DE", label: "Almanca" },
-  MATURA:               { code: "DE", label: "Almanca" },
+// `lower` carries the locative suffix too ("Fransızca'da", "İngilizce'de"):
+// String.toLowerCase() turns "İ" into "i̇" with a combining dot, and the
+// suffix follows vowel harmony, so neither can be generated from the label.
+// English added 19 December 2026: a Hisar graduate who left English out got
+// no prompt, and every English-taught programme was closed to them.
+const SCHOOL_LANGUAGE: Record<string, { code: string; label: string; lower: string }> = {
+  FRENCH_BAC_AEFE:      { code: "FR", label: "Fransızca", lower: "Fransızca da" },
+  FRENCH_AEFE:          { code: "FR", label: "Fransızca", lower: "Fransızca da" },
+  FRENCH_BAC_BILATERAL: { code: "FR", label: "Fransızca", lower: "Fransızca da" },
+  ABITUR:               { code: "DE", label: "Almanca",   lower: "Almanca da" },
+  ABITUR_GERMAN:        { code: "DE", label: "Almanca",   lower: "Almanca da" },
+  GIB:                  { code: "DE", label: "Almanca",   lower: "Almanca da" },
+  GIB_MIXED_IB:         { code: "DE", label: "Almanca",   lower: "Almanca da" },
+  DSD_TRACK:            { code: "DE", label: "Almanca",   lower: "Almanca da" },
+  MATURA:               { code: "DE", label: "Almanca",   lower: "Almanca da" },
+  AP_AMERICAN:          { code: "EN", label: "İngilizce", lower: "İngilizce de" },
+  AP5_TRACK:            { code: "EN", label: "İngilizce", lower: "İngilizce de" },
+  IB:                   { code: "EN", label: "İngilizce", lower: "İngilizce de" },
+  IB_DIPLOMA:           { code: "EN", label: "İngilizce", lower: "İngilizce de" },
 };
 
 // ISO alpha-2 country codes with Turkish labels
@@ -431,6 +440,19 @@ export default function ProfilePage() {
         })));
       }
       // Step 2
+      // The track was never saved before 19 December 2026, so the form came
+      // back blank with every grade box open. Older profiles have no stored
+      // track: infer it from which grades were saved, the same reading the
+      // engine makes, so those students do not have to answer again.
+      const storedTrack = (v.high_school_track ?? "") as typeof highSchoolTrack;
+      if (storedTrack && storedTrack in SUBJECTS_BY_TRACK) {
+        setHighSchoolTrack(storedTrack);
+      } else if (v.subject_grades && Object.keys(v.subject_grades).length > 0) {
+        const keys = new Set(Object.keys(v.subject_grades).map((k) => EN_KEY_SUBJECT[k] ?? k));
+        const inferred = (["sayisal", "ea", "sozel", "dil"] as const).find((t) =>
+          [...keys].every((k) => SUBJECTS_BY_TRACK[t].includes(k)));
+        if (inferred) setHighSchoolTrack(inferred);
+      }
       if (v.subject_grades && Object.keys(v.subject_grades).length > 0) {
         const reversed: Record<string, string> = {};
         Object.entries(v.subject_grades as Record<string, number>).forEach(([enKey, val]) => {
@@ -540,8 +562,14 @@ export default function ProfilePage() {
     ];
 
     // Map Turkish display labels → English canonical keys (matching.py expects English)
+    // Only the boxes the chosen track shows. Switching from Sayısal to Sözel
+    // hid the Mathematics and Physics boxes but kept their values in state,
+    // and they were still sent — so a student who "removed" every numerical
+    // grade went on being ranked as a numerical student.
+    const visibleSubjects = new Set(SUBJECTS_BY_TRACK[highSchoolTrack] ?? SUBJECTS_BY_TRACK[""]);
     const subjectGradesClean: Record<string, number> = {};
     Object.entries(subjectGrades).forEach(([k, v]) => {
+      if (!visibleSubjects.has(k)) return;
       const n = parseFloat(v);
       if (!isNaN(n)) subjectGradesClean[SUBJECT_EN_KEY[k] ?? k] = n;
     });
@@ -594,6 +622,7 @@ export default function ProfilePage() {
         prior_applications: priorApps.filter((a) => a.university_name.trim()),
         secondary_interests,
         subject_grades: Object.keys(subjectGradesClean).length ? subjectGradesClean : undefined,
+        high_school_track: highSchoolTrack || undefined,
         motivations,
         lifestyle,
         future_vision: futureVision,
@@ -810,7 +839,7 @@ export default function ProfilePage() {
                   <Input value={lang.test_name} onChange={(e) => updateLang(i, "test_name", e.target.value)} placeholder="IELTS…" />
                 </div>
                 <div className="col-span-2">
-                  {i > 0 ? (
+                  {languages.length > 1 ? (
                     <button type="button" onClick={() => removeLang(i)}
                       className="w-full py-2.5 text-slate-400 hover:text-red-500 rounded-xl border border-slate-200 text-sm">
                       ✕
@@ -822,7 +851,7 @@ export default function ProfilePage() {
             {schoolLang && !languages.some((l) => l.language_code === schoolLang.code) && (
               <div className="flex items-start justify-between gap-3 p-3 bg-amber-50 border border-amber-200 rounded-xl">
                 <p className="text-xs text-amber-800 leading-relaxed">
-                  Okulunda eğitim {schoolLang.label.toLowerCase()} da veriliyor. {schoolLang.label} seviyeni
+                  Okulunda eğitim {schoolLang.lower} veriliyor. {schoolLang.label} seviyeni
                   eklersen bu dildeki programlar daha doğru değerlendirilir.
                 </p>
                 <button type="button" onClick={() => addSchoolLang(schoolLang.code)}

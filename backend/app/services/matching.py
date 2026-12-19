@@ -116,7 +116,9 @@ CEFR_RANK = {"A1": 1, "A2": 2, "B1": 3, "B2": 4, "C1": 5, "C2": 6}
 # or Physics is Sözel whether or not anyone recorded the word.
 #
 # That is a workaround and it is written down as one. The right fix is to
-# persist the answer the student already gave.
+# persist the answer the student already gave — done 19 December 2026:
+# `high_school_track` is now saved, and _expected_disciplines falls back to
+# it when no grade is strong enough to speak.
 #
 # WHY THE PENALTY IS SMALLER THAN THE BONUS
 # `discipline_broad` is on all 994 records, but not equally well: 600 from CAH
@@ -207,6 +209,19 @@ _DISCIPLINE_BY_RIASEC = {
 
 GRADE_STRONG = 80.0     # a subject only speaks for the student when it is a strength
 
+# The YKS track, when the student recorded it (persisted since 19 December
+# 2026). Used only when no grade is strong enough to speak: a student who
+# chose Dil and typed no grades has still told us which side of the
+# timetable they sit on. Grades, when present, win — they are the more
+# specific evidence.
+_DISCIPLINE_BY_TRACK = {
+    "sayisal": {"Natural Sciences & Mathematics", "Engineering & Technology",
+                "Computer Science & IT", "Life Sciences & Medicine"},
+    "ea":      {"Business & Economics", "Social Sciences", "Law"},
+    "sozel":   {"Humanities", "Social Sciences", "Law", "Education", "Arts & Design"},
+    "dil":     {"Humanities", "Social Sciences", "Education", "Arts & Design"},
+}
+
 
 def _expected_disciplines(student: StudentVectorInput,
                           riasec_scores: dict) -> tuple[set[str], set[str]]:
@@ -222,6 +237,9 @@ def _expected_disciplines(student: StudentVectorInput,
                 from_grades |= _DISCIPLINE_BY_SUBJECT.get(subject, set())
         except (TypeError, ValueError):
             continue
+    if not from_grades:
+        from_grades = set(_DISCIPLINE_BY_TRACK.get(
+            (getattr(student, "high_school_track", None) or "").strip().lower(), set()))
 
     from_interests: set[str] = set()
     if riasec_scores:
@@ -361,6 +379,15 @@ GERMAN_H_PLUS_CURRICULA = {
 #   not homologation into the French system. Read 18 December 2026.
 FRENCH_BILATERAL_CURRICULA = {"FRENCH_BAC_BILATERAL"}
 ANADOLU_CURRICULA = {"ANADOLU_LISESI", "STANDARD_YKS"} | FRENCH_BILATERAL_CURRICULA
+
+# Curricula taught in German. Not the same set as GERMAN_H_PLUS_CURRICULA:
+# H+ is about the diploma qualifying for direct entry, which an American AP
+# track or an English IB can do. It says nothing about speaking German. Until
+# 19 December 2026 the language gate used the H+ set, so a Hisar (AP)
+# graduate who listed only Arabic was shown a list of German-taught degrees.
+GERMAN_TAUGHT_CURRICULA = {
+    "ABITUR_GERMAN", "ABITUR", "GIB_MIXED_IB", "GIB", "DSD_TRACK", "MATURA",
+}
 MESLEK_CURRICULA  = {"MESLEK_LISESI", "VOCATIONAL_YKS"}
 
 # Dutch higher education splits in two and the entry level differs:
@@ -2475,7 +2502,7 @@ async def run_matching(student: StudentVectorInput) -> MatchResponse:
         if target_lang not in lang_map:
             if (target_lang not in _exempt_language_codes(student)
                     and not (target_lang == "DE"
-                             and student.curriculum_type in GERMAN_H_PLUS_CURRICULA)):
+                             and student.curriculum_type in GERMAN_TAUGHT_CURRICULA)):
                 ineligible += 1
                 _blocked_by_lang += 1
                 continue

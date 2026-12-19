@@ -1823,3 +1823,39 @@ German, and nothing in France. Four separate faults:
 Same profile after the fix: 1,482 programmes, top ten English Studies,
 Creative Business, Social Work, Music and Dance; Sorbonne Humanities at #13;
 German-taught programmes closed because no German is listed.
+
+### F42 — The shortlist and the page behind it disagreed
+
+Manual test round, 18 December 2026 (Tevfik Fikret and Hisar profiles, the
+same profile edited several times). Five faults:
+
+1. **Two scores for one programme.** The Seç list showed the score frozen
+   when the programme was saved; "Değerlendir" opened the live result. Every
+   profile edit made them differ. The row now shows the live score, with
+   "eklerken N" beside it when the saved number differs.
+2. **"Program bulunamadı" for a saved programme.** A programme the edited
+   profile no longer qualifies for (French removed, say) is not an invalid
+   URL. The detail page now says the profile changed, names the likely cause,
+   and offers Profili Düzenle / Shortlist'ten Çıkar. It also waits while
+   matching re-runs after a save instead of flashing an error.
+3. **The YKS track was never saved.** The form forgot Sayısal/Sözel/Dil/EA on
+   every visit and reopened all grade boxes. Worse, switching track hid the
+   old boxes but still sent their values, so a student who moved from Sayısal
+   to Dil kept being ranked on Mathematics and Physics. The track is now a
+   column (`high_school_track`, added by an idempotent ALTER at startup),
+   only the visible boxes are sent, and the engine uses the track as the
+   field signal when no grade is strong enough to speak.
+4. **H+ was read as German.** The language gate let any German H+ curriculum
+   into German-taught degrees. H+ is about the diploma; an AP track is H+ and
+   teaches in English. A Hisar graduate listing only Arabic got a list of
+   German-taught programmes. The gate now uses `GERMAN_TAUGHT_CURRICULA`
+   (Abitur, GIB, DSD, Matura).
+5. **No English prompt for AP/IB schools.** The form suggested French or
+   German for those schools but nothing for English-medium ones. It now
+   suggests English for AP and IB curricula.
+
+Still open, product decisions: a language-only profile still sees INSA Lyon
+(engineering) in its French top three, because only three French records
+carry rich data and field-of-study is 7% of the score; and a profile whose
+only language is Arabic gets an empty list rather than programmes with a
+language plan.

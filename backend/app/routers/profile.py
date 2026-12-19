@@ -99,6 +99,7 @@ async def get_match_vector(student_id: str, db: AsyncSession = Depends(get_db)):
         "lifestyle": getattr(profile, "lifestyle", None),
         "future_vision": getattr(profile, "future_vision", None),
         "subject_grades": getattr(profile, "subject_grades", None),
+        "high_school_track": getattr(profile, "high_school_track", None),
         "standardized_tests": getattr(profile, "standardized_tests", None),
         "academic_rigor_tolerance": getattr(profile, "academic_rigor_tolerance", "MEDIUM"),
         "languages": [
@@ -219,6 +220,8 @@ async def update_profile(student_id: str, body: StudentVectorInput, db: AsyncSes
         profile.future_vision = body.future_vision
     if hasattr(profile, "subject_grades"):
         profile.subject_grades = body.subject_grades
+    if hasattr(profile, "high_school_track"):
+        profile.high_school_track = body.high_school_track or None
     if hasattr(profile, "standardized_tests"):
         profile.standardized_tests = body.standardized_tests
     if hasattr(profile, "academic_rigor_tolerance"):

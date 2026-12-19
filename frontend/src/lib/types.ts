@@ -87,6 +87,8 @@ export interface StudentVectorInput {
   lifestyle?: Record<string, unknown>;
   future_vision?: Record<string, unknown>;
   subject_grades?: Record<string, number>;
+  /** YKS track chosen on the form: sayisal | ea | sozel | dil. */
+  high_school_track?: string | null;
   standardized_tests?: Record<string, number>;
   academic_rigor_tolerance?: "LOW" | "MEDIUM" | "HIGH";
   languages: LanguageProficiency[];
