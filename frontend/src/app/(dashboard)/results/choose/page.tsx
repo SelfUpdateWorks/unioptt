@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { verificationApi, type ProgrammeVerification } from "@/lib/api";
+import { type ProgrammeVerification } from "@/lib/api";
+import { VerificationBadge, useVerification } from "@/components/results/VerificationBadge";
 import { useShortlist, toSlug } from "@/lib/shortlist";
 import { useResultsContext } from "@/lib/results-context";
 import type { ShortlistEntry, ProgramMatchResult } from "@/lib/types";
@@ -23,37 +23,6 @@ const STATUS_CONFIG = {
  *  plainly when the programme has dropped out of the ranking.
  *  (Manual test round, 18 December 2026.)
  */
-/** Whether the research agent has checked this programme against the
- *  university's own pages. Shortlisting a programme queues that check; the
- *  badge tells the student it is happening, and when it is done. */
-function VerificationBadge({ v }: { v?: ProgrammeVerification }) {
-  if (!v) return null;
-  if (v.status === "verified") {
-    const date = v.verified_at
-      ? new Date(v.verified_at).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" })
-      : null;
-    return (
-      <span
-        className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700"
-        title="Başvuru koşulları üniversitenin kendi sayfalarından kaynaklı olarak kontrol edildi."
-      >
-        ✓ Resmî sayfalardan kontrol edildi{date ? ` · ${date}` : ""}
-      </span>
-    );
-  }
-  if (v.status === "queued" || v.status === "running") {
-    return (
-      <span
-        className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700"
-        title="Bu programın koşulları üniversitenin kendi sayfalarından kontrol ediliyor. Hazır olunca Hazırlan sayfası kaynaklı bilgiyle güncellenir."
-      >
-        ⏳ Resmî sayfalar kontrol ediliyor
-      </span>
-    );
-  }
-  return null;
-}
-
 function ShortlistRow({ entry, live, ranked, verification, onRemove }: {
   entry:    ShortlistEntry;
   /** The programme in the current ranking, or null if it is not there. */
@@ -144,17 +113,8 @@ export default function ChoosePage() {
     (results?.results ?? []).map(r => [toSlug(r.university_name, r.program_name), r]),
   );
 
-  // Verification badges. Best-effort: if the call fails the rows simply show none.
-  const [verification, setVerification] = useState<Record<string, ProgrammeVerification>>({});
-  const slugKey = entries.map(e => e.id).join(",");
-  useEffect(() => {
-    if (!slugKey) return;
-    let cancelled = false;
-    verificationApi.status(slugKey.split(","))
-      .then(v => { if (!cancelled) setVerification(v); })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, [slugKey]);
+  // Verification badges; re-checked while a programme is still being researched.
+  const verification = useVerification(entries.map(e => e.id));
 
   return (
     <div className="space-y-5">
